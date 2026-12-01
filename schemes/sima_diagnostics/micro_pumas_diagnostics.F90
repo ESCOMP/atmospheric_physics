@@ -97,8 +97,6 @@ CONTAINS
                               sampled_on_subcycle=.true.)
       call history_add_field ('FICE',     'Fractional ice content within cloud',         'lev',          'avg', 'fraction', &
                               sampled_on_subcycle=.true.)
-      call history_add_field ('CLDFSNOW', 'Cloud fraction adjusted for snow',            'lev',          'avg', '1', &
-                              sampled_on_subcycle=.true.)
       call history_add_field ('ICWMRST',  'Prognostic in-stratus water mixing ratio',    'lev',          'avg', 'kg kg-1', &
                               sampled_on_subcycle=.true.)
       call history_add_field ('ICIMRST',  'Prognostic in-stratus ice mixing ratio',      'lev',          'avg', 'kg kg-1', &
@@ -403,8 +401,6 @@ CONTAINS
       call history_add_field ('NMULTRGO', 'Ice mult due to acc rain by graupel',          'lev',          'avg', 'kg-1 s-1', &
                               sampled_on_subcycle=.true.)
       call history_add_field ('NPSACWGO', 'Change N collection droplets by graupel',      'lev',          'avg', 'kg-1 s-1', &
-                              sampled_on_subcycle=.true.)
-      call history_add_field ('CLDFGRAU', 'Cloud fraction adjusted for graupel',          'lev',          'avg', '1', &
                               sampled_on_subcycle=.true.)
       call history_add_field ('MELTGTOT', 'Melting of graupel',                           'trop_cld_lev', 'avg', 'kg kg-1 s-1', &
                               sampled_on_subcycle=.true.)
@@ -938,13 +934,11 @@ CONTAINS
       real(kind_phys) :: fctsl(ncol)
       real(kind_phys) :: fctslm(ncol)
 
-      ! Macrophysics dependent diagnostics (CME, CLDFSNOW, CLDFGRAU, precipitation efficiency and rainbow)
+      ! Macrophysics dependent diagnostics (CME, precipitation efficiency and rainbow)
       real(kind_phys), parameter :: minlwp = 0.01_kind_phys ! minimum lwp threshold (kg/m3)
 
       real(kind_phys) :: qme(ncol,pver)               ! net microphysics condensation rate (kg kg-1 s-1)
       real(kind_phys) :: iclwpst(ncol,pver)           ! in-stratus liquid water path (kg m-2)
-      real(kind_phys) :: cldfsnow(ncol,pver)          ! cloud fraction adjusted for snow (1)
-      real(kind_phys) :: cldfgrau(ncol,pver)          ! cloud fraction adjusted for graupel (1)
 
       ! Precipitation efficiency
       real(kind_phys) :: tgliqwp(ncol)                ! column liquid water path (kg m-2)
@@ -1037,8 +1031,6 @@ CONTAINS
       icinc(:,:)    = 0._kind_phys
       icwnc(:,:)    = 0._kind_phys
       iclwpst(:,:)  = 0._kind_phys
-      cldfsnow(:,:) = 0._kind_phys
-      cldfgrau(:,:) = 0._kind_phys
 
       do k = top_lev, pver
          do i = 1, ncol
@@ -1054,36 +1046,6 @@ CONTAINS
             ! Note: uses stratiform cloud fraction!
             iclwpst(i,k) = min(cldliq(i,k) / max(real(mincld, kind_phys), ast(i,k)), 0.005_kind_phys) * &
                  pdel(i,k) / gravit
-
-            ! ------------------------------ !
-            ! Adjust cloud fraction for snow !
-            ! ------------------------------ !
-            cldfsnow(i,k) = cld(i,k)
-            ! If cloud and only ice ( no convective cloud or ice ), then set to 0.
-            if ((cldfsnow(i,k) > 1.e-4_kind_phys) .and. &
-                (concld(i,k)   < 1.e-4_kind_phys) .and. &
-                (cldliq(i,k)   < 1.e-10_kind_phys)) then
-               cldfsnow(i,k) = 0._kind_phys
-            end if
-            ! If no cloud and snow, then set to 0.25
-            if ((cldfsnow(i,k) <= 1.e-4_kind_phys) .and. (qsout(i,k) > 1.e-6_kind_phys)) then
-               cldfsnow(i,k) = 0.25_kind_phys
-            end if
-
-            ! --------------------------------- !
-            ! Adjust cloud fraction for graupel !
-            ! --------------------------------- !
-            cldfgrau(i,k) = cld(i,k)
-            ! If cloud and only ice ( no convective cloud or ice ), then set to 0.
-            if ((cldfgrau(i,k) > 1.e-4_kind_phys) .and. &
-                (concld(i,k)   < 1.e-4_kind_phys) .and. &
-                (cldliq(i,k)   < 1.e-10_kind_phys)) then
-               cldfgrau(i,k) = 0._kind_phys
-            end if
-            ! If no cloud and graupel, then set to 0.25
-            if ((cldfgrau(i,k) <= 1.e-4_kind_phys) .and. (qgout(i,k) > 1.e-9_kind_phys)) then
-               cldfgrau(i,k) = 0.25_kind_phys
-            end if
          end do
       end do
 
@@ -1506,7 +1468,6 @@ CONTAINS
       call out_pumas_trop_cld_field('MELTSDT',  proc_rates%meltsdttot, ncol)
       call out_pumas_trop_cld_field('FRZRDT',   proc_rates%frzrdttot,  ncol)
       call history_out_field('FICE',       nfice)
-      call history_out_field('CLDFSNOW',   cldfsnow)
 
       call out_pumas_trop_cld_field('NNUCCCO',  proc_rates%nnuccctot,  ncol)
       call out_pumas_trop_cld_field('NNUCCTO',  proc_rates%nnuccttot,  ncol)
@@ -1540,7 +1501,6 @@ CONTAINS
       call history_out_field('FREQG',      freqg)
       call history_out_field('AQGRAU',     qgout2)
       call history_out_field('ANGRAU',     ngout2)
-      call history_out_field('CLDFGRAU',   cldfgrau)
       call out_pumas_trop_cld_field('MELTGTOT', proc_rates%meltgtot,   ncol)
       call out_pumas_trop_cld_field('NMELTG',   proc_rates%nmeltgtot,  ncol)
       call out_pumas_trop_cld_field('NGSEDTEN', proc_rates%ngsedten,   ncol)
