@@ -6,9 +6,9 @@
 	fxDONOTUSEurl = https://github.com/NCAR/MMM-physics.git
 [submodule "pumas"]
 	path = schemes/pumas/pumas
-	url = https://github.com/jimmielin/PUMAS
+	url = https://github.com/ESCOMP/PUMAS
         fxrequired = AlwaysRequired
-        fxtag = fcb29c279a44f1198561b042af6e2670340fd3d4
+        fxtag = pumas_cam-release_v1.45
         fxDONOTUSEurl = https://github.com/ESCOMP/PUMAS
 [submodule "rte-rrtmgp"]
 	path = schemes/rrtmgp/ext
