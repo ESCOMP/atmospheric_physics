@@ -633,6 +633,8 @@ CONTAINS
                              sampled_on_subcycle=.true.)
       call history_add_field('LS_REFFGRAU', 'ls stratiform graupel/hail effective radius', 'lev',          'avg', 'um', &
                              sampled_on_subcycle=.true.)
+      call history_add_field('QGRAU',       'Diagnostic grid-mean graupel/hail mixing ratio', 'lev',       'avg', 'kg kg-1', &
+                             sampled_on_subcycle=.true.)
       call history_add_field('AQGRAU',      'Average graupel/hail mixing ratio',           'lev',          'avg', 'kg kg-1', &
                              sampled_on_subcycle=.true.)
       call history_add_field('ANGRAU',      'Average graupel/hail number conc',            'lev',          'avg', 'm-3', &
@@ -743,7 +745,7 @@ CONTAINS
                    micro_mg_adjust_cpt, tropLev_cpp, tropT_cpp,                             &
                    proc_rates, tlat, qvlat, qcten, qiten, ncten, niten,                     &
                    effi, rel, des, sadice, sadsnow, nevapr, prain, prect,                   &
-                   lflx, iflx, gflx, rflx, sflx, qrout, qsout, nrout, nsout,                &
+                   lflx, iflx, gflx, rflx, sflx, qrout, qsout, qgout, nrout, nsout,         &
                    refl, arefl, areflz, frefl, csrfl, acsrfl, fcsrfl, refl10cm, reflz10cm,  &
                    rercld, ncai, ncal, qrout2, qsout2, nrout2, nsout2, qgout2, ngout2,      &
                    freqg, freqs, freqr, nfice, qcrat, acprecl, acgcme, acnum, errmsg, errflg)
@@ -826,6 +828,7 @@ CONTAINS
       real(kind_phys),  intent(in) :: sflx(:,:)          ! grid-box average snow flux (kg m-2 s-1)
       real(kind_phys),  intent(in) :: qrout(:,:)         ! grid-box average rain mixing ratio (kg kg-1)
       real(kind_phys),  intent(in) :: qsout(:,:)         ! grid-box average snow mixing ratio (kg kg-1)
+      real(kind_phys),  intent(in) :: qgout(:,:)         ! grid-box average graupel/hail mixing ratio (kg kg-1)
       real(kind_phys),  intent(in) :: nrout(:,:)         ! rain number concentration (m-3)
       real(kind_phys),  intent(in) :: nsout(:,:)         ! snow number concentration (m-3)
       real(kind_phys),  intent(in) :: refl(:,:)          ! analytic radar reflectivity (94GHZ, cloud radar) (dBZ)
@@ -1498,6 +1501,7 @@ CONTAINS
       call out_pumas_trop_cld_field('UMG',      proc_rates%umg,        ncol)
       call out_pumas_trop_cld_field('QGSEDTEN', proc_rates%qgsedten,   ncol)
       call history_out_field('FREQG',      freqg)
+      call history_out_field('QGRAU',      qgout)
       call history_out_field('AQGRAU',     qgout2)
       call history_out_field('ANGRAU',     ngout2)
       call out_pumas_trop_cld_field('MELTGTOT', proc_rates%meltgtot,   ncol)
