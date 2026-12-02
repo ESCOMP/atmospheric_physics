@@ -5,6 +5,8 @@ Only lines added or modified since the merge base of HEAD and --base are
 reported, so existing code is not reformatted as a side effect of unrelated
 changes.
 New files, including untracked ones, are therefore linted in full.
+Deleted lines are not linted: a diagnostic that a deletion causes on an unchanged line,
+such as removing the status check after an untouched allocate, is only reported with --whole-files.
 Rules, severities and excluded paths come from fortitude.toml in the
 repository root.
 Error-severity diagnostics make the script exit with a non-zero status;
@@ -37,7 +39,9 @@ HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 def git(*args: str) -> str:
     """Run a git command and return its stdout, exiting on failure."""
-    result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    # core.quotePath=false keeps non-ASCII paths verbatim instead of quoted and octal-escaped.
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args],
+                            capture_output=True, text=True, check=False)
     if result.returncode != 0:
         sys.exit("git {} failed:\n{}".format(" ".join(args), result.stderr))
     return result.stdout
@@ -58,18 +62,27 @@ def is_fortran(path: str) -> bool:
 
 
 def changed_lines(merge_base: str) -> dict[str, list[list[int]]]:
-    """Map each changed Fortran file to the inclusive line ranges added in the working tree."""
+    """Map each changed Fortran file to the inclusive line ranges added in the working tree.
+
+    A file changed only by deletions maps to an empty list.
+    """
     # Compare against the working tree so uncommitted edits are linted too.
     # --diff-filter=d drops deleted files; -M keeps renamed files to their edited lines only.
-    diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "-M", "--diff-filter=d", merge_base, "--")
+    # The prefixes are pinned because diff.noprefix and diff.mnemonicPrefix in a user's git config
+    # change the "+++ b/" header that is parsed below.
+    diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "-M", "--diff-filter=d",
+               "--src-prefix=a/", "--dst-prefix=b/", merge_base, "--")
     ranges: dict[str, list[list[int]]] = {}
     path = None
     for line in diff.splitlines():
         if line.startswith("+++ "):
-            target = line[4:]
+            # git appends a tab to header paths that contain spaces.
+            target = line[4:].rstrip("\t")
             path = target[2:] if target.startswith("b/") else None
             if path is not None and not is_fortran(path):
                 path = None
+            if path is not None:
+                ranges.setdefault(path, [])
         elif path is not None:
             match = HUNK_RE.match(line)
             if match:
@@ -77,7 +90,7 @@ def changed_lines(merge_base: str) -> dict[str, list[list[int]]]:
                 count = int(match.group(2)) if match.group(2) is not None else 1
                 # A pure deletion has count 0 and adds no lines to lint.
                 if count > 0:
-                    ranges.setdefault(path, []).append([start, start + count - 1])
+                    ranges[path].append([start, start + count - 1])
     return ranges
 
 
@@ -112,6 +125,9 @@ def main(argv: list[str]) -> int:
     os.chdir(root)
 
     ranges = changed_lines(merge_base)
+    if not args.whole_files:
+        # A file changed only by deletions has no lines to lint.
+        ranges = {path: lines for path, lines in ranges.items() if lines}
     files = sorted(set(ranges) | set(untracked_fortran()))
     if not files:
         print("No Fortran files changed relative to {} ({}).".format(base, merge_base[:12]))

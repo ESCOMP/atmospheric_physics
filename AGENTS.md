@@ -74,6 +74,7 @@ python3 .github/scripts/fortitude_lint.py
 
 It compares the working tree, including untracked files, against the merge base with `origin/main` (`--base <rev>` to override).
 Errors fail the `Fortran lint` CI check; warnings are advisory.
+Deleted lines are not linted, so a deletion that breaks a rule on an unchanged line (e.g. an accidental removal of module-level `private`) is only reported with `--whole-files`.
 Do not reformat unchanged legacy code to silence diagnostics, and do not edit `fortitude.toml` to make a change pass.
 
 ## Code reviews

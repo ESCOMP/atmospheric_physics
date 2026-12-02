@@ -5,6 +5,7 @@ In addition to existing rules outlined in AGENTS.md and Code-style.md, the follo
 Deterministic lint rules are checked on changed lines by the `Fortran lint` CI job (Fortitude, configured in `fortitude.toml`).
 Do not spend review effort re-verifying them; read the CI result, or run `python3 .github/scripts/fortitude_lint.py` locally.
 Other rules which are not checked or partially checked are marked herein and still need review.
+The linter does not see deleted lines, so briefly check for unintentional deletions (e.g., module `private`).
 
 1. Use-statements should be at the lowest necessary scope
 
@@ -37,4 +38,7 @@ Other rules which are not checked or partially checked are marked herein and sti
     possibility of a science bug, and thus should be flagged so that
     a human can look it over.
 
-13. If the review is for a module in a scheme directory, flag for manual review any `use` statements referring to modules outside the scheme directory that are not enumerated in the AGENTS.md exceptions.
+13. Flag any explicit `save` attribute or statement inside a subroutine or function; saved procedure-local state is not thread-safe and is usually unintentional.
+    *(not linted: lint only covers module-level `save` and the implicit `save` from initialization on a declaration line.)*
+
+14. If the review is for a module in a scheme directory, flag for manual review any `use` statements referring to modules outside the scheme directory that are not enumerated in the AGENTS.md exceptions.
