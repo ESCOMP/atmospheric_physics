@@ -123,7 +123,7 @@
 [ccpp-arg-table]
   name  = gravity_wave_drag_ridge_beta_init
   type  = scheme
-[ effgw_rdg_beta ]
+[ gwcli_rdg_beta ]
   standard_name = meso_beta_scheme_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
@@ -190,6 +190,12 @@
 [ rair ]
   standard_name = gas_constant_of_dry_air
   units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ gravit ]
+  standard_name = standard_gravitational_acceleration
+  units = m s-2
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
@@ -295,13 +301,13 @@
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ effgw_rdg_beta ]
+[ gwcli_rdg_beta ]
   standard_name = meso_beta_scheme_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ effgw_rdg_beta_max ]
+[ gwcli_rdg_beta_max ]
   standard_name = meso_beta_scheme_maximum_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
@@ -460,7 +466,7 @@
 [ccpp-arg-table]
   name  = gravity_wave_drag_ridge_gamma_init
   type  = scheme
-[ effgw_rdg_gamma ]
+[ gwcli_rdg_gamma ]
   standard_name = meso_gamma_scheme_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
@@ -527,6 +533,12 @@
 [ rair ]
   standard_name = gas_constant_of_dry_air
   units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ gravit ]
+  standard_name = standard_gravitational_acceleration
+  units = m s-2
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
@@ -632,13 +644,13 @@
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ effgw_rdg_gamma ]
+[ gwcli_rdg_gamma ]
   standard_name = meso_gamma_scheme_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ effgw_rdg_gamma_max ]
+[ gwcli_rdg_gamma_max ]
   standard_name = meso_gamma_scheme_maximum_efficiency_of_gravity_wave_momentum_transfer
   units = 1
   type = real | kind = kind_phys
