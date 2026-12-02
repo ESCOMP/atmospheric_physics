@@ -654,7 +654,7 @@ contains
     use ccpp_constituent_prop_mod, only: ccpp_constituent_prop_ptr_t
 
     ! dependency to get constituent index
-    use ccpp_const_utils,          only: ccpp_const_get_idx
+    use ccpp_scheme_utils,         only: ccpp_constituent_index
 
     use wv_saturation, only: findsp_vc
     use wv_saturation, only: qsat
@@ -1157,25 +1157,25 @@ contains
 
     ! Setup constituent indices for separately handled constituent species.
     ! q is not assumed to be 1; in fact, no ordering is assumed here:
-    call ccpp_const_get_idx(const_props, &
-         'water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water', &
-         ixq, errmsg, errflg)
+    call ccpp_constituent_index('water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water', &
+         ixq, errflg, errmsg)
+    if (errflg /= 0) return
 
-    call ccpp_const_get_idx(const_props, &
-         'cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water', &
-         ixcldliq, errmsg, errflg)
+    call ccpp_constituent_index('cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water', &
+         ixcldliq, errflg, errmsg)
+    if (errflg /= 0) return
 
-    call ccpp_const_get_idx(const_props, &
-         'cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water', &
-         ixcldice, errmsg, errflg)
+    call ccpp_constituent_index('cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water', &
+         ixcldice, errflg, errmsg)
+    if (errflg /= 0) return
 
-    call ccpp_const_get_idx(const_props, &
-         'mass_number_concentration_of_cloud_liquid_water_droplets_in_moist_air_and_condensed_water', &
-         ixnumliq, errmsg, errflg)
+    call ccpp_constituent_index('mass_number_concentration_of_cloud_liquid_water_droplets_in_moist_air_and_condensed_water', &
+         ixnumliq, errflg, errmsg)
+    if (errflg /= 0) return
 
-    call ccpp_const_get_idx(const_props, &
-         'mass_number_concentration_of_cloud_ice_water_crystals_in_moist_air_and_condensed_water', &
-         ixnumice, errmsg, errflg)
+    call ccpp_constituent_index('mass_number_concentration_of_cloud_ice_water_crystals_in_moist_air_and_condensed_water', &
+         ixnumice, errflg, errmsg)
+    if (errflg /= 0) return
 
     ! ------------------------------------------------------- !
     ! Initialize output variables defined for all grid points !
