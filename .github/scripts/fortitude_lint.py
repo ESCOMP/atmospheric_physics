@@ -115,8 +115,7 @@ def main(argv: list[str]) -> int:
 
     fortitude = shutil.which(args.fortitude)
     if fortitude is None:
-        sys.exit("Cannot find '{}'; install it with: pip install 'fortitude-lint==0.10.*'"
-                 .format(args.fortitude))
+        sys.exit(f"Cannot find '{args.fortitude}'; install it with: pip install 'fortitude-lint==0.10.*'")
 
     root = git("rev-parse", "--show-toplevel").strip()
     base = args.base or default_base()
@@ -131,11 +130,11 @@ def main(argv: list[str]) -> int:
         ranges = {path: lines for path, lines in ranges.items() if lines}
     files = sorted(set(ranges) | set(untracked_fortran()))
     if not files:
-        print("No Fortran files changed relative to {} ({}).".format(base, merge_base[:12]))
+        print(f"No Fortran files changed relative to {base} ({merge_base[:12]}).")
         return 0
 
-    print("Linting {} Fortran file(s) changed relative to {} ({}).".format(
-        len(files), base, merge_base[:12]), flush=True)
+    print(f"Linting {len(files)} Fortran file(s) changed relative to {base} ({merge_base[:12]}).",
+          flush=True)
 
     command = [fortitude, "check", "--config", "fortitude.toml"]
     if not args.whole_files:
