@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Lint the Fortran lines changed relative to a base revision with Fortitude.
+"""Run Fortitude on Fortran lines changed since a base revision.
 
-Only lines added or modified since the merge base of HEAD and --base are
-reported, so existing code is not reformatted as a side effect of unrelated
-changes.
-New files, including untracked ones, are therefore linted in full.
-Deleted lines are not linted: a diagnostic that a deletion causes on an unchanged line,
-such as removing the status check after an untouched allocate, is only reported with --whole-files.
-Rules, severities and excluded paths come from fortitude.toml in the
-repository root.
-Error-severity diagnostics make the script exit with a non-zero status;
-warnings are reported but never change the exit status.
+By default, only lines added or modified since the merge base of HEAD and
+--base are reported, including all lines in new or untracked files.
 
-Run from anywhere in the repository, for example:
+Diagnostics triggered on unchanged lines by a deletion are ignored
+unless --whole-files is passed.
+
+Configuration (rules, severities, and excluded paths) is read from
+fortitude.toml in the repository root. Errors exit non-zero; warnings are
+printed without failing.
+
+Usage (from anywhere in the repository):
   python3 .github/scripts/fortitude_lint.py
   python3 .github/scripts/fortitude_lint.py --base upstream/main
   python3 .github/scripts/fortitude_lint.py --whole-files
-Arguments after "--" are passed to "fortitude check", for example:
+
+Extra arguments after "--" are forwarded to `fortitude check`:
   python3 .github/scripts/fortitude_lint.py -- --output-format full
 
-Fortitude 0.10 or newer is required:
+Requires Fortitude >= 0.10:
   pip install 'fortitude-lint>=0.10'
 """
 from __future__ import annotations
@@ -33,9 +33,11 @@ import subprocess
 import sys
 
 FORTRAN_SUFFIXES = (".F", ".f", ".F90", ".f90", ".pf")
-# "@@ -a[,b] +c[,d] @@": the new-file range starts at line c and spans d lines (default 1).
+# regex to match "diff hunks" output from git diff
+# e.g., @@ -20,7 +20,7 @@
+# the format is "@@ -a[,b] +c[,d] @@", meaning
+# the new-file range starts at line c and spans d lines (default 1).
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
-
 
 def git(*args: str) -> str:
     """Run a git command and return its stdout, exiting on failure."""
@@ -43,7 +45,7 @@ def git(*args: str) -> str:
     result = subprocess.run(["git", "-c", "core.quotePath=false", *args],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        sys.exit(f"git {' '.join(args)} failed:\n{result.stderr}".)
+        sys.exit(f"git {' '.join(args)} failed:\n{result.stderr}")
     return result.stdout
 
 
@@ -62,14 +64,13 @@ def is_fortran(path: str) -> bool:
 
 
 def changed_lines(merge_base: str) -> dict[str, list[list[int]]]:
-    """Map each changed Fortran file to the inclusive line ranges added in the working tree.
+    """Return inclusive added line ranges per changed Fortran file.
 
-    A file changed only by deletions maps to an empty list.
+    Files with only deletions map to an empty list.
     """
-    # Compare against the working tree so uncommitted edits are linted too.
-    # --diff-filter=d drops deleted files; -M keeps renamed files to their edited lines only.
-    # The prefixes are pinned because diff.noprefix and diff.mnemonicPrefix in a user's git config
-    # change the "+++ b/" header that is parsed below.
+    # Diff against the working tree to include uncommitted edits.
+    # Pin prefixes so git config (diff.noprefix, diff.mnemonicPrefix)
+    # cannot alter the "+++ b/" header parsed below.
     diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "-M", "--diff-filter=d",
                "--src-prefix=a/", "--dst-prefix=b/", merge_base, "--")
     ranges: dict[str, list[list[int]]] = {}
@@ -95,7 +96,7 @@ def changed_lines(merge_base: str) -> dict[str, list[list[int]]]:
 
 
 def untracked_fortran() -> list[str]:
-    """New files not yet added to git; they are linted in full."""
+    """New files not yet added to git are linted in full."""
     return [path for path in git("ls-files", "--others", "--exclude-standard").splitlines()
             if is_fortran(path)]
 
