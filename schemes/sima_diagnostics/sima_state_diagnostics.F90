@@ -164,7 +164,6 @@ contains
          const_array, const_props, errmsg, errflg)
 
       use cam_history, only: history_out_field
-      use debug_fingerprint, only: dbg_fp   !DEBUG-FP
       use cam_history_support, only: fieldname_len
       use ccpp_constituent_prop_mod, only: ccpp_constituent_prop_ptr_t
       use ccpp_kinds, only: kind_phys
@@ -214,9 +213,6 @@ contains
 
       errmsg = ''
       errflg = 0
-
-      call dbg_fp('T:sima_state', T)       !DEBUG-FP
-      call dbg_fp('dse:sima_state', dse)   !DEBUG-FP
 
       ! Capture state fields
       call history_out_field('PS'       , ps)

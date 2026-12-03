@@ -527,7 +527,7 @@ contains
     real(kind_phys),  intent(in)  :: pdel(:, :)    ! Air pressure thickness (Pa)
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: qs_dry(:, :)  ! Snow mixing ratio wrt dry air (kg kg-1)
-    real(kind_phys),  intent(out) :: qs(:, :)      ! Snow mixing ratio wrt moist air and condensed water (kg kg-1)
+    real(kind_phys),  intent(inout) :: qs(:, :)      ! Snow mixing ratio wrt moist air and condensed water (kg kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
 
@@ -549,7 +549,7 @@ contains
     real(kind_phys),  intent(in)  :: pdel(:, :)    ! Air pressure thickness (Pa)
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: qg_dry(:, :)  ! Graupel mixing ratio wrt dry air (kg kg-1)
-    real(kind_phys),  intent(out) :: qg(:, :)      ! Graupel mixing ratio wrt moist air and condensed water (kg kg-1)
+    real(kind_phys),  intent(inout) :: qg(:, :)      ! Graupel mixing ratio wrt moist air and condensed water (kg kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
 
@@ -692,7 +692,7 @@ contains
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: nc_dry(:, :)  ! Cloud liquid water mass number concentration
                                                    ! in dry air (kg-1)
-    real(kind_phys),  intent(out) :: nc(:, :)      ! Cloud liquid water mass number concentration
+    real(kind_phys),  intent(inout) :: nc(:, :)      ! Cloud liquid water mass number concentration
                                                    ! in moist air and condensed water (kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
@@ -716,7 +716,7 @@ contains
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: ni_dry(:, :)  ! Cloud ice mass number concentration
                                                    ! in dry air (kg-1)
-    real(kind_phys),  intent(out) :: ni(:, :)      ! Cloud ice mass number concentration
+    real(kind_phys),  intent(inout) :: ni(:, :)      ! Cloud ice mass number concentration
                                                    ! in moist air and condensed water (kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
@@ -740,7 +740,7 @@ contains
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: nr_dry(:, :)  ! Rain mass number concentration
                                                    ! in dry air (kg-1)
-    real(kind_phys),  intent(out) :: nr(:, :)      ! Rain mass number concentration
+    real(kind_phys),  intent(inout) :: nr(:, :)      ! Rain mass number concentration
                                                    ! in moist air and condensed water (kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
@@ -764,7 +764,7 @@ contains
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: ns_dry(:, :)  ! Snow mass number concentration
                                                    ! in dry air (kg-1)
-    real(kind_phys),  intent(out) :: ns(:, :)      ! Snow mass number concentration
+    real(kind_phys),  intent(inout) :: ns(:, :)      ! Snow mass number concentration
                                                    ! in moist air and condensed water (kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg
@@ -788,7 +788,7 @@ contains
     real(kind_phys),  intent(in)  :: pdeldry(:, :) ! Air pressure thickness of dry air (Pa)
     real(kind_phys),  intent(in)  :: ng_dry(:, :)  ! Graupel mass number concentration
                                                    ! in dry air (kg-1)
-    real(kind_phys),  intent(out) :: ng(:, :)      ! Graupel mass number concentration
+    real(kind_phys),  intent(inout) :: ng(:, :)      ! Graupel mass number concentration
                                                    ! in moist air and condensed water (kg-1)
     character(len=*), intent(out) :: errmsg
     integer,          intent(out) :: errflg

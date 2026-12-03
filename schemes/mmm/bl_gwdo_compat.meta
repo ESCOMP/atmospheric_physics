@@ -291,13 +291,13 @@
   intent = in
 [ its ]
   standard_name = horizontal_loop_begin
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in
 [ ite ]
   standard_name = horizontal_loop_end
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in
