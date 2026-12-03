@@ -20,7 +20,7 @@ Arguments after "--" are passed to "fortitude check", for example:
   python3 .github/scripts/fortitude_lint.py -- --output-format full
 
 Fortitude 0.10 or newer is required:
-  pip install 'fortitude-lint==0.10.*'
+  pip install 'fortitude-lint>=0.10'
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def git(*args: str) -> str:
     result = subprocess.run(["git", "-c", "core.quotePath=false", *args],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        sys.exit("git {} failed:\n{}".format(" ".join(args), result.stderr))
+        sys.exit(f"git {' '.join(args)} failed:\n{result.stderr}".)
     return result.stdout
 
 
