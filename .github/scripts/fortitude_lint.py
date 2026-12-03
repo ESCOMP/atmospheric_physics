@@ -115,7 +115,7 @@ def main(argv: list[str]) -> int:
 
     fortitude = shutil.which(args.fortitude)
     if fortitude is None:
-        sys.exit(f"Cannot find '{args.fortitude}'; install it with: pip install 'fortitude-lint==0.10.*'")
+        sys.exit(f"Cannot find '{args.fortitude}'; install it with: pip install 'fortitude-lint>=0.10'")
 
     root = git("rev-parse", "--show-toplevel").strip()
     base = args.base or default_base()
