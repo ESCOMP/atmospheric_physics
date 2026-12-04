@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = micro_pumas_pre_diagnostics
   type = scheme
+  module_name = micro_pumas_diagnostics
   dependencies = ../pumas/pumas/pumas_kinds.F90,../pumas/pumas/micro_pumas_utils.F90
   dependencies = ../pumas/pumas/pumas_gamma_function.F90,../pumas/pumas/micro_pumas_diags.F90
   dependencies = ../pumas/pumas/pumas_stochastic_collect_tau.F90
