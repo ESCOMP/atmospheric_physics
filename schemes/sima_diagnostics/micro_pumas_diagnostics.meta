@@ -518,31 +518,31 @@
   dimensions = (horizontal_loop_extent, vertical_interface_dimension)
   intent = in
 [ qrout ]
-  standard_name = rain_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_in_precipitating_fraction_of_gridcell
+  standard_name = rain_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ qsout ]
-  standard_name = snow_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_in_precipitating_fraction_of_gridcell
+  standard_name = snow_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ qgout ]
-  standard_name = graupel_water_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_in_precipitating_fraction_of_gridcell
+  standard_name = graupel_water_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ nrout ]
-  standard_name = rain_number_concentration_of_new_state_in_precipitating_fraction_of_gridcell
+  standard_name = rain_number_concentration_of_new_state
   units = m-3
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ nsout ]
-  standard_name = snow_number_concentration_of_new_state_in_precipitating_fraction_of_gridcell
+  standard_name = snow_number_concentration_of_new_state
   units = m-3
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
@@ -620,37 +620,37 @@
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ qrout2 ]
-  standard_name = rain_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
+  standard_name = product_of_rain_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_and_precipitating_fraction_of_gridcell
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ qsout2 ]
-  standard_name = snow_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
+  standard_name = product_of_snow_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_and_precipitating_fraction_of_gridcell
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ nrout2 ]
-  standard_name = rain_number_concentration_of_new_state
+  standard_name = product_of_rain_number_concentration_of_new_state_and_precipitating_fraction_of_gridcell
   units = m-3
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ nsout2 ]
-  standard_name = snow_number_concentration_of_new_state
+  standard_name = product_of_snow_number_concentration_of_new_state_and_precipitating_fraction_of_gridcell
   units = m-3
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ qgout2 ]
-  standard_name = graupel_water_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state
+  standard_name = product_of_graupel_water_mixing_ratio_wrt_moist_air_and_condensed_water_of_new_state_and_precipitating_fraction_of_gridcell
   units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ ngout2 ]
-  standard_name = graupel_number_concentration_of_new_state
+  standard_name = product_of_graupel_number_concentration_of_new_state_and_precipitating_fraction_of_gridcell
   units = m-3
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
