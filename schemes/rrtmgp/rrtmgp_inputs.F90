@@ -89,20 +89,68 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      real(kind_phys) :: tref_max
      integer :: idx, kdx, iband
      logical :: ltrick_rrtmgp
+     integer :: istat
+     character(len=256) :: alloc_errmsg
+     character(len=*), parameter :: sub = 'rrtmgp_inputs_run'
 
      ! Set error variables
      errmsg = ''
      errflg = 0
 
-     allocate(t_rad(ncol, nlay))
-     allocate(pmid_rad(ncol, nlay))
-     allocate(pint_rad(ncol, nlayp))
-     allocate(t_day(nday, nlay))
-     allocate(pmid_day(nday, nlay))
-     allocate(pint_day(nday, nlayp))
-     allocate(coszrs_day(nday))
-     allocate(alb_dir(nswbands, nday))
-     allocate(alb_dif(nswbands, nday))
+     allocate(t_rad(ncol, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: t_rad(ncol, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pmid_rad(ncol, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pmid_rad(ncol, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pint_rad(ncol, nlayp), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pint_rad(ncol, nlayp); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(t_day(nday, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: t_day(nday, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pmid_day(nday, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pmid_day(nday, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pint_day(nday, nlayp), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pint_day(nday, nlayp); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(coszrs_day(nday), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: coszrs_day(nday); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(alb_dir(nswbands, nday), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: alb_dir(nswbands, nday); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(alb_dif(nswbands, nday), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: alb_dif(nswbands, nday); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
 
      if (.not. dosw .and. .not. dolw) then
         return

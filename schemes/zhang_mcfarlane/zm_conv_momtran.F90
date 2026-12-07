@@ -4,7 +4,6 @@ module zm_conv_momtran
 
   implicit none
 
-  save
   private                         ! Make default type private to the module
   public zm_conv_momtran_run      ! convective momentum transport
   integer, parameter, private :: num_winds=2  ! Number of wind directions (for historical purposes)
@@ -73,9 +72,9 @@ subroutine zm_conv_momtran_run(ncol, pver, pverp, &
    real(kind_phys), intent(out) :: windu_tend(:,:)  ! U wind tendency
    real(kind_phys), intent(out) :: windv_tend(:,:)  ! V wind tendency
 
-   character(len=512), intent(out) :: errmsg
-   integer,            intent(out) :: errflg
-   character(len=64),  intent(out) :: scheme_name
+   character(len=*), intent(out) :: errmsg
+   integer,          intent(out) :: errflg
+   character(len=*), intent(out) :: scheme_name
 
 !--------------------------Local Variables------------------------------
 

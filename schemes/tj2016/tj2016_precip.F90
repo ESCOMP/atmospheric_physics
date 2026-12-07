@@ -1,17 +1,16 @@
 module TJ2016_precip
 
     use ccpp_kinds, only: kind_phys
-  
+
     implicit none
     private
-    save
 
     public :: tj2016_precip_run
 
 contains
 
     !=======================================================================
-    ! Moist processes   
+    ! Moist processes
     !=======================================================================
 
     !> \section arg_table_tj2016_precip_run  Argument Table
@@ -25,7 +24,7 @@ contains
 
         integer,  intent(in)    :: ncol                    ! number of columns
         integer,  intent(in)    :: pver                    ! number of vertical levels
-        
+
         real(kind_phys), intent(in)    :: gravit      ! g: gravitational acceleration (m/s2)
         real(kind_phys), intent(in)    :: rairv(:,:)  ! Rd: dry air gas constant (J/K/kg)
         real(kind_phys), intent(in)    :: cpairv(:,:) ! cp: specific heat of dry air (J/K/kg)
@@ -46,9 +45,9 @@ contains
         real(kind_phys), intent(out)   :: relhum(:,:)                   ! relative humidity
         real(kind_phys), intent(out)   :: precl(:)                      ! large-scale precipitation rate (m/s)
         real(kind_phys), intent(out)   :: tendency_of_air_enthalpy(:,:) ! change in air enthalpy (J/kg/s)
-        character(len=64), intent(out):: scheme_name
-        character(len=512), intent(out):: errmsg
-        integer,            intent(out):: errflg
+        character(len=*),intent(out)   :: scheme_name
+        character(len=*),intent(out)   :: errmsg
+        integer,         intent(out)   :: errflg
 
         !------------------------------------------------
         !   Local variables
@@ -81,13 +80,13 @@ contains
         !=========================================================================
         ! An example could be the simplified Betts-Miller (SBM) convection
         ! parameterization described in Frierson (JAS, 2007).
-        ! The parameterization is expected to update 
+        ! The parameterization is expected to update
         ! and the temporary state variables
-        ! T and qv. T and qv will then be updated again with the 
+        ! T and qv. T and qv will then be updated again with the
         ! large-scale condensation process below.
 
         !=========================================================================
-        ! Large-Scale Condensation and Precipitation without cloud stage 
+        ! Large-Scale Condensation and Precipitation without cloud stage
         !=========================================================================
         localT = T
         do k = 1, pver

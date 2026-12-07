@@ -75,6 +75,8 @@ contains
     integer,                         parameter     :: missing_variable_error_code = 3
     character(len=256)                             :: alloc_errmsg
     integer                                        :: idx
+    integer                                        :: istat
+    character(len=*),                parameter     :: sub = 'rrtmgp_sw_gas_optics_init'
 
     ! Initialize error variables
     errmsg = ''
@@ -171,7 +173,12 @@ contains
        return
     end if
     if (errflg /= missing_variable_error_code) then
-       allocate(rayl_lower_allocatable(size(rayl_lower,1), size(rayl_lower,2), size(rayl_lower,3)))
+       allocate(rayl_lower_allocatable(size(rayl_lower,1), size(rayl_lower,2), size(rayl_lower,3)), stat=istat, errmsg=alloc_errmsg)
+       if (istat /= 0) then
+          write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: rayl_lower_allocatable; message - ', trim(alloc_errmsg)
+          errflg = 1
+          return
+       end if
        rayl_lower_allocatable = rayl_lower
     end if
     call file_reader%get_var('rayl_upper', rayl_upper, errmsg, errflg)
@@ -180,7 +187,12 @@ contains
        return
     end if
     if (errflg /= missing_variable_error_code) then
-       allocate(rayl_upper_allocatable(size(rayl_upper,1), size(rayl_upper,2), size(rayl_upper,3)))
+       allocate(rayl_upper_allocatable(size(rayl_upper,1), size(rayl_upper,2), size(rayl_upper,3)), stat=istat, errmsg=alloc_errmsg)
+       if (istat /= 0) then
+          write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: rayl_upper_allocatable; message - ', trim(alloc_errmsg)
+          errflg = 1
+          return
+       end if
        rayl_upper_allocatable = rayl_upper
     end if
     call file_reader%get_var('gas_minor', gas_minor, errmsg, errflg)
@@ -357,12 +369,20 @@ contains
 
    ! Local variables
    integer :: iCol, iCol2
+   integer :: istat
+   character(len=256) :: alloc_errmsg
+   character(len=*), parameter :: sub = 'rrtmgp_sw_gas_optics_run'
 
    ! Set error variables
    errmsg = ''
    errflg = 0
 
-   allocate(toa_src_sw(ncol, sw_gas_props%gas_props%get_ngpt()))
+   allocate(toa_src_sw(ncol, sw_gas_props%gas_props%get_ngpt()), stat=istat, errmsg=alloc_errmsg)
+   if (istat /= 0) then
+      write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: toa_src_sw; message - ', trim(alloc_errmsg)
+      errflg = 1
+      return
+   end if
 
    if (.not. dosw .or. ncol == 0) then
       return

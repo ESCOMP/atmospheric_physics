@@ -4,7 +4,6 @@ module zm_conv_evap
 
   implicit none
 
-  save
   private                         ! Make default type private to the module
 !
 ! PUBLIC: interfaces
@@ -78,9 +77,9 @@ subroutine zm_conv_evap_run(ncol, pver, pverp, &
     real(kind_phys),intent(out) :: ntprprd(:,:)   ! net precip production in layer                          ! (ncol,pver)
     real(kind_phys),intent(out) :: ntsnprd(:,:)   ! net snow production in layer                            ! (ncol,pver)
 
-    character(len=512), intent(out) :: errmsg
+    character(len=*),   intent(out) :: errmsg
     integer,            intent(out) :: errflg
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
 
     real(kind_phys) :: work1                  ! temp variable (pjr)
     real(kind_phys) :: work2                  ! temp variable (pjr)

@@ -4,7 +4,6 @@ module zm_convr
 
   implicit none
 
-  save
   private                         ! Make default type private to the module
 !
 ! PUBLIC: interfaces
@@ -88,7 +87,7 @@ subroutine zm_convr_init(plev, plevp, cpair, epsilo, gravit, latvap, tmelt, rair
    real(kind_phys),intent(in)           :: zmconv_tau
    logical, intent(in)                  :: masterproc
    integer, intent(in)                  :: iulog
-   character(len=512), intent(out)      :: errmsg
+   character(len=*), intent(out)        :: errmsg
    integer, intent(out)                 :: errflg
 
    integer :: k
@@ -333,9 +332,9 @@ subroutine zm_convr_run(     ncol    ,pver    , &
 
    real(kind_phys),intent(out):: ql(:,:)                    ! wg grid slice of cloud liquid water.
 
-   character(len=64),  intent(out)      :: scheme_name
-   character(len=512), intent(out)      :: errmsg
-   integer, intent(out)                 :: errflg
+   character(len=*),  intent(out)  :: scheme_name
+   character(len=*), intent(out)   :: errmsg
+   integer, intent(out)            :: errflg
 
 
    ! Local variables
@@ -849,8 +848,8 @@ subroutine buoyan_dilute(  ncol   ,pver    , &
    integer mx(ncol)         ! level of max moist static energy
 
    real(kind_phys), intent(in) :: landfrac(ncol)
-   character(len=512), intent(out)      :: errmsg
-   integer, intent(out)                 :: errflg
+   character(len=*), intent(out)  :: errmsg
+   integer, intent(out)           :: errflg
 
 !
 !--------------------------Local Variables------------------------------
@@ -1167,8 +1166,8 @@ integer, intent(inout), dimension(ncol) :: lcl ! Lifting condesation level (firs
 
 real(kind_phys), intent(out), dimension(ncol,pver) :: tpv   ! Define tpv within this routine.
 
-character(len=512), intent(out)      :: errmsg
-integer, intent(out)                 :: errflg
+character(len=*), intent(out)      :: errmsg
+integer, intent(out)               :: errflg
 
 
 
@@ -1510,8 +1509,8 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
   real(kind_phys), intent(in) :: this_lon
 
   real(kind_phys), intent(out) :: qst, T
-  character(len=512), intent(out)      :: errmsg
-  integer, intent(out)                 :: errflg
+  character(len=*), intent(out)      :: errmsg
+  integer, intent(out)               :: errflg
 
   real(kind_phys) :: est
   real(kind_phys) :: a,b,c,d,ebr,fa,fb,fc,pbr,qbr,rbr,sbr,tol1,xm,tol

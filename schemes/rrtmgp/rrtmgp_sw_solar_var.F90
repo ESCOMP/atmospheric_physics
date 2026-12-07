@@ -42,6 +42,7 @@ contains
 
      ! Local variables 
      integer :: i, j, gpt_start, gpt_end, ncols
+     integer :: istat
      real(kind_phys), allocatable :: scale(:)
      character(len=256)          :: alloc_errmsg
      character(len=*), parameter :: sub = 'rrtmgp_sw_solar_var_run'
@@ -50,7 +51,12 @@ contains
      errflg = 0
      errmsg = ''
 
-     allocate(sfac(nday, size(toa_flux, 2)))
+     allocate(sfac(nday, size(toa_flux, 2)), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: sfac(nday, size(toa_flux, 2)); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
 
      if (.not. dosw .or. nday == 0) then
         return
