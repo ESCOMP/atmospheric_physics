@@ -36,23 +36,23 @@ contains
                              pumas_prec_evap_out, pumas_am_evap_st_out, &
                              pumas_prec_prod_out, pumas_cmeice_out, pumas_deffi_out, &
                              pumas_pgamrad_out, pumas_lamcrad_out, &
-                             pumas_snowice_in_prec_out, pumas_scaled_diam_snow_out, &
-                             pumas_graupice_in_prec_out, &
-                             pumas_numgraup_vol_in_prec_out, &
+                             pumas_snowice_out, pumas_scaled_diam_snow_out, &
+                             pumas_graupice_out, &
+                             pumas_numgraup_vol_out, &
                              pumas_scaled_diam_graup_out, pumas_lflx_out, &
                              pumas_iflx_out, pumas_gflx_out, pumas_rflx_out, &
-                             pumas_sflx_out, pumas_rainliq_in_prec_out, &
+                             pumas_sflx_out, pumas_rainliq_out, &
                              pumas_reff_rain_out, pumas_reff_snow_out, &
-                             pumas_reff_grau_out, pumas_numrain_vol_in_prec_out, &
-                             pumas_numsnow_vol_in_prec_out, pumas_refl_out, &
+                             pumas_reff_grau_out, pumas_numrain_vol_out, &
+                             pumas_numsnow_vol_out, pumas_refl_out, &
                              pumas_arefl_out, pumas_areflz_out, pumas_frefl_out, &
                              pumas_csrfl_out, pumas_acsrfl_out, pumas_fcsrfl_out, &
                              pumas_refl10cm_out, pumas_reflz10cm_out, &
                              pumas_rercld_out, pumas_ncai_out, pumas_ncal_out, &
-                             pumas_rainliq_out, pumas_snowice_out, &
-                             pumas_numrain_vol_out, pumas_numsnow_vol_out, &
+                             pumas_rainliq_times_precip_frac_out, pumas_snowice_times_precip_frac_out, &
+                             pumas_numrain_vol_times_precip_frac_out, pumas_numsnow_vol_times_precip_frac_out, &
                              pumas_diam_rain_out, pumas_diam_snow_out, &
-                             pumas_graupice_out, pumas_numgraup_vol_out, &
+                             pumas_graupice_times_precip_frac_out, pumas_numgraup_vol_times_precip_frac_out, &
                              pumas_diam_graup_out, pumas_freq_graup_out, &
                              pumas_freq_snow_out, pumas_freq_rain_out, &
                              pumas_frac_ice_out, pumas_frac_cldliq_tend_out, &
@@ -196,15 +196,15 @@ contains
     real(pumas_r8), allocatable, intent(out) :: pumas_pgamrad_out(:, :)
     ! microphysics cloud particle size distribution slope (lambda) parameter (1)
     real(pumas_r8), allocatable, intent(out) :: pumas_lamcrad_out(:, :)
-    ! microphysics snow mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_snowice_in_prec_out(:, :)
+    ! microphysics gridbox mean snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_snowice_out(:, :)
     ! microphysics snow scaled diameter (m)
     real(pumas_r8), allocatable, intent(out) :: pumas_scaled_diam_snow_out(:, :)
-    ! microphysics graupel water mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_graupice_in_prec_out(:, :)
-    ! microphysics graupel number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numgraup_vol_in_prec_out(:, :)
-    ! microphysics graupel diameter (m)
+    ! microphysics gridbox mean graupel water mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_graupice_out(:, :)
+    ! microphysics gridbox mean graupel number concentration of new state (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numgraup_vol_out(:, :)
+    ! microphysics graupel scaled diameter (m)
     real(pumas_r8), allocatable, intent(out) :: pumas_scaled_diam_graup_out(:, :)
     ! microphysics cloud liquid sedimentation flux (kg m-2 s-1)
     real(pumas_r8), allocatable, intent(out) :: pumas_lflx_out(:, :)
@@ -216,18 +216,18 @@ contains
     real(pumas_r8), allocatable, intent(out) :: pumas_rflx_out(:, :)
     ! microphysics snow sedimentation flux (kg m-2 s-1)
     real(pumas_r8), allocatable, intent(out) :: pumas_sflx_out(:, :)
-    ! microphysics rain mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_rainliq_in_prec_out(:, :)
+    ! microphysics gridbox mean rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_rainliq_out(:, :)
     ! microphysics effective radius of stratiform rain particle (um)
     real(pumas_r8), allocatable, intent(out) :: pumas_reff_rain_out(:, :)
     ! microphysics effective radius of stratiform snow particle (um)
     real(pumas_r8), allocatable, intent(out) :: pumas_reff_snow_out(:, :)
     ! microphysics effective radius of stratiform graupel particle (um)
     real(pumas_r8), allocatable, intent(out) :: pumas_reff_grau_out(:, :)
-    ! microphysics rain number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numrain_vol_in_prec_out(:, :)
-    ! microphysics snow number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numsnow_vol_in_prec_out(:, :)
+    ! microphysics gridbox mean rain number concentration of new state (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numrain_vol_out(:, :)
+    ! microphysics gridbox mean snow number concentration of new state (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numsnow_vol_out(:, :)
     ! microphysics analytic radar reflectivity at 94 GHz in precipitating fraction of gridcell (dBZ)
     real(pumas_r8), allocatable, intent(out) :: pumas_refl_out(:, :)
     ! microphysics analytic radar reflectivity at 94 GHz (dBZ)
@@ -252,22 +252,22 @@ contains
     real(pumas_r8), allocatable, intent(out) :: pumas_ncai_out(:, :)
     ! microphysics available cloud condensation nuclei number concentration of new state (m-3)
     real(pumas_r8), allocatable, intent(out) :: pumas_ncal_out(:, :)
-    ! microphysics rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_rainliq_out(:, :)
-    ! microphysics snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_snowice_out(:, :)
-    ! microphysics rain number concentration of new state (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numrain_vol_out(:, :)
-    ! microphysics snow number concentration of new state (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numsnow_vol_out(:, :)
+    ! microphysics product of gridbox mean rain mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_rainliq_times_precip_frac_out(:, :)
+    ! microphysics product of gridbox mean snow mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_snowice_times_precip_frac_out(:, :)
+    ! microphysics product of gridbox mean rain number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numrain_vol_times_precip_frac_out(:, :)
+    ! microphysics product of gridbox mean snow number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numsnow_vol_times_precip_frac_out(:, :)
     ! microphysics average diameter of stratiform rain particle (m)
     real(pumas_r8), allocatable, intent(out) :: pumas_diam_rain_out(:, :)
     ! microphysics average diameter of stratiform snow particle (m)
     real(pumas_r8), allocatable, intent(out) :: pumas_diam_snow_out(:, :)
-    ! microphysics graupel mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), allocatable, intent(out) :: pumas_graupice_out(:, :)
-    ! microphysics graupel number concentration of new state (m-3)
-    real(pumas_r8), allocatable, intent(out) :: pumas_numgraup_vol_out(:, :)
+    ! microphysics product of gridbox mean graupel water mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), allocatable, intent(out) :: pumas_graupice_times_precip_frac_out(:, :)
+    ! microphysics product of gridbox mean graupel number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), allocatable, intent(out) :: pumas_numgraup_vol_times_precip_frac_out(:, :)
     ! microphysics average diameter of stratiform graupel particle (m)
     real(pumas_r8), allocatable, intent(out) :: pumas_diam_graup_out(:, :)
     ! microphysics fraction of gridcell with graupel (fraction)
@@ -471,18 +471,18 @@ contains
     allocate(pumas_lamcrad_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_lamcrad_out = 0._pumas_r8
-    allocate(pumas_snowice_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_snowice_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_snowice_in_prec_out = 0._pumas_r8
+    pumas_snowice_out = 0._pumas_r8
     allocate(pumas_scaled_diam_snow_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_scaled_diam_snow_out = 0._pumas_r8
-    allocate(pumas_graupice_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_graupice_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_graupice_in_prec_out = 0._pumas_r8
-    allocate(pumas_numgraup_vol_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_graupice_out = 0._pumas_r8
+    allocate(pumas_numgraup_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numgraup_vol_in_prec_out = 0._pumas_r8
+    pumas_numgraup_vol_out = 0._pumas_r8
     allocate(pumas_scaled_diam_graup_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_scaled_diam_graup_out = 0._pumas_r8
@@ -501,9 +501,9 @@ contains
     allocate(pumas_sflx_out(micro_ncol, micro_nlevp1), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_sflx_out = 0._pumas_r8
-    allocate(pumas_rainliq_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_rainliq_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_rainliq_in_prec_out = 0._pumas_r8
+    pumas_rainliq_out = 0._pumas_r8
     allocate(pumas_reff_rain_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_reff_rain_out = 0._pumas_r8
@@ -513,12 +513,12 @@ contains
     allocate(pumas_reff_grau_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_reff_grau_out = 0._pumas_r8
-    allocate(pumas_numrain_vol_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_numrain_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numrain_vol_in_prec_out = 0._pumas_r8
-    allocate(pumas_numsnow_vol_in_prec_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_numrain_vol_out = 0._pumas_r8
+    allocate(pumas_numsnow_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numsnow_vol_in_prec_out = 0._pumas_r8
+    pumas_numsnow_vol_out = 0._pumas_r8
     allocate(pumas_refl_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_refl_out = 0._pumas_r8
@@ -555,30 +555,30 @@ contains
     allocate(pumas_ncal_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_ncal_out = 0._pumas_r8
-    allocate(pumas_rainliq_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_rainliq_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_rainliq_out = 0._pumas_r8
-    allocate(pumas_snowice_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_rainliq_times_precip_frac_out = 0._pumas_r8
+    allocate(pumas_snowice_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_snowice_out = 0._pumas_r8
-    allocate(pumas_numrain_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_snowice_times_precip_frac_out = 0._pumas_r8
+    allocate(pumas_numrain_vol_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numrain_vol_out = 0._pumas_r8
-    allocate(pumas_numsnow_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_numrain_vol_times_precip_frac_out = 0._pumas_r8
+    allocate(pumas_numsnow_vol_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numsnow_vol_out = 0._pumas_r8
+    pumas_numsnow_vol_times_precip_frac_out = 0._pumas_r8
     allocate(pumas_diam_rain_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_diam_rain_out = 0._pumas_r8
     allocate(pumas_diam_snow_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_diam_snow_out = 0._pumas_r8
-    allocate(pumas_graupice_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    allocate(pumas_graupice_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_graupice_out = 0._pumas_r8
-    allocate(pumas_numgraup_vol_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
+    pumas_graupice_times_precip_frac_out = 0._pumas_r8
+    allocate(pumas_numgraup_vol_times_precip_frac_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
-    pumas_numgraup_vol_out = 0._pumas_r8
+    pumas_numgraup_vol_times_precip_frac_out = 0._pumas_r8
     allocate(pumas_diam_graup_out(micro_ncol, micro_nlev), stat=errcode, errmsg=errmsg)
     if (errcode /= 0) return
     pumas_diam_graup_out = 0._pumas_r8
