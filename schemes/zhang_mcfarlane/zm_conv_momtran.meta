@@ -42,13 +42,13 @@
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ mu ]
-  standard_name = atmosphere_updraft_convective_mass_flux_for_deep_convection_for_convective_columns
+  standard_name = atmosphere_updraft_convective_mass_flux_for_deep_convection_for_gathered_convective_columns
   units = hPa s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ md ]
-  standard_name = atmosphere_downdraft_convective_mass_flux_for_deep_convection_for_convective_columns
+  standard_name = atmosphere_downdraft_convective_mass_flux_for_deep_convection_for_gathered_convective_columns
   units = hPa s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
@@ -66,49 +66,49 @@
   dimensions = ()
   intent = in
 [ du ]
-  standard_name = atmosphere_detrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  standard_name = atmosphere_detrainment_convective_mass_flux_for_deep_convection_for_gathered_convective_columns
   units = s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ eu ]
-  standard_name = atmosphere_updraft_entrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  standard_name = atmosphere_updraft_entrainment_convective_mass_flux_for_deep_convection_for_gathered_convective_columns
   units = s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ ed ]
-  standard_name = atmosphere_downdraft_entrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  standard_name = atmosphere_downdraft_entrainment_convective_mass_flux_for_deep_convection_for_gathered_convective_columns
   units = s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ dp ]
-  standard_name = pressure_thickness_for_deep_convection_for_convective_columns
+  standard_name = pressure_thickness_for_deep_convection_for_gathered_convective_columns
   units = hPa
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent,vertical_layer_dimension)
   intent = in
 [ dsubcld ]
-  standard_name = pressure_thickness_for_subcloud_layer_for_deep_convection_for_convective_columns
+  standard_name = pressure_thickness_for_subcloud_layer_for_deep_convection_for_gathered_convective_columns
   units = hPa
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in
 [ jt ]
-  standard_name = vertical_layer_index_at_top_of_deep_convection_for_convective_columns
+  standard_name = vertical_layer_index_at_top_of_deep_convection_for_gathered_convective_columns
   units = index
   type = integer
   dimensions = (horizontal_loop_extent)
   intent = in
 [ mx ]
-  standard_name = vertical_layer_index_of_deep_convection_launch_level_for_convective_columns
+  standard_name = vertical_layer_index_of_deep_convection_launch_level_for_gathered_convective_columns
   units = index
   type = integer
   dimensions = (horizontal_loop_extent)
   intent = in
 [ ideep ]
-  standard_name = horizontal_index_of_convective_columns_for_deep_convection_for_convective_columns
+  standard_name = horizontal_index_of_gathered_convective_columns_for_deep_convection
   units = index
   type = integer
   dimensions = (horizontal_loop_extent)
