@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = bl_gwdo_compat_pre
   type = scheme
+  module_name = bl_gwdo_compat
 
 [ccpp-arg-table]
   name = bl_gwdo_compat_pre_run
@@ -290,13 +291,13 @@
   intent = in
 [ its ]
   standard_name = horizontal_loop_begin
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in
 [ ite ]
   standard_name = horizontal_loop_end
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in

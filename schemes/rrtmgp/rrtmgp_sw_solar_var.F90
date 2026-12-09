@@ -36,12 +36,13 @@ contains
      logical,            intent(in)    :: do_spectral_scaling   ! flag to do spectral scaling
      logical,            intent(in)    :: dosw                  ! flag to do shortwave radiation
      real(kind_phys),    intent(in)    :: eccf                  ! Earth-Sun distance factor
-     real(kind_phys),    intent(out)   :: sfac(:,:)             ! scaling factors (columns,gpts)
+     real(kind_phys),    allocatable, intent(out)   :: sfac(:,:)             ! scaling factors (columns,gpts)
      character(len=*),   intent(out)   :: errmsg
      integer,            intent(out)   :: errflg
 
      ! Local variables 
      integer :: i, j, gpt_start, gpt_end, ncols
+     integer :: istat
      real(kind_phys), allocatable :: scale(:)
      character(len=256)          :: alloc_errmsg
      character(len=*), parameter :: sub = 'rrtmgp_sw_solar_var_run'
@@ -49,6 +50,13 @@ contains
      ! Initialize error variables
      errflg = 0
      errmsg = ''
+
+     allocate(sfac(nday, size(toa_flux, 2)), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: sfac(nday, size(toa_flux, 2)); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
 
      if (.not. dosw .or. nday == 0) then
         return
