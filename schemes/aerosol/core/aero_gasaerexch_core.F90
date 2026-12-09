@@ -162,7 +162,7 @@ contains
   !   method_soa_reversible   -- reversible uptake using aero_soaexch
   !   method_soa_irreversible -- irreversible uptake done like h2so4 uptake
   !   method_soa_none         -- no uptake
-  subroutine aero_gasaerexch_soa(method_soa, deltat, temp, pres, rgas, &
+  pure subroutine aero_gasaerexch_soa(method_soa, deltat, temp, pres, rgas, &
                                  nbins, nsoa, npoa, do_bin, do_soa, do_soag, uptkrate, &
                                  mw_poa_host, mw_soa_host, &
                                  qold_soag, qold_soa, qold_poa, &
@@ -281,7 +281,7 @@ contains
   !
   ! In each cell, the soa aerosol mixing ratio of mode/bin n and soa species
   ! jsoa is soa(i,k,n,jsoa) where do_soa(n,jsoa) is true, and zero otherwise.
-  subroutine aero_gasaerexch_soa_column(method_soa, ncol, nlev, top_lev, deltat, temp, pmid, rgas, &
+  pure subroutine aero_gasaerexch_soa_column(method_soa, ncol, nlev, top_lev, deltat, temp, pmid, rgas, &
                                         nbins, nsoa, npoa, do_bin, do_soa, do_soag, uptkrate, &
                                         mw_poa_host, mw_soa_host, soag, soa, poa, &
                                         dqdt_soa, sum_dqdt_soa, errmsg, errflg)
@@ -372,7 +372,7 @@ contains
   ! Author: R. Easter and R. Zaveri
   ! Additions to run with multiple BC, SOA and POM's: Shrivastava et al., 2015
   ! 10.1002/2014JD022563
-  subroutine aero_soaexch(dtfull, temp, pres, rgas, &
+  pure subroutine aero_soaexch(dtfull, temp, pres, rgas, &
                           niter, niter_max, nbins, do_bin, ntot_poaspec, ntot_soaspec, &
                           mw_poa_host, mw_soa_host, &
                           g_soa_in, a_soa_in, a_poa_in, xferrate_in, &

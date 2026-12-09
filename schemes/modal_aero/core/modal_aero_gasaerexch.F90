@@ -616,6 +616,7 @@ contains
     dqdt(:, :, :) = 0.0_kind_phys
     qsrflx_gaexch(:, :) = 0.0_kind_phys
     dqdt_soa_mode(:, :, :, :) = 0.0_kind_phys
+    dqdt_so4(:) = 0.0_kind_phys
 
 ! compute gas-to-aerosol mass transfer rates
     call gas_aer_uptkrates(ncol, pver, top_lev, &
