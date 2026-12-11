@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+
+<?xml-stylesheet type="text/xsl"?>
+
+<entry_id_pg version="2.0">
+
+  <entry id="lght_no_prd_factor">
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <category>chemistry</category>
+    <group>lightning_nl</group>
+    <standard_name>scaling_factor_for_lightning_nitric_oxide_production</standard_name>
+    <units>1</units>
+    <desc>
+      Multiplication factor applied to lightning NOx production.
+      Zero or negative disables NO production while keeping flash-rate
+      diagnostics active.
+      Default: 1.0
+    </desc>
+    <values>
+      <value>1.0</value>
+    </values>
+  </entry>
+
+</entry_id_pg>
