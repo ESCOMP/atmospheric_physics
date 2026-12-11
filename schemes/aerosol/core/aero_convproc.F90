@@ -1038,12 +1038,11 @@ contains
       del_pr_flux_evap = min(pr_flux, tmpdp*max(0.0_kind_phys, evapc(icol, k)))
 
       ! Do resuspension of aerosols from rain only when the rain has
-      ! totally evaporated in one layer. evapc comes from the convection
-      ! scheme's moist-pressure flux balance while pr_flux is summed here
-      ! with dry pressure thicknesses, so at complete evaporation
-      ! del_pr_flux_evap falls short of pr_flux by order q; test with a
-      ! tolerance instead of exact equality. pr_flux itself is always
-      ! reduced by the physical evaporation below.
+      ! If convproc_do_evaprain_atonce is enabled,
+      ! resuspend aerosols only when all rain evaporates in this layer.
+      ! Use a 2% tolerance instead of exact equality
+      ! because evapc is computed with moist pressure thickness while
+      ! pf_flux is acculumated here with dry dp_i (a difference of order q)
       if (convproc_do_evaprain_atonce) then
         if (del_pr_flux_evap > 0._kind_phys .and. &
             del_pr_flux_evap >= pr_flux*(1.0_kind_phys - 2.0e-2_kind_phys)) then

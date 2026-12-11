@@ -1536,12 +1536,7 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
   fa = entropy(a, p, qt,cpliq,cpwv,rh2o) - s
   fb = entropy(b, p, qt,cpliq,cpwv,rh2o) - s
 
-  ! Entropy increases monotonically with T, so f = entropy - s has its root
-  ! below a when fa > 0 and above b when fb < 0. Brent's method requires a
-  ! bracketing interval; if the root is outside [a,b] the loop below would
-  ! otherwise converge silently onto the nearest endpoint with
-  ! converged=.true.  Widen the offending endpoint in 10 K steps until the
-  ! bracket straddles the root.
+  ! Expand [a,b] in 10 K steps until the root is bracketed (fa <=0 <= fb).
   bracket: do i = 1, LOOPMAX
      if (fa <= 0.0_kind_phys .and. fb >= 0.0_kind_phys) exit bracket
      if (fa > 0.0_kind_phys) then
@@ -1623,7 +1618,7 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
   T = b
   call qsat_hPa(T, p, est, qst)
 
-  if (.not. converged) then
+  if (.not. converged .and. errflg == 0) then
       write(errmsg,100) '  ZM_CONV: IENTROPY. Details: call#,icol= ',rcall,icol, &
            ' lat: ',this_lat,' lon: ',this_lon, &
            ' P(mb)= ', p, ' Tfg(K)= ', Tfg, ' qt(g/kg) = ', 1000._kind_phys*qt, &
