@@ -1554,6 +1554,14 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
      end if
   end do bracket
 
+  if(.not. (fa <= 0.0_kind_phys .and. fb >= 0.0_kind_phys)) then
+      errflg = 1
+      write(errmsg, '(a, 3(a, es12.5), 2(a, f8.2, a, es12.5))') &
+          'ZM ientropy: entropy bracket failure: ', &
+          ' s=', s, ' p=', p, ' qt=', qt,           &
+          ' a=', a, ' fa=', fa, ' b=', b, ' fb=', fb
+      return
+  end if
   c=b
   fc=fb
   tol=0.001_kind_phys
