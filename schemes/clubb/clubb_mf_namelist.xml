@@ -1,0 +1,531 @@
+<?xml version="1.0"?>
+
+<?xml-stylesheet type="text/xsl" href="namelist_definition.xsl"?>
+
+<!-- Namelist definitions for the CLUBB+MF mass-flux scheme (clubb_mf).
+     Generated from CAM's bld/namelist_files/namelist_definition.xml and
+     namelist_defaults_cam.xml (CAM attribute phys= becomes phys_suite=;
+     clubb_sgs="1" values become the default; silhs= and deep_scheme= values
+     are not translated and are noted in comments).
+     FIRST DRAFT (AI-assisted): review standard names and values. -->
+
+<entry_id_pg version="2.0">
+  <entry id="clubb_mf_lopt">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_lopt_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>integer</type>
+    <desc>
+      Dynamic entrainment length scale option: 0: fixed L0 1: tke_clubb L0 2: wpthlp_clubb L0 3: test plume L0 6: ztopm1 7: rel.hum. at 500 hPa 8: column int. rel.hum. Default: 6
+    </desc>
+    <values>
+      <value>6</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_a0">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_a0_for_clubb_mass_flux_scheme</standard_name>
+    <units>fraction</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Real: linear coefficient relating ztop/cape to entrainment length scale Default: 0.15
+    </desc>
+    <values>
+      <value>0.15</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_b0">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_b0_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Real: exponential coefficient relating ztop/cape to entrainment length scale Default: 1.0
+    </desc>
+    <values>
+      <value>1.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_l0">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_l0_for_clubb_mass_flux_scheme</standard_name>
+    <units>m</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Entrainment length scale in meters for individual plumes. Not used unless deep_scheme='CLUBB_MF'. Default: 200.0
+    </desc>
+    <values>
+      <value>200.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_ent0">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_ent0_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Entrainment efficiency for individual plumes. Not used unless deep_scheme='CLUBB_MF'. Default: 0.20
+    </desc>
+    <values>
+      <value>0.2</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_alphturb">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_alphturb_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Weighting factor for CLUBB TKE on plume entrainment Default: 3.0
+    </desc>
+    <values>
+      <value>3.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_nup">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_nup_for_clubb_mass_flux_scheme</standard_name>
+    <units>count</units>
+    <type>integer</type>
+    <desc>
+      Real: number of plumes in mass flux ensemble Default: 25
+    </desc>
+    <values>
+      <value>25</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_max_l0">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_max_l0_for_clubb_mass_flux_scheme</standard_name>
+    <units>m</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Real: limiter on entrainment length scale + threshold to disable TKE enhanced entrainment Default: 1.e3
+    </desc>
+    <values>
+      <value>1.e3</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_fdd">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_fdd_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Fraction of autoconversion partitioned to downdrafts (zero means no downdrafts) Default: 0.5
+    </desc>
+    <values>
+      <value>0.5</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_ddalph">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_ddalph_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Linear enhancement factor to the downdrafts used for the cold pool calculations Default: 12.0
+    </desc>
+    <values>
+      <value>12.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_ddbeta">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_ddbeta_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Exponent enhancement factor to the downdrafts used for the cold pool calculations Default: 1.0
+    </desc>
+    <values>
+      <value>1.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_pwfac">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_pwfac_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Enhancement factor for the near surface pressure drag term in downdraft equation Default: 1.0
+    </desc>
+    <values>
+      <value>1.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_ddexp">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_ddexp_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Elevation power law exponent for downdrafts velocities in the subcloud layer Default: 3.0
+    </desc>
+    <values>
+      <value>3.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_up_ndt">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_up_ndt_for_clubb_mass_flux_scheme</standard_name>
+    <units>count</units>
+    <type>integer</type>
+    <desc>
+      Real: number of time-steps for running average of the convective height scale Default: 1
+    </desc>
+    <values>
+      <value>1</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_cp_ndt">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_cp_ndt_for_clubb_mass_flux_scheme</standard_name>
+    <units>count</units>
+    <type>integer</type>
+    <desc>
+      Real: number of time-steps for running average of cold pool effects Default: 1
+    </desc>
+    <values>
+      <value>1</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_kseed">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_kseed_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>integer</type>
+    <desc>
+      Real: level position of state used to seed the random number generator Default: 1
+    </desc>
+    <values>
+      <value>1</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_pwmin">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_pwmin_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Standardized lower limit of subgrid distribution for initializing plumes Default: 1.5
+    </desc>
+    <values>
+      <value>1.5</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_pwmax">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_pwmax_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Standardized upper limit of subgrid distribution for initializing plumes Default: 3.0
+    </desc>
+    <values>
+      <value>3.0</value>
+    </values>
+  </entry>
+
+  <entry id="clubb_mf_cldfrac_fac">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>tunable_parameter_cldfrac_fac_for_clubb_mass_flux_scheme</standard_name>
+    <units>1</units>
+    <type>real</type>
+    <kind>kind_phys</kind>
+    <desc>
+      Factor to increase the ensemble MF plume cloud fractions Default: 10.0
+    </desc>
+    <values>
+      <value>10.0</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf">
+    <category>clubb</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_scheme</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      Switch to turn on the CLUBB mass-flux (CLUBB+MF) scheme. In CAM this is not a namelist variable; it is set to true when deep_scheme = 'CLUBB_MF'.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_diag">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_diag</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. add detailed budget terms to output by default. Note that deep_scheme='CLUBB_MF' must also be set. Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_precip">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_precip</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. turn on Suselj et al 2019 microphysics DOI: 10.1175/JAS-D-18-0239.1 Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_rad">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_rad</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. couple MF plumes to radiation Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_coldpool">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_coldpool</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. turn on cold pool feedback parameterizations Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_coldpool_init">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_coldpool_init</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. let cold pool feedback impact plume initialization Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_coldpool_perplume">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_coldpool_perplume</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. set cold pool feedback to unique to each plume member Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_lscale_perplume">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_lscale_perplume</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. set unique entrainment length scale for each plume member Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_ustar">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_ustar</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. use ustar for initializing the plume ensemble Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_mixd">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_mixd</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. use clubbmf mixing depth in place of the PBLH pbuf var Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_rhtke">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_rhtke</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. use relative humidity thresholds to turn off TKE enhanced entrainment Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_cmt">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_cmt</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. turn on convective momentum transport Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_addtke">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_addtke</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. add MF contribution to TKE pbuf variable Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_aloft">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_aloft</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. turn on elevated convective initialization Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_aspd">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_aspd</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. turn on the Arakawa-Schubert positive detrainment limiter Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_pblcull">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_pblcull</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. cull plumes entirely contained within the PBL Default: .false.
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+  <entry id="do_clubb_mf_invswitch">
+    <category>conv</category>
+    <group>clubb_mf_nl</group>
+    <standard_name>flag_for_clubb_mass_flux_invswitch</standard_name>
+    <units>flag</units>
+    <type>logical</type>
+    <desc>
+      If .true. shut off the MF plume ensemble where the lower-tropospheric stability (thl700 - thl1000) is at least 20 K (the marine stratocumulus regime), mirroring the CLUBB-core expldiff criterion. Default: .true.
+    </desc>
+    <values>
+      <value>.true.</value>
+    </values>
+  </entry>
+
+</entry_id_pg>

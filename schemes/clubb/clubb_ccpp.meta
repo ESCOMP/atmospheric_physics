@@ -1,0 +1,2351 @@
+# CCPP metadata for clubb_ccpp.F90
+# Generated from the clubb_setup/clubb1 tables previously in clubb.meta.
+# CLUBB-internal derived types and allocatable stats buffers are owned by
+# the clubb_ccpp module and are no longer CCPP arguments.
+# FIRST DRAFT (AI-assisted): standard names not found in atmospheric_physics or
+# CAM-SIMA's registry.xml were coined and must be reviewed before use.
+
+[ccpp-table-properties]
+  name = clubb_ccpp
+  type = scheme
+  dependencies = clubb_mf.F90
+  dependencies = clubb/src/CLUBB_core/clubb_api_module.F90
+  dependencies = ../../phys_utils/atmos_phys_pbl_utils.F90
+  dependencies = ../../to_be_ccppized/wv_saturation.F90
+  dependencies = clubb.F90
+
+[ccpp-arg-table]
+  name = clubb_ccpp_init
+  type = scheme
+[ pcols ]
+  standard_name = horizontal_dimension
+  long_name = horizontal dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pver ]
+  standard_name = vertical_layer_dimension
+  long_name = number of vertical layers
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pverp ]
+  standard_name = vertical_interface_dimension
+  long_name = number of vertical interfaces
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pcnst ]
+  standard_name = number_of_ccpp_constituents
+  long_name = number of CCPP constituents
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ masterproc ]
+  standard_name = flag_for_mpi_root
+  long_name = flag for MPI root task
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ iulog ]
+  standard_name = log_output_unit
+  long_name = log output unit
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ sclr_dim ]
+  standard_name = number_of_clubb_high_order_scalars
+  long_name = number of CLUBB high-order scalars
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ hydromet_dim ]
+  standard_name = number_of_clubb_hydrometeor_species
+  long_name = number of hydrometeor species in CLUBB
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ nzt_clubb ]
+  standard_name = vertical_layer_dimension_for_clubb
+  long_name = number of CLUBB thermodynamic levels
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ nzm_clubb ]
+  standard_name = vertical_interface_dimension_for_clubb
+  long_name = number of CLUBB momentum levels
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ l_implemented ]
+  standard_name = flag_for_clubb_implemented_in_host_model
+  long_name = flag for CLUBB running inside a host model
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ l_input_fields ]
+  standard_name = flag_for_clubb_input_fields
+  long_name = flag for CLUBB reading prescribed input fields
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_do_expldiff_rtm_thlm ]
+  standard_name = flag_for_clubb_explicit_diffusion_of_total_water_and_liquid_water_potential_temperature
+  long_name = flag for CLUBB explicit diffusion of rtm and thlm as scalars
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ cnst_ndropmixed ]
+  standard_name = flag_for_ccpp_constituent_mixed_by_droplet_activation
+  long_name = flag for constituents transported by dropmixnuc rather than CLUBB
+  units = flag
+  type = logical
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ subcol_scheme ]
+  standard_name = subcolumn_scheme_name
+  long_name = name of subcolumn scheme
+  units = none
+  type = character | kind = len=16
+  dimensions = ()
+  intent = in
+[ clubb_vars_zt ]
+  standard_name = clubb_stats_variable_names_on_thermodynamic_levels
+  long_name = CLUBB stats variable names on thermodynamic levels
+  units = none
+  type = character | kind = len=30
+  dimensions = (clubb_vars_zt_dimension)
+  intent = in
+[ clubb_vars_zm ]
+  standard_name = clubb_stats_variable_names_on_momentum_levels
+  long_name = CLUBB stats variable names on momentum levels
+  units = none
+  type = character | kind = len=30
+  dimensions = (clubb_vars_zm_dimension)
+  intent = in
+[ clubb_vars_sfc ]
+  standard_name = clubb_stats_variable_names_at_surface
+  long_name = CLUBB stats variable names at surface
+  units = none
+  type = character | kind = len=30
+  dimensions = (clubb_vars_sfc_dimension)
+  intent = in
+[ clubb_vars_rad_zt ]
+  standard_name = clubb_stats_variable_names_on_radiation_thermodynamic_levels
+  long_name = CLUBB stats variable names on radiation thermodynamic levels
+  units = none
+  type = character | kind = len=30
+  dimensions = (clubb_vars_rad_zt_dimension)
+  intent = in
+[ clubb_vars_rad_zm ]
+  standard_name = clubb_stats_variable_names_on_radiation_momentum_levels
+  long_name = CLUBB stats variable names on radiation momentum levels
+  units = none
+  type = character | kind = len=30
+  dimensions = (clubb_vars_rad_zm_dimension)
+  intent = in
+[ edsclr_dim ]
+  standard_name = number_of_clubb_eddy_diffusivity_scalars
+  long_name = number of scalars transported by CLUBB eddy diffusivity
+  units = count
+  type = integer
+  dimensions = ()
+  intent = inout
+[ clubb_C2rtthl ]
+  standard_name = tunable_parameter_c2rtthl_for_clubb
+  long_name = CLUBB tunable parameter C2rtthl: dissipation coefficient for rtpthlp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C8 ]
+  standard_name = tunable_parameter_c8_for_clubb
+  long_name = CLUBB tunable parameter C8: pressure term coefficient for wp3
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c11 ]
+  standard_name = tunable_parameter_c11_for_clubb
+  long_name = CLUBB tunable parameter C11: buoyancy coefficient for wp3 in skewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c11b ]
+  standard_name = tunable_parameter_c11b_for_clubb
+  long_name = CLUBB tunable parameter C11b: buoyancy coefficient for wp3 in unskewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c14 ]
+  standard_name = tunable_parameter_c14_for_clubb
+  long_name = CLUBB tunable parameter C14: return-to-isotropy coefficient for up2 and vp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_wp3_pr_turb ]
+  standard_name = tunable_parameter_c_wp3_pr_turb_for_clubb
+  long_name = CLUBB tunable parameter C_wp3_pr_turb: turbulent pressure term coefficient for wp3
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K10 ]
+  standard_name = tunable_parameter_c_k10_for_clubb
+  long_name = CLUBB tunable parameter c_K10: momentum diffusion coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_mult_coef ]
+  standard_name = tunable_parameter_mult_coef_for_clubb
+  long_name = CLUBB tunable parameter mult_coef: mixing length multiplier coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_Skw_denom_coef ]
+  standard_name = tunable_parameter_skw_denom_coef_for_clubb
+  long_name = CLUBB tunable parameter Skw_denom_coef: skewness denominator coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C2rt ]
+  standard_name = tunable_parameter_c2rt_for_clubb
+  long_name = CLUBB tunable parameter C2rt: dissipation coefficient for rtp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C2thl ]
+  standard_name = tunable_parameter_c2thl_for_clubb
+  long_name = CLUBB tunable parameter C2thl: dissipation coefficient for thlp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_beta ]
+  standard_name = tunable_parameter_beta_for_clubb
+  long_name = CLUBB tunable parameter beta: buoyancy coefficient for scalar variances
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6rt ]
+  standard_name = tunable_parameter_c6rt_for_clubb
+  long_name = CLUBB tunable parameter C6rt: pressure term coefficient for wprtp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6rtb ]
+  standard_name = tunable_parameter_c6rtb_for_clubb
+  long_name = CLUBB tunable parameter C6rtb: pressure term coefficient for wprtp (b)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6rtc ]
+  standard_name = tunable_parameter_c6rtc_for_clubb
+  long_name = CLUBB tunable parameter C6rtc: pressure term coefficient for wprtp (c)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6thl ]
+  standard_name = tunable_parameter_c6thl_for_clubb
+  long_name = CLUBB tunable parameter C6thl: pressure term coefficient for wpthlp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6thlb ]
+  standard_name = tunable_parameter_c6thlb_for_clubb
+  long_name = CLUBB tunable parameter C6thlb: pressure term coefficient for wpthlp (b)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c6thlc ]
+  standard_name = tunable_parameter_c6thlc_for_clubb
+  long_name = CLUBB tunable parameter C6thlc: pressure term coefficient for wpthlp (c)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_wpxp_L_thresh ]
+  standard_name = tunable_parameter_wpxp_l_thresh_for_clubb
+  long_name = CLUBB tunable parameter wpxp_L_thresh: mixing length threshold for wpxp pressure terms
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C7 ]
+  standard_name = tunable_parameter_c7_for_clubb
+  long_name = CLUBB tunable parameter C7: buoyancy pressure term coefficient for wpxp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C7b ]
+  standard_name = tunable_parameter_c7b_for_clubb
+  long_name = CLUBB tunable parameter C7b: buoyancy pressure term coefficient for wpxp (b)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_gamma_coef ]
+  standard_name = tunable_parameter_gamma_coef_for_clubb
+  long_name = CLUBB tunable parameter gamma_coef: PDF width parameter in skewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K10h ]
+  standard_name = tunable_parameter_c_k10h_for_clubb
+  long_name = CLUBB tunable parameter c_K10h: scalar diffusion coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_lambda0_stability_coef ]
+  standard_name = tunable_parameter_lambda0_stability_coef_for_clubb
+  long_name = CLUBB tunable parameter lambda0_stability_coef: mixing length stability coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_lmin_coef ]
+  standard_name = tunable_parameter_lmin_coef_for_clubb
+  long_name = CLUBB tunable parameter lmin_coef: minimum mixing length coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C8b ]
+  standard_name = tunable_parameter_c8b_for_clubb
+  long_name = CLUBB tunable parameter C8b: pressure term coefficient for wp3 (b)
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_skw_max_mag ]
+  standard_name = tunable_parameter_skw_max_mag_for_clubb
+  long_name = CLUBB tunable parameter skw_max_mag: maximum magnitude of skewness
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C1 ]
+  standard_name = tunable_parameter_c1_for_clubb
+  long_name = CLUBB tunable parameter C1: dissipation coefficient for wp2 in skewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C1b ]
+  standard_name = tunable_parameter_c1b_for_clubb
+  long_name = CLUBB tunable parameter C1b: dissipation coefficient for wp2 in unskewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_gamma_coefb ]
+  standard_name = tunable_parameter_gamma_coefb_for_clubb
+  long_name = CLUBB tunable parameter gamma_coefb: PDF width parameter in unskewed layers
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_up2_sfc_coef ]
+  standard_name = tunable_parameter_up2_sfc_coef_for_clubb
+  long_name = CLUBB tunable parameter up2_sfc_coef: surface coefficient for up2 and vp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C4 ]
+  standard_name = tunable_parameter_c4_for_clubb
+  long_name = CLUBB tunable parameter C4: return-to-isotropy coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_uu_shr ]
+  standard_name = tunable_parameter_c_uu_shr_for_clubb
+  long_name = CLUBB tunable parameter C_uu_shr: shear production coefficient for up2 and vp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_uu_buoy ]
+  standard_name = tunable_parameter_c_uu_buoy_for_clubb
+  long_name = CLUBB tunable parameter C_uu_buoy: buoyancy production coefficient for up2 and vp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K1 ]
+  standard_name = tunable_parameter_c_k1_for_clubb
+  long_name = CLUBB tunable parameter c_K1: diffusion coefficient for wp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K2 ]
+  standard_name = tunable_parameter_c_k2_for_clubb
+  long_name = CLUBB tunable parameter c_K2: diffusion coefficient for xp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_nu2 ]
+  standard_name = tunable_parameter_nu2_for_clubb
+  long_name = CLUBB tunable parameter nu2: background diffusion for xp2
+  units = m2 s-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K8 ]
+  standard_name = tunable_parameter_c_k8_for_clubb
+  long_name = CLUBB tunable parameter c_K8: diffusion coefficient for wp3
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_c_K9 ]
+  standard_name = tunable_parameter_c_k9_for_clubb
+  long_name = CLUBB tunable parameter c_K9: diffusion coefficient for up2 and vp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_nu9 ]
+  standard_name = tunable_parameter_nu9_for_clubb
+  long_name = CLUBB tunable parameter nu9: background diffusion for up2 and vp2
+  units = m2 s-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_wp2_splat ]
+  standard_name = tunable_parameter_c_wp2_splat_for_clubb
+  long_name = CLUBB tunable parameter C_wp2_splat: splatting coefficient for wp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_bkgnd ]
+  standard_name = tunable_parameter_c_invrs_tau_bkgnd_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_bkgnd: background inverse turbulent timescale coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_sfc ]
+  standard_name = tunable_parameter_c_invrs_tau_sfc_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_sfc: surface inverse turbulent timescale coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_shear ]
+  standard_name = tunable_parameter_c_invrs_tau_shear_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_shear: shear inverse turbulent timescale coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_N2 ]
+  standard_name = tunable_parameter_c_invrs_tau_n2_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_N2: stability inverse turbulent timescale coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_N2_wp2 ]
+  standard_name = tunable_parameter_c_invrs_tau_n2_wp2_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_N2_wp2: stability inverse turbulent timescale coefficient for wp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_N2_xp2 ]
+  standard_name = tunable_parameter_c_invrs_tau_n2_xp2_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_N2_xp2: stability inverse turbulent timescale coefficient for xp2
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_N2_wpxp ]
+  standard_name = tunable_parameter_c_invrs_tau_n2_wpxp_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_N2_wpxp: stability inverse turbulent timescale coefficient for wpxp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_C_invrs_tau_N2_clear_wp3 ]
+  standard_name = tunable_parameter_c_invrs_tau_n2_clear_wp3_for_clubb
+  long_name = CLUBB tunable parameter C_invrs_tau_N2_clear_wp3: clear-air stability inverse turbulent timescale coefficient for wp3
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_bv_efold ]
+  standard_name = tunable_parameter_bv_efold_for_clubb
+  long_name = CLUBB tunable parameter bv_efold: e-folding parameter for Brunt-Vaisala frequency
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_wpxp_Ri_exp ]
+  standard_name = tunable_parameter_wpxp_ri_exp_for_clubb
+  long_name = CLUBB tunable parameter wpxp_Ri_exp: Richardson number exponent for wpxp
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ clubb_z_displace ]
+  standard_name = tunable_parameter_z_displace_for_clubb
+  long_name = CLUBB tunable parameter z_displace: height displacement for mixing length
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ lq ]
+  standard_name = flag_for_ccpp_constituent_tendency_from_clubb
+  long_name = flag for constituents receiving CLUBB tendencies
+  units = flag
+  type = logical
+  dimensions = (number_of_ccpp_constituents)
+  intent = inout
+[ clubb_history ]
+  standard_name = flag_for_clubb_statistics_output
+  long_name = flag to write CLUBB statistics output
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_rad_history ]
+  standard_name = flag_for_clubb_radiation_statistics_output
+  long_name = flag to write CLUBB radiation statistics output
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_ipdf_call_placement ]
+  standard_name = clubb_config_option_ipdf_call_placement
+  long_name = CLUBB configuration option ipdf_call_placement
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_penta_solve_method ]
+  standard_name = clubb_config_option_penta_solve_method
+  long_name = CLUBB configuration option penta_solve_method
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_tridiag_solve_method ]
+  standard_name = clubb_config_option_tridiag_solve_method
+  long_name = CLUBB configuration option tridiag_solve_method
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_grid_remap_method ]
+  standard_name = clubb_config_option_grid_remap_method
+  long_name = CLUBB configuration option grid_remap_method
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_grid_adapt_in_time_method ]
+  standard_name = clubb_config_option_grid_adapt_in_time_method
+  long_name = CLUBB configuration option grid_adapt_in_time_method
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_fill_holes_type ]
+  standard_name = clubb_config_option_fill_holes_type
+  long_name = CLUBB configuration option fill_holes_type
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_l_use_precip_frac ]
+  standard_name = clubb_config_flag_l_use_precip_frac
+  long_name = CLUBB configuration flag l_use_precip_frac
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_predict_upwp_vpwp ]
+  standard_name = clubb_config_flag_l_predict_upwp_vpwp
+  long_name = CLUBB configuration flag l_predict_upwp_vpwp
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_ho_nontrad_coriolis ]
+  standard_name = clubb_config_flag_l_ho_nontrad_coriolis
+  long_name = CLUBB configuration flag l_ho_nontrad_coriolis
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_ho_trad_coriolis ]
+  standard_name = clubb_config_flag_l_ho_trad_coriolis
+  long_name = CLUBB configuration flag l_ho_trad_coriolis
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_min_wp2_from_corr_wx ]
+  standard_name = clubb_config_flag_l_min_wp2_from_corr_wx
+  long_name = CLUBB configuration flag l_min_wp2_from_corr_wx
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_min_xp2_from_corr_wx ]
+  standard_name = clubb_config_flag_l_min_xp2_from_corr_wx
+  long_name = CLUBB configuration flag l_min_xp2_from_corr_wx
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_C2_cloud_frac ]
+  standard_name = clubb_config_flag_l_c2_cloud_frac
+  long_name = CLUBB configuration flag l_C2_cloud_frac
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_diffuse_rtm_and_thlm ]
+  standard_name = clubb_config_flag_l_diffuse_rtm_and_thlm
+  long_name = CLUBB configuration flag l_diffuse_rtm_and_thlm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_stability_correct_Kh_N2_zm ]
+  standard_name = clubb_config_flag_l_stability_correct_kh_n2_zm
+  long_name = CLUBB configuration flag l_stability_correct_Kh_N2_zm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_calc_thlp2_rad ]
+  standard_name = clubb_config_flag_l_calc_thlp2_rad
+  long_name = CLUBB configuration flag l_calc_thlp2_rad
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_upwind_xpyp_ta ]
+  standard_name = clubb_config_flag_l_upwind_xpyp_ta
+  long_name = CLUBB configuration flag l_upwind_xpyp_ta
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_upwind_xm_ma ]
+  standard_name = clubb_config_flag_l_upwind_xm_ma
+  long_name = CLUBB configuration flag l_upwind_xm_ma
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_rtm_nudge ]
+  standard_name = clubb_config_flag_l_rtm_nudge
+  long_name = CLUBB configuration flag l_rtm_nudge
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_tke_aniso ]
+  standard_name = clubb_config_flag_l_tke_aniso
+  long_name = CLUBB configuration flag l_tke_aniso
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_vert_avg_closure ]
+  standard_name = clubb_config_flag_l_vert_avg_closure
+  long_name = CLUBB configuration flag l_vert_avg_closure
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_trapezoidal_rule_zt ]
+  standard_name = clubb_config_flag_l_trapezoidal_rule_zt
+  long_name = CLUBB configuration flag l_trapezoidal_rule_zt
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_trapezoidal_rule_zm ]
+  standard_name = clubb_config_flag_l_trapezoidal_rule_zm
+  long_name = CLUBB configuration flag l_trapezoidal_rule_zm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_call_pdf_closure_twice ]
+  standard_name = clubb_config_flag_l_call_pdf_closure_twice
+  long_name = CLUBB configuration flag l_call_pdf_closure_twice
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_standard_term_ta ]
+  standard_name = clubb_config_flag_l_standard_term_ta
+  long_name = CLUBB configuration flag l_standard_term_ta
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_partial_upwind_wp3 ]
+  standard_name = clubb_config_flag_l_partial_upwind_wp3
+  long_name = CLUBB configuration flag l_partial_upwind_wp3
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_godunov_upwind_wpxp_ta ]
+  standard_name = clubb_config_flag_l_godunov_upwind_wpxp_ta
+  long_name = CLUBB configuration flag l_godunov_upwind_wpxp_ta
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_godunov_upwind_xpyp_ta ]
+  standard_name = clubb_config_flag_l_godunov_upwind_xpyp_ta
+  long_name = CLUBB configuration flag l_godunov_upwind_xpyp_ta
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_cloud_cover ]
+  standard_name = clubb_config_flag_l_use_cloud_cover
+  long_name = CLUBB configuration flag l_use_cloud_cover
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_diagnose_correlations ]
+  standard_name = clubb_config_flag_l_diagnose_correlations
+  long_name = CLUBB configuration flag l_diagnose_correlations
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_calc_w_corr ]
+  standard_name = clubb_config_flag_l_calc_w_corr
+  long_name = CLUBB configuration flag l_calc_w_corr
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_const_Nc_in_cloud ]
+  standard_name = clubb_config_flag_l_const_nc_in_cloud
+  long_name = CLUBB configuration flag l_const_Nc_in_cloud
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_fix_w_chi_eta_correlations ]
+  standard_name = clubb_config_flag_l_fix_w_chi_eta_correlations
+  long_name = CLUBB configuration flag l_fix_w_chi_eta_correlations
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_stability_correct_tau_zm ]
+  standard_name = clubb_config_flag_l_stability_correct_tau_zm
+  long_name = CLUBB configuration flag l_stability_correct_tau_zm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_damp_wp2_using_em ]
+  standard_name = clubb_config_flag_l_damp_wp2_using_em
+  long_name = CLUBB configuration flag l_damp_wp2_using_em
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_Lscale_plume_centered ]
+  standard_name = clubb_config_flag_l_lscale_plume_centered
+  long_name = CLUBB configuration flag l_Lscale_plume_centered
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_diag_Lscale_from_tau ]
+  standard_name = clubb_config_flag_l_diag_lscale_from_tau
+  long_name = CLUBB configuration flag l_diag_Lscale_from_tau
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_C7_Richardson ]
+  standard_name = clubb_config_flag_l_use_c7_richardson
+  long_name = CLUBB configuration flag l_use_C7_Richardson
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_C11_Richardson ]
+  standard_name = clubb_config_flag_l_use_c11_richardson
+  long_name = CLUBB configuration flag l_use_C11_Richardson
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_shear_Richardson ]
+  standard_name = clubb_config_flag_l_use_shear_richardson
+  long_name = CLUBB configuration flag l_use_shear_Richardson
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_brunt_vaisala_freq_moist ]
+  standard_name = clubb_config_flag_l_brunt_vaisala_freq_moist
+  long_name = CLUBB configuration flag l_brunt_vaisala_freq_moist
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_thvm_in_bv_freq ]
+  standard_name = clubb_config_flag_l_use_thvm_in_bv_freq
+  long_name = CLUBB configuration flag l_use_thvm_in_bv_freq
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_rcm_supersat_adj ]
+  standard_name = clubb_config_flag_l_rcm_supersat_adj
+  long_name = CLUBB configuration flag l_rcm_supersat_adj
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_damp_wp3_Skw_squared ]
+  standard_name = clubb_config_flag_l_damp_wp3_skw_squared
+  long_name = CLUBB configuration flag l_damp_wp3_Skw_squared
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_prescribed_avg_deltaz ]
+  standard_name = clubb_config_flag_l_prescribed_avg_deltaz
+  long_name = CLUBB configuration flag l_prescribed_avg_deltaz
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_lmm_stepping ]
+  standard_name = clubb_config_flag_l_lmm_stepping
+  long_name = CLUBB configuration flag l_lmm_stepping
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_e3sm_config ]
+  standard_name = clubb_config_flag_l_e3sm_config
+  long_name = CLUBB configuration flag l_e3sm_config
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_vary_convect_depth ]
+  standard_name = clubb_config_flag_l_vary_convect_depth
+  long_name = CLUBB configuration flag l_vary_convect_depth
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_tke_in_wp3_pr_turb_term ]
+  standard_name = clubb_config_flag_l_use_tke_in_wp3_pr_turb_term
+  long_name = CLUBB configuration flag l_use_tke_in_wp3_pr_turb_term
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_use_tke_in_wp2_wp3_K_dfsn ]
+  standard_name = clubb_config_flag_l_use_tke_in_wp2_wp3_k_dfsn
+  long_name = CLUBB configuration flag l_use_tke_in_wp2_wp3_K_dfsn
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_smooth_Heaviside_tau_wpxp ]
+  standard_name = clubb_config_flag_l_smooth_heaviside_tau_wpxp
+  long_name = CLUBB configuration flag l_smooth_Heaviside_tau_wpxp
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_enable_relaxed_clipping ]
+  standard_name = clubb_config_flag_l_enable_relaxed_clipping
+  long_name = CLUBB configuration flag l_enable_relaxed_clipping
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_mono_flux_lim_thlm ]
+  standard_name = clubb_config_flag_l_mono_flux_lim_thlm
+  long_name = CLUBB configuration flag l_mono_flux_lim_thlm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_mono_flux_lim_rtm ]
+  standard_name = clubb_config_flag_l_mono_flux_lim_rtm
+  long_name = CLUBB configuration flag l_mono_flux_lim_rtm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_mono_flux_lim_um ]
+  standard_name = clubb_config_flag_l_mono_flux_lim_um
+  long_name = CLUBB configuration flag l_mono_flux_lim_um
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_mono_flux_lim_vm ]
+  standard_name = clubb_config_flag_l_mono_flux_lim_vm
+  long_name = CLUBB configuration flag l_mono_flux_lim_vm
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_mono_flux_lim_spikefix ]
+  standard_name = clubb_config_flag_l_mono_flux_lim_spikefix
+  long_name = CLUBB configuration flag l_mono_flux_lim_spikefix
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_l_add_dycore_grid ]
+  standard_name = clubb_config_flag_l_add_dycore_grid
+  long_name = CLUBB configuration flag l_add_dycore_grid
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf ]
+  standard_name = flag_for_clubb_mass_flux_scheme
+  long_name = flag for CLUBB mass flux (derived from deep_scheme)
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_mf_nup ]
+  standard_name = tunable_parameter_nup_for_clubb_mass_flux_scheme
+  long_name = number of plumes
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_up_ndt ]
+  standard_name = tunable_parameter_up_ndt_for_clubb_mass_flux_scheme
+  long_name = number of timesteps in plume-top running mean
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_cp_ndt ]
+  standard_name = tunable_parameter_cp_ndt_for_clubb_mass_flux_scheme
+  long_name = number of timesteps in cold-pool running mean
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+########################################################################
+
+[ccpp-arg-table]
+  name = clubb_ccpp_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  long_name = horizontal loop extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ iam ]
+  standard_name = mpi_rank
+  long_name = MPI rank
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ nstep ]
+  standard_name = current_timestep_number
+  long_name = current timestep number
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ lat ]
+  standard_name = latitude
+  long_name = latitude
+  units = rad
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ lon ]
+  standard_name = longitude
+  long_name = longitude
+  units = rad
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ hdtime ]
+  standard_name = timestep_for_physics
+  long_name = physics timestep
+  units = s
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ pver ]
+  standard_name = vertical_layer_dimension
+  long_name = number of vertical layers
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pverp ]
+  standard_name = vertical_interface_dimension
+  long_name = number of vertical interfaces
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pcnst ]
+  standard_name = number_of_ccpp_constituents
+  long_name = number of CCPP constituents
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_timestep ]
+  standard_name = timestep_for_clubb
+  long_name = CLUBB timestep
+  units = s
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ nzt_clubb ]
+  standard_name = vertical_layer_dimension_for_clubb
+  long_name = number of CLUBB thermodynamic levels
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ nzm_clubb ]
+  standard_name = vertical_interface_dimension_for_clubb
+  long_name = number of CLUBB momentum levels
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ sclr_dim ]
+  standard_name = number_of_clubb_high_order_scalars
+  long_name = number of CLUBB high-order scalars
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ edsclr_dim ]
+  standard_name = number_of_clubb_eddy_diffusivity_scalars
+  long_name = number of scalars transported by CLUBB eddy diffusivity
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ hydromet_dim ]
+  standard_name = number_of_clubb_hydrometeor_species
+  long_name = number of hydrometeor species in CLUBB
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_do_adv ]
+  standard_name = flag_for_advection_of_clubb_moments
+  long_name = flag for advecting CLUBB higher-order moments as constituents
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ first_step ]
+  standard_name = is_first_timestep
+  long_name = flag for first timestep
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ first_restart_step ]
+  standard_name = is_first_restart_timestep
+  long_name = flag for first timestep after restart
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ single_column ]
+  standard_name = flag_for_single_column_model
+  long_name = flag for single column model
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ scm_cambfb_mode ]
+  standard_name = flag_for_single_column_model_cam_bfb_mode
+  long_name = flag for SCM CAM-bfb mode
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ scm_clubb_iop_name ]
+  standard_name = single_column_model_iop_name_for_clubb
+  long_name = SCM IOP case name used by CLUBB
+  units = none
+  type = character | kind = len=20
+  dimensions = ()
+  intent = in
+[ shr_const_karman ]
+  standard_name = von_karman_constant
+  long_name = von Karman constant
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ shr_const_pi ]
+  standard_name = pi_constant
+  long_name = pi
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ shr_const_g ]
+  standard_name = standard_gravitational_acceleration
+  long_name = gravitational acceleration (DUPLICATE of gravit; remove one)
+  units = m s-2
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ omega_const ]
+  standard_name = angular_velocity_of_earth_rotation
+  long_name = angular velocity of earth rotation
+  units = rad s-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ theta0 ]
+  standard_name = reference_potential_temperature_for_clubb
+  long_name = CLUBB reference potential temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ macmic_it ]
+  standard_name = macrophysics_microphysics_subcycle_index
+  long_name = current macrophysics-microphysics subcycle index
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ top_lev ]
+  standard_name = vertical_layer_index_of_cloud_fraction_top
+  long_name = vertical layer index of cloud physics top
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ rtpthlp_const ]
+  standard_name = constant_added_to_advected_covariance_of_total_water_and_liquid_water_potential_temperature_for_clubb
+  long_name = constant added to rtpthlp when CLUBB moments are advected
+  units = K kg kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ wpthlp_const ]
+  standard_name = constant_added_to_advected_vertical_flux_of_liquid_water_potential_temperature_for_clubb
+  long_name = constant added to wpthlp when CLUBB moments are advected
+  units = K m s-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ wprtp_const ]
+  standard_name = constant_added_to_advected_vertical_flux_of_total_water_for_clubb
+  long_name = constant added to wprtp when CLUBB moments are advected
+  units = m s-1 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ sclr_tol ]
+  standard_name = tolerance_for_clubb_high_order_scalars
+  long_name = tolerance for CLUBB high-order scalars
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (number_of_clubb_high_order_scalars)
+  intent = in
+[ ts_nudge ]
+  standard_name = timescale_for_clubb_wind_nudging
+  long_name = CLUBB timescale for u/v nudging
+  units = s
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rtm_min ]
+  standard_name = minimum_total_water_mixing_ratio_for_clubb_nudging
+  long_name = value below which CLUBB rtm is nudged
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rtm_nudge_max_altitude ]
+  standard_name = maximum_altitude_for_clubb_total_water_nudging
+  long_name = highest altitude at which CLUBB rtm is nudged
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ wp3_const ]
+  standard_name = constant_added_to_advected_third_moment_of_vertical_velocity_for_clubb
+  long_name = constant added to wp3 when CLUBB moments are advected
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ cld_macmic_num_steps ]
+  standard_name = number_of_macrophysics_microphysics_subcycles
+  long_name = number of macrophysics-microphysics subcycles
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ cpair ]
+  standard_name = specific_heat_of_dry_air_at_constant_pressure
+  long_name = specific heat of dry air at constant pressure
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ cpairv ]
+  standard_name = composition_dependent_specific_heat_of_dry_air_at_constant_pressure
+  long_name = composition-dependent specific heat of dry air
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ rair ]
+  standard_name = gas_constant_of_dry_air
+  long_name = gas constant of dry air
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ inv_p0_clubb ]
+  standard_name = reciprocal_of_reference_surface_pressure_for_clubb
+  long_name = reciprocal of CLUBB reference pressure
+  units = Pa-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rairv ]
+  standard_name = composition_dependent_gas_constant_of_dry_air
+  long_name = composition-dependent gas constant of dry air
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ zvir ]
+  standard_name = ratio_of_water_vapor_to_dry_air_gas_constants_minus_one
+  long_name = Rv/Rd - 1
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ latvap ]
+  standard_name = latent_heat_of_vaporization_of_water_at_0c
+  long_name = latent heat of vaporization
+  units = J kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ latice ]
+  standard_name = latent_heat_of_fusion_of_water_at_0c
+  long_name = latent heat of fusion
+  units = J kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ h2otrip ]
+  standard_name = triple_point_temperature_of_water
+  long_name = triple point temperature of water
+  units = K
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rga ]
+  standard_name = reciprocal_of_gravitational_acceleration
+  long_name = 1/g
+  units = s2 m-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_rnevap_effic ]
+  standard_name = tunable_parameter_for_rain_evaporation_efficiency_for_clubb
+  long_name = CLUBB rain evaporation efficiency
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ do_cldcool ]
+  standard_name = flag_for_clubb_cloud_top_cooling
+  long_name = flag for CLUBB cloud-top cooling
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_rainturb ]
+  standard_name = flag_for_clubb_rain_turbulence
+  long_name = flag for rain evaporation effect on CLUBB turbulence
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ l_implemented ]
+  standard_name = flag_for_clubb_implemented_in_host_model
+  long_name = flag for CLUBB running inside a host model
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ grid_type ]
+  standard_name = clubb_vertical_grid_type
+  long_name = CLUBB vertical grid type
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ lq ]
+  standard_name = flag_for_ccpp_constituent_tendency_from_clubb
+  long_name = flag for constituents receiving CLUBB tendencies
+  units = flag
+  type = logical
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ deep_scheme ]
+  standard_name = deep_convection_scheme_name
+  long_name = name of deep convection scheme
+  units = none
+  type = character | kind = len=16
+  dimensions = ()
+  intent = in
+[ state_q ]
+  standard_name = ccpp_constituents
+  long_name = constituent mixing ratios
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = in
+[ state_t ]
+  standard_name = air_temperature
+  long_name = air temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pmid ]
+  standard_name = air_pressure
+  long_name = air pressure
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_zm ]
+  standard_name = geopotential_height_wrt_surface
+  long_name = geopotential height wrt surface
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_phis ]
+  standard_name = surface_geopotential
+  long_name = surface geopotential
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ state_pdel ]
+  standard_name = air_pressure_thickness
+  long_name = air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pdeldry ]
+  standard_name = air_pressure_thickness_of_dry_air
+  long_name = dry air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_exner ]
+  standard_name = reciprocal_of_dimensionless_exner_function_wrt_surface_air_pressure
+  long_name = inverse exner function
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pint ]
+  standard_name = air_pressure_at_interface
+  long_name = air pressure at interfaces
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = in
+[ state_zi ]
+  standard_name = geopotential_height_wrt_surface_at_interface
+  long_name = geopotential height wrt surface at interfaces
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = in
+[ state_omega ]
+  standard_name = lagrangian_tendency_of_air_pressure
+  long_name = vertical pressure velocity
+  units = Pa s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ wsx ]
+  standard_name = surface_eastward_wind_stress_from_coupler
+  long_name = surface eastward wind stress
+  units = N m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ wsy ]
+  standard_name = surface_northward_wind_stress_from_coupler
+  long_name = surface northward wind stress
+  units = N m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ cflx ]
+  standard_name = surface_upward_ccpp_constituent_fluxes_from_coupler
+  long_name = surface constituent fluxes
+  units = kg m-2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, number_of_ccpp_constituents)
+  intent = in
+[ shf ]
+  standard_name = surface_upward_sensible_heat_flux_from_coupler
+  long_name = surface sensible heat flux
+  units = W m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ landfrac ]
+  standard_name = land_area_fraction_from_coupler
+  long_name = land area fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ts ]
+  standard_name = blackbody_temperature_at_surface_from_coupler
+  long_name = surface temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ tpert ]
+  standard_name = convective_temperature_perturbation_due_to_pbl_eddies
+  long_name = convective temperature perturbation
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ clubb_l_ascending_grid ]
+  standard_name = flag_for_clubb_ascending_vertical_grid
+  long_name = flag for CLUBB ascending grid ordering
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ clubb_do_energyfix ]
+  standard_name = flag_for_clubb_energy_fixer
+  long_name = flag for CLUBB energy fixer
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ ixq ]
+  standard_name = index_of_water_vapor_in_ccpp_constituents
+  long_name = constituent index of water_vapor
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldliq ]
+  standard_name = index_of_cloud_liquid_water_in_ccpp_constituents
+  long_name = constituent index of cloud_liquid_water
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldice ]
+  standard_name = index_of_cloud_ice_in_ccpp_constituents
+  long_name = constituent index of cloud_ice
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixrtpthlp ]
+  standard_name = index_of_advected_clubb_rtpthlp_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_rtpthlp
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixwpthlp ]
+  standard_name = index_of_advected_clubb_wpthlp_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_wpthlp
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixwprtp ]
+  standard_name = index_of_advected_clubb_wprtp_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_wprtp
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixwp3 ]
+  standard_name = index_of_advected_clubb_wp3_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_wp3
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixwp2 ]
+  standard_name = index_of_advected_clubb_wp2_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_wp2
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixthlp2 ]
+  standard_name = index_of_advected_clubb_thlp2_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_thlp2
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixrtp2 ]
+  standard_name = index_of_advected_clubb_rtp2_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_rtp2
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixup2 ]
+  standard_name = index_of_advected_clubb_up2_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_up2
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixvp2 ]
+  standard_name = index_of_advected_clubb_vp2_in_ccpp_constituents
+  long_name = constituent index of advected_clubb_vp2
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_l_intr_sfc_flux_smooth ]
+  standard_name = flag_for_clubb_surface_flux_smoothing
+  long_name = flag for smoothing surface fluxes passed to CLUBB
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ apply_const ]
+  standard_name = flag_for_applying_advected_clubb_moment_constants
+  long_name = multiplier (0 or 1) for removing constants from advected CLUBB moments
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ ztodtptr ]
+  standard_name = clubb_host_timestep_tbd
+  long_name = host timestep copy used by CLUBB
+  units = s
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = inout
+[ u ]
+  standard_name = eastward_wind
+  long_name = eastward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ v ]
+  standard_name = northward_wind
+  long_name = northward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ s ]
+  standard_name = dry_static_energy
+  long_name = dry static energy
+  units = J kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ wprcp ]
+  standard_name = vertical_flux_of_cloud_liquid_water_on_clubb_momentum_levels
+  long_name = w prime rc prime
+  units = m s-1 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ ptend_q ]
+  standard_name = ccpp_constituent_tendencies
+  long_name = constituent tendencies
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = inout
+[ ptend_u ]
+  standard_name = tendency_of_eastward_wind
+  long_name = eastward wind tendency
+  units = m s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ ptend_v ]
+  standard_name = tendency_of_northward_wind
+  long_name = northward wind tendency
+  units = m s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ ptend_s ]
+  standard_name = tendency_of_dry_air_enthalpy_at_constant_pressure
+  long_name = dry static energy tendency
+  units = J kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ eleak ]
+  standard_name = column_energy_leak_due_to_clubb
+  long_name = CLUBB column energy leak
+  units = W m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ se_dis ]
+  standard_name = dry_static_energy_correction_due_to_clubb_energy_fixer
+  long_name = dry static energy distributed by CLUBB energy fixer
+  units = J kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ rho_zm ]
+  standard_name = air_density_on_clubb_momentum_levels
+  long_name = air density on CLUBB momentum levels
+  units = kg m-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ rho_zt ]
+  standard_name = air_density_on_clubb_thermodynamic_levels
+  long_name = air density on CLUBB thermodynamic levels
+  units = kg m-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ exner ]
+  standard_name = dimensionless_exner_function_on_clubb_thermodynamic_levels
+  long_name = exner function on CLUBB thermodynamic levels
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ cloud_frac ]
+  standard_name = cloud_area_fraction_on_clubb_thermodynamic_levels
+  long_name = CLUBB cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ zi_g ]
+  standard_name = height_of_clubb_momentum_levels
+  long_name = CLUBB momentum grid heights
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ zt_g ]
+  standard_name = height_of_clubb_thermodynamic_levels
+  long_name = CLUBB thermodynamic grid heights
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ grid_dx ]
+  standard_name = eastward_grid_spacing_for_clubb
+  long_name = host grid spacing in x
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ grid_dy ]
+  standard_name = northward_grid_spacing_for_clubb
+  long_name = host grid spacing in y
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ thlm ]
+  standard_name = liquid_water_potential_temperature_on_clubb_thermodynamic_levels
+  long_name = mean liquid water potential temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ rtm ]
+  standard_name = total_water_mixing_ratio_wrt_moist_air_on_clubb_thermodynamic_levels
+  long_name = mean total water mixing ratio
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ um ]
+  standard_name = eastward_wind_on_clubb_thermodynamic_levels
+  long_name = mean eastward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ vm ]
+  standard_name = northward_wind_on_clubb_thermodynamic_levels
+  long_name = mean northward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wm_zt ]
+  standard_name = vertical_velocity_on_clubb_thermodynamic_levels
+  long_name = mean vertical velocity
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ rcm ]
+  standard_name = cloud_liquid_water_mixing_ratio_wrt_moist_air_on_clubb_thermodynamic_levels
+  long_name = CLUBB cloud water mixing ratio
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ rcm_in_layer ]
+  standard_name = in_cloud_liquid_water_mixing_ratio_wrt_moist_air_on_clubb_thermodynamic_levels
+  long_name = CLUBB in-cloud liquid water
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wp2_pbuf ]
+  standard_name = advected_variance_of_vertical_velocity_at_interfaces
+  long_name = w'^2
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wp3_pbuf ]
+  standard_name = advected_third_order_moment_of_vertical_velocity
+  long_name = w'^3
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wpthlp_pbuf ]
+  standard_name = advected_covariance_of_vertical_velocity_and_liquid_water_potential_temperature_at_interfaces
+  long_name = w'thl'
+  units = K m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wprtp_pbuf ]
+  standard_name = vertical_flux_of_total_water_on_clubb_momentum_levels
+  long_name = w'rt'
+  units = m s-1 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ rtpthlp_pbuf ]
+  standard_name = covariance_of_total_water_and_liquid_water_potential_temperature_on_clubb_momentum_levels
+  long_name = rt'thl'
+  units = K kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ rtp2_pbuf ]
+  standard_name = variance_of_total_water_on_clubb_momentum_levels
+  long_name = rt'^2
+  units = kg2 kg-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ thlp2_pbuf ]
+  standard_name = advected_variance_of_liquid_water_potential_temperature
+  long_name = thl'^2
+  units = K2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ rtp3_pbuf ]
+  standard_name = third_moment_of_total_water_on_clubb_thermodynamic_levels
+  long_name = rt'^3
+  units = kg3 kg-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ thlp3_pbuf ]
+  standard_name = third_moment_of_liquid_water_potential_temperature
+  long_name = thl'^3
+  units = K3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ up2_pbuf ]
+  standard_name = advected_variance_of_eastward_wind_at_interfaces
+  long_name = u'^2
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ vp2_pbuf ]
+  standard_name = variance_of_northward_wind_on_clubb_momentum_levels
+  long_name = v'^2
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ up3_pbuf ]
+  standard_name = third_moment_of_eastward_wind
+  long_name = u'^3
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ vp3_pbuf ]
+  standard_name = third_moment_of_northward_wind_on_clubb_thermodynamic_levels
+  long_name = v'^3
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ upwp_pbuf ]
+  standard_name = vertical_flux_of_eastward_wind_on_clubb_momentum_levels
+  long_name = u'w'
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ vpwp_pbuf ]
+  standard_name = vertical_flux_of_northward_wind_on_clubb_momentum_levels
+  long_name = v'w'
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wpthvp_pbuf ]
+  standard_name = advected_covariance_of_vertical_velocity_and_virtual_potential_temperature_at_interfaces
+  long_name = w'thv'
+  units = K m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wp2thvp_pbuf ]
+  standard_name = third_order_moment_of_variance_of_vertical_velocity_and_virtual_potential_temperature
+  long_name = w'^2 thv'
+  units = K m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wp2up_pbuf ]
+  standard_name = covariance_of_variance_of_vertical_velocity_and_eastward_wind_on_clubb_thermodynamic_levels
+  long_name = w'^2 u'
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ rtpthvp_pbuf ]
+  standard_name = covariance_of_total_water_and_virtual_potential_temperature_on_clubb_momentum_levels
+  long_name = rt'thv'
+  units = K kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ thlpthvp_pbuf ]
+  standard_name = covariance_of_liquid_water_potential_temperature_and_virtual_potential_temperature_at_interfaces
+  long_name = thl'thv'
+  units = K2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ pdf_zm_w_1_pbuf ]
+  standard_name = mean_vertical_velocity_in_first_gaussian_pdf_at_interfaces
+  long_name = pdf_params_zm%w_1
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ pdf_zm_w_2_pbuf ]
+  standard_name = vertical_velocity_in_second_gaussian_pdf_at_interfaces
+  long_name = pdf_params_zm%w_2
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ pdf_zm_varnce_w_1_pbuf ]
+  standard_name = variance_of_vertical_velocity_of_first_pdf_component_on_clubb_momentum_levels
+  long_name = pdf_params_zm%varnce_w_1
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ pdf_zm_varnce_w_2_pbuf ]
+  standard_name = variance_of_vertical_velocity_of_second_pdf_component_on_clubb_momentum_levels
+  long_name = pdf_params_zm%varnce_w_2
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ pdf_zm_mixt_frac_pbuf ]
+  standard_name = weight_for_first_gaussian_pdf_in_double_gaussian_at_interfaces
+  long_name = pdf_params_zm%mixt_frac
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wp2rtp_pbuf ]
+  standard_name = covariance_of_variance_of_vertical_velocity_and_total_water_on_clubb_thermodynamic_levels
+  long_name = w'^2 rt'
+  units = m2 s-2 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wp2thlp_pbuf ]
+  standard_name = third_order_moment_of_variance_of_vertical_velocity_and_liquid_water_potential_temperature
+  long_name = w'^2 thl'
+  units = K m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ uprcp_pbuf ]
+  standard_name = covariance_of_eastward_wind_and_cloud_liquid_water_on_clubb_momentum_levels
+  long_name = u'rc'
+  units = m s-1 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ vprcp_pbuf ]
+  standard_name = covariance_of_northward_wind_and_cloud_liquid_water_on_clubb_momentum_levels
+  long_name = v'rc'
+  units = m s-1 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ rc_coef_zm_pbuf ]
+  standard_name = coefficient_of_cloud_liquid_water_covariance_term_on_clubb_momentum_levels
+  long_name = coefficient of X'rc' in CLUBB Eq. (34)
+  units = K kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wp4_pbuf ]
+  standard_name = fourth_order_moment_of_vertical_velocity_at_interfaces
+  long_name = w'^4
+  units = m4 s-4
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wpup2_pbuf ]
+  standard_name = third_order_moment_of_vertical_velocity_and_variance_of_eastward_wind
+  long_name = w'u'^2
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wpvp2_pbuf ]
+  standard_name = third_order_moment_of_vertical_velocity_and_variance_of_northward_wind
+  long_name = w'v'^2
+  units = m3 s-3
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wp2up2_pbuf ]
+  standard_name = fourth_order_moment_of_variance_of_vertical_velocity_and_variance_of_eastward_wind_at_interfaces
+  long_name = w'^2 u'^2
+  units = m4 s-4
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wp2vp2_pbuf ]
+  standard_name = fourth_order_moment_of_variance_of_vertical_velocity_and_variance_of_northward_wind_at_interfaces
+  long_name = w'^2 v'^2
+  units = m4 s-4
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ cld_pbuf ]
+  standard_name = cloud_area_fraction
+  long_name = cloud area fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ khzm_pbuf ]
+  standard_name = eddy_heat_diffusivity_at_interfaces
+  long_name = CLUBB eddy diffusivity of heat/moisture
+  units = m2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ pblh_pbuf ]
+  standard_name = atmosphere_boundary_layer_thickness
+  long_name = PBL height
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ tke_pbuf ]
+  standard_name = tke_at_interfaces
+  long_name = turbulent kinetic energy
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ ice_supersat_frac_pbuf ]
+  standard_name = ice_supersaturated_area_fraction_on_clubb_thermodynamic_levels
+  long_name = ice supersaturated cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ relvar_pbuf ]
+  standard_name = relative_variance_of_subgrid_cloud_condensate_distribution
+  long_name = relative cloud water variance
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ prer_evap_pbuf ]
+  standard_name = precipitation_evaporation_rate_wrt_moist_air_and_condensed_water
+  long_name = rain evaporation rate
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ qrl_pbuf ]
+  standard_name = tendency_of_dry_air_enthalpy_at_constant_pressure_due_to_longwave_radiation_adjusted_by_air_pressure_thickness
+  long_name = longwave heating rate
+  units = J Pa kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ rtp2_mc_zt_pbuf ]
+  standard_name = tendency_of_variance_of_total_water_due_to_microphysics_on_clubb_thermodynamic_levels
+  long_name = microphysics tendency of rtp2
+  units = kg2 kg-2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ thlp2_mc_zt_pbuf ]
+  standard_name = tendency_of_variance_of_liquid_water_potential_temperature_due_to_microphysics_on_clubb_thermodynamic_levels
+  long_name = microphysics tendency of thlp2
+  units = K2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wprtp_mc_zt_pbuf ]
+  standard_name = tendency_of_vertical_flux_of_total_water_due_to_microphysics_on_clubb_thermodynamic_levels
+  long_name = microphysics tendency of wprtp
+  units = m s-2 kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ wpthlp_mc_zt_pbuf ]
+  standard_name = tendency_of_vertical_flux_of_liquid_water_potential_temperature_due_to_microphysics_on_clubb_thermodynamic_levels
+  long_name = microphysics tendency of wpthlp
+  units = K m s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ rtpthlp_mc_zt_pbuf ]
+  standard_name = tendency_of_covariance_of_total_water_and_liquid_water_potential_temperature_due_to_microphysics_on_clubb_thermodynamic_levels
+  long_name = microphysics tendency of rtpthlp
+  units = K kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ ttend_clubb_pbuf ]
+  standard_name = tendency_of_air_temperature_due_to_clubb
+  long_name = CLUBB temperature tendency
+  units = K s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ upwp_clubb_gw_pbuf ]
+  standard_name = upwp_clubb_gw_tbd
+  long_name = CLUBB u'w' for gravity wave drag
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ vpwp_clubb_gw_pbuf ]
+  standard_name = vpwp_clubb_gw_tbd
+  long_name = CLUBB v'w' for gravity wave drag
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ thlp2_clubb_gw_pbuf ]
+  standard_name = thlp2_clubb_gw_tbd
+  long_name = CLUBB thl'^2 for gravity wave drag
+  units = K2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ wpthlp_clubb_gw_pbuf ]
+  standard_name = wpthlp_clubb_gw_tbd
+  long_name = CLUBB w'thl' for gravity wave drag
+  units = K m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ ttend_clubb_mc_pbuf ]
+  standard_name = ttend_clubb_mc_tbd
+  long_name = CLUBB temperature tendency accumulated over macmic subcycles
+  units = K s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = inout
+[ upwp_clubb_gw_mc_pbuf ]
+  standard_name = upwp_clubb_gw_mc_tbd
+  long_name = CLUBB u'w' accumulated over macmic subcycles
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ vpwp_clubb_gw_mc_pbuf ]
+  standard_name = vpwp_clubb_gw_mc_tbd
+  long_name = CLUBB v'w' accumulated over macmic subcycles
+  units = m2 s-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ thlp2_clubb_gw_mc_pbuf ]
+  standard_name = thlp2_clubb_gw_mc_tbd
+  long_name = CLUBB thl'^2 accumulated over macmic subcycles
+  units = K2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ wpthlp_clubb_gw_mc_pbuf ]
+  standard_name = wpthlp_clubb_gw_mc_tbd
+  long_name = CLUBB w'thl' accumulated over macmic subcycles
+  units = K m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension_for_clubb)
+  intent = inout
+[ invrs_cpairv ]
+  standard_name = reciprocal_of_composition_dependent_specific_heat_of_dry_air_at_constant_pressure
+  long_name = 1/cpairv
+  units = kg K J-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ clubbtop_pbuf ]
+  standard_name = vertical_layer_index_of_clubb_top_tbd
+  long_name = CLUBB top level index
+  units = index
+  type = integer
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ prec_dp_pbuf ]
+  standard_name = lwe_precipitation_rate_at_surface_due_to_deep_convection
+  long_name = deep (CLUBB-MF) surface precipitation rate
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ snow_dp_pbuf ]
+  standard_name = lwe_frozen_precipitation_rate_at_surface_due_to_deep_convection
+  long_name = deep (CLUBB-MF) surface snow rate
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ rprddp ]
+  standard_name = tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_deep_convection_excluding_subcloud_evaporation
+  long_name = deep convective precipitation production
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ evapcdp ]
+  standard_name = precipitation_evaporation_rate_wrt_moist_air_and_condensed_water_due_to_deep_convection
+  long_name = deep convective precipitation evaporation
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ mu ]
+  standard_name = atmosphere_updraft_convective_mass_flux_for_deep_convection_for_convective_columns
+  long_name = deep updraft mass flux
+  units = hPa s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ md ]
+  standard_name = atmosphere_downdraft_convective_mass_flux_for_deep_convection_for_convective_columns
+  long_name = deep downdraft mass flux
+  units = hPa s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ du ]
+  standard_name = atmosphere_detrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  long_name = deep updraft detrainment rate
+  units = s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ eu ]
+  standard_name = atmosphere_updraft_entrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  long_name = deep updraft entrainment rate
+  units = s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ ed ]
+  standard_name = atmosphere_downdraft_entrainment_convective_mass_flux_for_deep_convection_for_convective_columns
+  long_name = deep downdraft entrainment rate
+  units = s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ dpg ]
+  standard_name = pressure_thickness_for_deep_convection_for_convective_columns
+  long_name = layer pressure thickness for deep convection
+  units = hPa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ dsubcld ]
+  standard_name = pressure_thickness_for_subcloud_layer_for_deep_convection_for_convective_columns
+  long_name = subcloud layer pressure thickness
+  units = hPa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ jt ]
+  standard_name = vertical_layer_index_at_top_of_deep_convection_for_convective_columns
+  long_name = deep convection cloud top index
+  units = index
+  type = integer
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ maxg ]
+  standard_name = vertical_layer_index_of_deep_convection_launch_level_for_convective_columns
+  long_name = deep convection cloud base index
+  units = index
+  type = integer
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ ideep ]
+  standard_name = horizontal_index_of_convective_columns_for_deep_convection_for_convective_columns
+  long_name = deep convection gathering index
+  units = index
+  type = integer
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ mf_cloudfrac_output ]
+  standard_name = cloud_area_fraction_due_to_clubb_mass_flux
+  long_name = grid mean cloud fraction (EDMF)
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = out
+[ mf_qc_output ]
+  standard_name = cloud_condensate_mixing_ratio_wrt_moist_air_due_to_clubb_mass_flux
+  long_name = grid mean condensate (EDMF)
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+########################################################################

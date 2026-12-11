@@ -1,0 +1,662 @@
+# CCPP metadata for clubb.F90
+# FIRST DRAFT (AI-assisted): standard names not found in atmospheric_physics or
+# CAM-SIMA's registry.xml were coined and must be reviewed before use.
+
+[ccpp-table-properties]
+  name = clubb2
+  type = scheme
+
+[ccpp-arg-table]
+  name = clubb2_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  long_name = horizontal loop extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pver ]
+  standard_name = vertical_layer_dimension
+  long_name = number of vertical layers
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldliq ]
+  standard_name = index_of_cloud_liquid_water_in_ccpp_constituents
+  long_name = constituent index of cloud_liquid_water
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldice ]
+  standard_name = index_of_cloud_ice_in_ccpp_constituents
+  long_name = constituent index of cloud_ice
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixnumliq ]
+  standard_name = index_of_cloud_liquid_number_in_ccpp_constituents
+  long_name = constituent index of cloud_liquid_number
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixnumice ]
+  standard_name = index_of_cloud_ice_number_in_ccpp_constituents
+  long_name = constituent index of cloud_ice_number
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_detliq_rad ]
+  standard_name = radius_of_detrained_convective_cloud_liquid_droplets_for_clubb
+  long_name = radius of detrained liquid
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_detice_rad ]
+  standard_name = radius_of_detrained_convective_cloud_ice_crystals_for_clubb
+  long_name = radius of detrained ice
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_detphase_lowtemp ]
+  standard_name = temperature_below_which_detrained_convective_condensate_is_ice_for_clubb
+  long_name = all-ice detrainment temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ meltpt_temp ]
+  standard_name = freezing_point_of_water
+  long_name = melting point of water
+  units = K
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ latice ]
+  standard_name = latent_heat_of_fusion_of_water_at_0c
+  long_name = latent heat of fusion
+  units = J kg-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rga ]
+  standard_name = reciprocal_of_gravitational_acceleration
+  long_name = 1/g
+  units = s2 m-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ dlf ]
+  standard_name = detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection
+  long_name = detrained condensate from convection
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_t ]
+  standard_name = air_temperature
+  long_name = air temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pdel ]
+  standard_name = air_pressure_thickness
+  long_name = air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pdeldry ]
+  standard_name = air_pressure_thickness_of_dry_air
+  long_name = dry air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ ptend_q ]
+  standard_name = ccpp_constituent_tendencies
+  long_name = constituent tendencies
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = inout
+[ s ]
+  standard_name = tendency_of_dry_air_enthalpy_at_constant_pressure
+  long_name = dry static energy tendency from detrained ice
+  units = J kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ det_s ]
+  standard_name = vertically_integrated_dry_static_energy_tendency_from_convective_detrainment_of_ice
+  long_name = integral of detrained static energy from ice
+  units = W m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ det_ice ]
+  standard_name = vertically_integrated_ice_tendency_from_convective_detrainment
+  long_name = integral of detrained ice for energy check
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ dlf_liq_out ]
+  standard_name = detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection_after_phase_partitioning
+  long_name = detrained liquid
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = out
+[ dlf_ice_out ]
+  standard_name = detrainment_of_cloud_ice_wrt_moist_air_and_condensed_water_due_to_all_convection
+  long_name = detrained ice
+  units = kg kg-1 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+########################################################################
+
+[ccpp-table-properties]
+  name = clubb3
+  type = scheme
+  dependencies = clubb_mf.F90
+  dependencies = ../../phys_utils/atmos_phys_pbl_utils.F90
+  dependencies = ../holtslag_boville/holtslag_boville_diff.F90
+  dependencies = ../cloud_fraction/compute_cloud_fraction_two_moment.F90
+
+[ccpp-arg-table]
+  name = clubb3_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  long_name = horizontal loop extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pver ]
+  standard_name = vertical_layer_dimension
+  long_name = number of vertical layers
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pverp ]
+  standard_name = vertical_interface_dimension
+  long_name = number of vertical interfaces
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pcnst ]
+  standard_name = number_of_ccpp_constituents
+  long_name = number of CCPP constituents
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ top_lev ]
+  standard_name = vertical_layer_index_of_cloud_fraction_top
+  long_name = vertical layer index of cloud physics top
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixq ]
+  standard_name = index_of_water_vapor_in_ccpp_constituents
+  long_name = constituent index of water_vapor
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldice ]
+  standard_name = index_of_cloud_ice_in_ccpp_constituents
+  long_name = constituent index of cloud_ice
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixcldliq ]
+  standard_name = index_of_cloud_liquid_water_in_ccpp_constituents
+  long_name = constituent index of cloud_liquid_water
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ ixnumice ]
+  standard_name = index_of_cloud_ice_number_in_ccpp_constituents
+  long_name = constituent index of cloud_ice_number
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ rhminis_const ]
+  standard_name = tunable_parameter_for_minimum_relative_humidity_for_ice_stratus_in_stratosphere_for_two_moment_cloud_fraction
+  long_name = rhminis
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhmaxis_const ]
+  standard_name = tunable_parameter_for_maximum_relative_humidity_for_ice_stratus_in_stratosphere_for_two_moment_cloud_fraction
+  long_name = rhmaxis
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhmini_const ]
+  standard_name = tunable_parameter_for_minimum_relative_humidity_for_ice_stratus_for_two_moment_cloud_fraction
+  long_name = rhmini
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhmaxi_const ]
+  standard_name = tunable_parameter_for_maximum_relative_humidity_for_ice_stratus_for_two_moment_cloud_fraction
+  long_name = rhmaxi
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhminl_const ]
+  standard_name = tunable_parameter_for_minimum_relative_humidity_for_low_stable_clouds_for_cloud_fraction
+  long_name = rhminl
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhminl_adj_land_const ]
+  standard_name = tunable_parameter_for_adjustment_to_minimum_relative_humidity_for_low_stable_clouds_for_land_without_snow_cover_for_cloud_fraction
+  long_name = rhminl_adj_land
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rhminh_const ]
+  standard_name = tunable_parameter_for_minimum_relative_humidity_for_high_stable_clouds_for_cloud_fraction
+  long_name = rhminh
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ dp1 ]
+  standard_name = tunable_parameter_for_deep_convection_1_for_cloud_fraction
+  long_name = dp1
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ dp2 ]
+  standard_name = tunable_parameter_for_deep_convection_2_for_cloud_fraction
+  long_name = dp2
+  units = s kg-1 m2
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ zvir ]
+  standard_name = ratio_of_water_vapor_to_dry_air_gas_constants_minus_one
+  long_name = Rv/Rd - 1
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rair ]
+  standard_name = gas_constant_of_dry_air
+  long_name = gas constant of dry air
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ cpair ]
+  standard_name = specific_heat_of_dry_air_at_constant_pressure
+  long_name = specific heat of dry air at constant pressure
+  units = J kg-1 K-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ gravit ]
+  standard_name = standard_gravitational_acceleration
+  long_name = gravitational acceleration
+  units = m s-2
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ karman ]
+  standard_name = von_karman_constant
+  long_name = von Karman constant
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ state_t ]
+  standard_name = air_temperature
+  long_name = air temperature
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_q ]
+  standard_name = ccpp_constituents
+  long_name = constituent mixing ratios
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = in
+[ state_pmid ]
+  standard_name = air_pressure
+  long_name = air pressure
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pdel ]
+  standard_name = air_pressure_thickness
+  long_name = air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_pdeldry ]
+  standard_name = air_pressure_thickness_of_dry_air
+  long_name = dry air pressure thickness
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_zm ]
+  standard_name = geopotential_height_wrt_surface
+  long_name = geopotential height wrt surface
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_zi ]
+  standard_name = geopotential_height_wrt_surface_at_interface
+  long_name = geopotential height wrt surface at interfaces
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = in
+[ state_u ]
+  standard_name = eastward_wind
+  long_name = eastward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_v ]
+  standard_name = northward_wind
+  long_name = northward wind
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ state_exner ]
+  standard_name = reciprocal_of_dimensionless_exner_function_wrt_surface_air_pressure
+  long_name = inverse exner function
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ landfrac ]
+  standard_name = land_area_fraction_from_coupler
+  long_name = land area fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ snowhland ]
+  standard_name = lwe_surface_snow_depth_over_land_from_coupler
+  long_name = snow depth over land
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ wsx ]
+  standard_name = surface_eastward_wind_stress_from_coupler
+  long_name = surface eastward wind stress
+  units = N m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ wsy ]
+  standard_name = surface_northward_wind_stress_from_coupler
+  long_name = surface northward wind stress
+  units = N m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ shf ]
+  standard_name = surface_upward_sensible_heat_flux_from_coupler
+  long_name = surface sensible heat flux
+  units = W m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ cflx ]
+  standard_name = surface_upward_ccpp_constituent_fluxes_from_coupler
+  long_name = surface constituent fluxes
+  units = kg m-2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, number_of_ccpp_constituents)
+  intent = in
+[ ptend_q ]
+  standard_name = ccpp_constituent_tendencies
+  long_name = constituent tendencies
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = inout
+[ rcm ]
+  standard_name = cloud_liquid_water_mixing_ratio_wrt_moist_air_on_clubb_thermodynamic_levels
+  long_name = CLUBB cloud water mixing ratio
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = in
+[ cloud_frac ]
+  standard_name = cloud_area_fraction_on_clubb_thermodynamic_levels
+  long_name = CLUBB cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension_for_clubb)
+  intent = in
+[ cmfmc ]
+  standard_name = atmosphere_convective_mass_flux_due_to_all_convection
+  long_name = convective mass flux
+  units = kg m-2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = in
+[ single_column ]
+  standard_name = flag_for_single_column_model
+  long_name = flag for single column model
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ scm_cambfb_mode ]
+  standard_name = flag_for_single_column_model_cam_bfb_mode
+  long_name = flag for SCM CAM-bfb mode
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ lq ]
+  standard_name = flag_for_ccpp_constituent_tendency_from_clubb
+  long_name = flag for constituents receiving CLUBB tendencies
+  units = flag
+  type = logical
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ cnst_type ]
+  standard_name = ccpp_constituent_mixing_ratio_type
+  long_name = constituent mixing ratio type ('wet' or 'dry')
+  units = none
+  type = character | kind = len=3
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ scm_clubb_iop_name ]
+  standard_name = single_column_model_iop_name_for_clubb
+  long_name = SCM IOP case name used by CLUBB
+  units = none
+  type = character | kind = len=20
+  dimensions = ()
+  intent = in
+[ subcol_scheme ]
+  standard_name = subcolumn_scheme_name
+  long_name = name of subcolumn scheme
+  units = none
+  type = character | kind = len=16
+  dimensions = ()
+  intent = in
+[ mf_cloudfrac_output ]
+  standard_name = cloud_area_fraction_due_to_clubb_mass_flux
+  long_name = grid mean cloud fraction (EDMF)
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ mf_qc_output ]
+  standard_name = cloud_condensate_mixing_ratio_wrt_moist_air_due_to_clubb_mass_flux
+  long_name = grid mean condensate (EDMF)
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ pblh_pbuf ]
+  standard_name = atmosphere_boundary_layer_thickness
+  long_name = PBL height
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = inout
+[ alst_pbuf ]
+  standard_name = stratiform_cloud_liquid_area_fraction
+  long_name = liquid stratiform cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ qlst_pbuf ]
+  standard_name = stratiform_cloud_liquid_water_content
+  long_name = in-stratus liquid water
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ deepcu_pbuf ]
+  standard_name = deep_convective_cloud_area_fraction
+  long_name = deep convective cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ shalcu_pbuf ]
+  standard_name = shallow_convective_cloud_area_fraction
+  long_name = shallow convective cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ cmfmc_sh_pbuf ]
+  standard_name = atmosphere_convective_mass_flux_due_to_shallow_convection
+  long_name = shallow convective mass flux
+  units = kg m-2 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_interface_dimension)
+  intent = inout
+[ dp_icwmr_pbuf ]
+  standard_name = in_cloud_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_deep_convection
+  long_name = deep convective in-cloud water
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ concld_pbuf ]
+  standard_name = convective_cloud_area_fraction
+  long_name = convective cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ aist_pbuf ]
+  standard_name = stratiform_cloud_ice_area_fraction
+  long_name = ice stratiform cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ qsatfac_pbuf ]
+  standard_name = subgrid_cloud_water_saturation_scaling_factor_for_microphysics
+  long_name = subgrid saturation scaling factor
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ ast_pbuf ]
+  standard_name = stratiform_cloud_area_fraction
+  long_name = stratiform cloud fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ qist_pbuf ]
+  standard_name = stratiform_cloud_ice_water_content
+  long_name = in-stratus ice water
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ cld_pbuf ]
+  standard_name = cloud_area_fraction
+  long_name = cloud area fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = inout
+[ troplev ]
+  standard_name = tropopause_vertical_layer_index_from_chemical_method
+  long_name = chemical tropopause level index
+  units = index
+  type = integer
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
