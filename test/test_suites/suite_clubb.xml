@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<suite name="clubb" version="1.0">
+  <group name="physics_before_coupler">
+    <scheme>initialize_constituents</scheme>
+    <scheme>to_be_ccppized_temporary</scheme>
+
+    <!-- CLUBB+MF setup (init phase only); must precede clubb_ccpp -->
+    <scheme>clubb_mf</scheme>
+
+    <!-- Core CLUBB (macrophysics / turbulence). clubb_ccpp owns CLUBB-internal
+         state and wraps clubb_setup_init (init) and clubb1_run (run). -->
+    <scheme>clubb_ccpp</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>apply_tendency_of_eastward_wind</scheme>
+    <scheme>apply_tendency_of_northward_wind</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+
+    <!-- Detrainment of convective liquid/ice -->
+    <scheme>clubb2</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+
+    <!-- Cloud fraction / PBL diagnostics -->
+    <scheme>clubb3</scheme>
+
+    <scheme>sima_state_diagnostics</scheme>
+  </group>
+</suite>

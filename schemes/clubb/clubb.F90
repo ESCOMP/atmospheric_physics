@@ -3234,6 +3234,9 @@ module clubb
   !------------------------------------------------------------------------------
   !------------------------------------------------------------------------------
 
+!> \section arg_table_clubb2_run Argument Table
+!! \htmlinclude arg_table_clubb2_run.html
+
   subroutine clubb2_run(ncol, pver, ixcldliq, ixcldice, ixnumliq, ixnumice, & ! in
                         clubb_detliq_rad, clubb_detice_rad, clubb_detphase_lowtemp, &! in
                         meltpt_temp, latice, rga, & ! in
@@ -3331,6 +3334,9 @@ module clubb
 
   ! ----------------------------------------------------------------------------------------
   ! ----------------------------------------------------------------------------------------
+
+!> \section arg_table_clubb3_run Argument Table
+!! \htmlinclude arg_table_clubb3_run.html
 
   subroutine clubb3_run(ncol, pver, pverp, pcnst, top_lev, & ! in
                         ixq, ixcldice, ixcldliq, ixnumice, & ! in
