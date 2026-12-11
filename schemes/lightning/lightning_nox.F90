@@ -1,16 +1,11 @@
-! Lightning flash rates and resulting NO production.
-!
-! Parameterizations:
+! Parameterizations of lightning flash rates and resulting NO production:
 !   - Flash frequency from convective cloud top height over land and ocean
-!     (Price, Penner & Prather 1997)
-!   - Cloud-to-ground fraction from discharge-zone depth (Price & Rind 1993)
-!   - Vertical NO distribution up to cloud top (Pickering et al. 1998)
-!
-! Shared science core: CAM wraps lightning_nox_core_init,
-! lightning_flash_rates, and lightning_no_vertical_dist per chunk; CCPP hosts
-! call lightning_nox_init and lightning_nox_run.
+!     (Price, Penner & Prather 1997, https://doi.org/10.1029/96JD03504)
+!   - Cloud-to-ground fraction from discharge-zone depth
+!     (Price & Rind 1993, https://doi.org/10.1029/93GL00226)
+!   - Vertical NO distribution up to cloud top
+!     (Pickering et al. 1998, https://doi.org/10.1029/98JD02651)
 module lightning_nox
-
    use ccpp_kinds, only: kind_phys
 
    implicit none
@@ -20,20 +15,18 @@ module lightning_nox
    public :: lightning_nox_init
    public :: lightning_nox_run
 
-   ! Shared science core (also called per chunk by CAM)
-   public :: lightning_nox_core_init
+   ! Shared science core
    public :: lightning_flash_rates
    public :: lightning_no_vertical_dist
 
-   ! Active when lght_no_prd_factor > 0; flash-rate diagnostics run either way.
+   ! Active when lght_no_prd_factor > 0
+   ! Even when NOx production is not calculated, flash rates are always computed.
    logical, public, protected :: calc_nox_prod = .false.
 
-   ! Configuration set by lightning_nox_core_init
+   ! Configuration set by lightning_nox_init
    real(kind_phys) :: factor     = 0.1_kind_phys        ! NO production scaling, 0.1 * lght_no_prd_factor [1]
    real(kind_phys) :: geo_factor = -huge(1.0_kind_phys) ! grid cell area factor, ngcols / (4 * pi) [1]
-   real(kind_phys) :: rearth     = -huge(1.0_kind_phys) ! radius of earth [m]
    real(kind_phys) :: lat25      = -huge(1.0_kind_phys) ! 25 degrees latitude [rad]
-   real(kind_phys) :: vdist(16, 3)                      ! vertical distribution of lightning NO [% per km]
 
    real(kind_phys), parameter :: secpyr = 365.0_kind_phys * 8.64e4_kind_phys ! seconds per year [s]
    integer,         parameter :: land   = 1
@@ -48,17 +41,38 @@ module lightning_nox
    real(kind_phys), parameter :: cd = -36.54_kind_phys
    real(kind_phys), parameter :: ce =  64.09_kind_phys
 
+   ! Vertical distribution of lightning NO (Pickering et al. 1998):
+   ! vdist(kk, itype) = % of column NOx between (kk - 1) and kk km
+   !   itype = 1: midlatitude continental
+   !   itype = 2: tropical marine
+   !   itype = 3: tropical continental
+   real(kind_phys), parameter :: vdist(16, 3) = reshape([ &
+        3.0_kind_phys,  3.0_kind_phys,  3.0_kind_phys,  3.0_kind_phys, &
+        3.4_kind_phys,  3.5_kind_phys,  3.6_kind_phys,  4.0_kind_phys, &
+        5.0_kind_phys,  7.0_kind_phys,  9.0_kind_phys, 14.0_kind_phys, &
+       16.0_kind_phys, 14.0_kind_phys,  8.0_kind_phys,  0.5_kind_phys, &
+        2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys, &
+        2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys,  6.1_kind_phys, &
+       17.0_kind_phys, 15.4_kind_phys, 14.5_kind_phys, 13.0_kind_phys, &
+       12.5_kind_phys,  2.8_kind_phys,  0.9_kind_phys,  0.3_kind_phys, &
+        2.0_kind_phys,  2.0_kind_phys,  2.0_kind_phys,  1.5_kind_phys, &
+        1.5_kind_phys,  1.5_kind_phys,  3.0_kind_phys,  5.8_kind_phys, &
+        7.6_kind_phys,  9.6_kind_phys, 11.0_kind_phys, 14.0_kind_phys, &
+       14.0_kind_phys, 14.0_kind_phys,  8.2_kind_phys,  2.3_kind_phys  &
+       ], [16, 3])
+
 contains
 
-   subroutine lightning_nox_core_init(amIRoot, iulog, lght_no_prd_factor, &
-        num_global_cols, pi, rearth_in, errmsg, errflg)
+!> \section arg_table_lightning_nox_init Argument Table
+!! \htmlinclude arg_table_lightning_nox_init.html
+   subroutine lightning_nox_init(amIRoot, iulog, lght_no_prd_factor, &
+        num_global_cols, pi, errmsg, errflg)
 
       logical,          intent(in)  :: amIRoot
       integer,          intent(in)  :: iulog
       real(kind_phys),  intent(in)  :: lght_no_prd_factor ! NO production scaling factor from namelist [1]
       integer,          intent(in)  :: num_global_cols    ! global physics column count [count]
       real(kind_phys),  intent(in)  :: pi                 ! pi constant [1]
-      real(kind_phys),  intent(in)  :: rearth_in          ! radius of earth [m]
       character(len=*), intent(out) :: errmsg
       integer,          intent(out) :: errflg
 
@@ -72,38 +86,24 @@ contains
       calc_nox_prod = lght_no_prd_factor > 0.0_kind_phys
 
       geo_factor = num_global_cols / (4.0_kind_phys * pi)
-      rearth     = rearth_in
       lat25      = 25.0_kind_phys * (pi / 180.0_kind_phys)
 
-      ! vdist(kk, itype) = % of lightning NOx between (kk - 1) and kk km for profile itype
-      vdist(:, 1) = [  3.0_kind_phys,  3.0_kind_phys,  3.0_kind_phys,  3.0_kind_phys, & ! midlat cont
-                       3.4_kind_phys,  3.5_kind_phys,  3.6_kind_phys,  4.0_kind_phys, &
-                       5.0_kind_phys,  7.0_kind_phys,  9.0_kind_phys, 14.0_kind_phys, &
-                      16.0_kind_phys, 14.0_kind_phys,  8.0_kind_phys,  0.5_kind_phys ]
-      vdist(:, 2) = [  2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys, & ! trop marine
-                       2.5_kind_phys,  2.5_kind_phys,  2.5_kind_phys,  6.1_kind_phys, &
-                      17.0_kind_phys, 15.4_kind_phys, 14.5_kind_phys, 13.0_kind_phys, &
-                      12.5_kind_phys,  2.8_kind_phys,  0.9_kind_phys,  0.3_kind_phys ]
-      vdist(:, 3) = [  2.0_kind_phys,  2.0_kind_phys,  2.0_kind_phys,  1.5_kind_phys, & ! trop cont
-                       1.5_kind_phys,  1.5_kind_phys,  3.0_kind_phys,  5.8_kind_phys, &
-                       7.6_kind_phys,  9.6_kind_phys, 11.0_kind_phys, 14.0_kind_phys, &
-                      14.0_kind_phys, 14.0_kind_phys,  8.2_kind_phys,  2.3_kind_phys ]
-
       if (amIRoot .and. calc_nox_prod) then
-         write(iulog, *) 'lightning_nox_core_init: lightning no production scaling factor = ', factor
+         write(iulog, *) 'lightning_nox_init: lightning no production scaling factor = ', factor
       end if
 
-   end subroutine lightning_nox_core_init
+   end subroutine lightning_nox_init
 
    ! Per-column flash frequencies, discharge diagnostics, and column NO production.
    ! NO production outputs stay zero unless calc_nox_prod is true.
-   pure subroutine lightning_flash_rates(ncol, pver, tfld, zmid_abs, zint_abs, &
+   pure subroutine lightning_flash_rates(ncol, pver, rearth, tfld, zmid_abs, zint_abs, &
         cldtop, cldbot, landfrac, ocnfrac, wght, &
         flash_freq, cld2grnd_flash_freq, cldhgt, dchgzone, cgic, &
         flash_energy, prod_no_col, glob_prod_no_col)
 
       integer,         intent(in)  :: ncol
       integer,         intent(in)  :: pver
+      real(kind_phys), intent(in)  :: rearth                  ! radius of earth [m]
       real(kind_phys), intent(in)  :: tfld(:, :)              ! air temperature [K]
       real(kind_phys), intent(in)  :: zmid_abs(:, :)          ! geopotential height above sea level [m] (layer centers)
       real(kind_phys), intent(in)  :: zint_abs(:, :)          ! geopotential height above sea level [m] (interfaces)
@@ -261,28 +261,9 @@ contains
 
    end subroutine lightning_no_vertical_dist
 
-!> \section arg_table_lightning_nox_init Argument Table
-!! \htmlinclude arg_table_lightning_nox_init.html
-   subroutine lightning_nox_init(amIRoot, iulog, lght_no_prd_factor, &
-        num_global_cols, pi, rearth_in, errmsg, errflg)
-
-      logical,          intent(in)  :: amIRoot
-      integer,          intent(in)  :: iulog
-      real(kind_phys),  intent(in)  :: lght_no_prd_factor ! NO production scaling factor from namelist [1]
-      integer,          intent(in)  :: num_global_cols    ! global physics column count [count]
-      real(kind_phys),  intent(in)  :: pi                 ! pi constant [1]
-      real(kind_phys),  intent(in)  :: rearth_in          ! radius of earth [m]
-      character(len=*), intent(out) :: errmsg
-      integer,          intent(out) :: errflg
-
-      call lightning_nox_core_init(amIRoot, iulog, lght_no_prd_factor, &
-           num_global_cols, pi, rearth_in, errmsg, errflg)
-
-   end subroutine lightning_nox_init
-
 !> \section arg_table_lightning_nox_run Argument Table
 !! \htmlinclude arg_table_lightning_nox_run.html
-   pure subroutine lightning_nox_run(ncol, pver, rga, &
+   pure subroutine lightning_nox_run(ncol, pver, rga, rearth, &
         phis, zm, zi, t, cldtop, cldbot, landfrac, ocnfrac, lat, wght, &
         prod_no, flash_freq, cld2grnd_flash_freq, cldhgt, dchgzone, cgic, &
         flash_energy, glob_prod_no_col, errmsg, errflg)
@@ -290,6 +271,7 @@ contains
       integer,          intent(in)  :: ncol
       integer,          intent(in)  :: pver
       real(kind_phys),  intent(in)  :: rga                     ! reciprocal of gravitational acceleration [s2 m-1]
+      real(kind_phys),  intent(in)  :: rearth                  ! radius of earth [m]
       real(kind_phys),  intent(in)  :: phis(:)                 ! surface geopotential [m2 s-2]
       real(kind_phys),  intent(in)  :: zm(:, :)                ! geopotential height wrt surface [m] (layer centers)
       real(kind_phys),  intent(in)  :: zi(:, :)                ! geopotential height wrt surface [m] (interfaces)
@@ -334,7 +316,7 @@ contains
       end do
       zint_abs(:ncol, pver + 1) = zi(:ncol, pver + 1) + zsurf(:ncol)
 
-      call lightning_flash_rates(ncol, pver, t, zmid_abs, zint_abs, &
+      call lightning_flash_rates(ncol, pver, rearth, t, zmid_abs, zint_abs, &
            cldtop_r, cldbot_r, landfrac, ocnfrac, wght, &
            flash_freq, cld2grnd_flash_freq, cldhgt, dchgzone, cgic, &
            flash_energy, prod_no_col, glob_prod_no_col)

@@ -1,9 +1,6 @@
 ! History and global-summary output for lightning_nox.
-! Flash-rate fields are registered unconditionally; NO-production fields
-! and global reprosum totals are active only when lght_no_prd_factor > 0.
+! Flash rate fields are always available, NO-production fields are only when lght_no_prd_factor > 0.
 module lightning_nox_diagnostics
-   use ccpp_kinds, only: kind_phys
-
    implicit none
    private
 
@@ -50,8 +47,11 @@ contains
       glob_prod_no_col, prod_no, flash_energy, &
       errmsg, errflg)
 
+      use ccpp_kinds,       only: kind_phys
       use cam_history,      only: history_out_field
       use lightning_nox,    only: calc_nox_prod
+
+      ! reprosum dependency to output global flash frequency
       use shr_reprosum_mod, only: shr_reprosum_calc
 
       integer,          intent(in)  :: ncol

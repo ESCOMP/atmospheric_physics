@@ -35,12 +35,6 @@
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ rearth_in ]
-  standard_name = radius_of_earth
-  units = m
-  type = real | kind = kind_phys
-  dimensions = ()
-  intent = in
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none
@@ -72,6 +66,12 @@
 [ rga ]
   standard_name = reciprocal_of_gravitational_acceleration
   units = s2 m-1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ rearth ]
+  standard_name = radius_of_earth
+  units = m
   type = real | kind = kind_phys
   dimensions = ()
   intent = in

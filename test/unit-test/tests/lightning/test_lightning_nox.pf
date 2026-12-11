@@ -1,3 +1,5 @@
+! pfUnit tests for Lightning NO parameterizations.
+
 ! Verify Price, Penner & Prather (1997) flash-rate monotonicity and linear
 ! land/ocean area weighting, and Price & Rind (1993) CG/IC bounds and regimes
 ! (zero for shallow charging zones, positive in mid-range, constant plateau
@@ -24,7 +26,7 @@ subroutine test_flash_rate_monotonicity_and_surface_weighting()
     character(len=128) :: errmsg
     integer :: errflg, k
 
-    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
     @assertEqual(0, errflg)
     @assertEqual('', errmsg)
 
@@ -81,7 +83,7 @@ subroutine test_flash_rate_monotonicity_and_surface_weighting()
     landfrac(7) = 1.0_kind_phys
     ocnfrac(7) = 0.0_kind_phys
 
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_no, flash_freq, cld2grnd, cldhgt, &
         dchgzone, cgic, flash_energy, glob_prod_no_col, errmsg, errflg)
 
@@ -151,16 +153,16 @@ subroutine test_nox_disabled_preserves_flash_rates()
     lat(1) = 0.0_kind_phys
     wght(1) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
 
-    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
     @assertTrue(calc_nox_prod)
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_on, flash_on, cg_on, cldhgt_on, &
         dchg_on, cgic_on, eng_on, glob_on, errmsg, errflg)
 
-    call lightning_nox_init(.false., 6, 0.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
+    call lightning_nox_init(.false., 6, 0.0_kind_phys, ngcols, pi, errmsg, errflg)
     @assertEqual(0, errflg)
     @assertFalse(calc_nox_prod)
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_off, flash_off, cg_off, cldhgt_off, &
         dchg_off, cgic_off, eng_off, glob_off, errmsg, errflg)
 
@@ -183,7 +185,7 @@ end subroutine test_nox_disabled_preserves_flash_rates
 subroutine test_vertical_dist_conservation_and_regimes()
     use funit
     use ccpp_kinds,    only: kind_phys
-    use lightning_nox, only: lightning_nox_core_init, lightning_flash_rates, &
+    use lightning_nox, only: lightning_nox_init, lightning_flash_rates, &
                              lightning_no_vertical_dist
 
     integer,         parameter :: ncol = 4, pver = 10
@@ -210,7 +212,7 @@ subroutine test_vertical_dist_conservation_and_regimes()
     character(len=128) :: errmsg
     integer :: errflg, icol, k
 
-    call lightning_nox_core_init(.false., 6, 1.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
     @assertEqual(0, errflg)
 
     do k = 1, pver + 1
@@ -242,7 +244,7 @@ subroutine test_vertical_dist_conservation_and_regimes()
     landfrac(4) = 1.0_kind_phys
     ocnfrac(4) = 0.0_kind_phys
 
-    call lightning_flash_rates(ncol, pver, t, zmid, zint, cldtop, cldbot, &
+    call lightning_flash_rates(ncol, pver, rearth, t, zmid, zint, cldtop, cldbot, &
         landfrac, ocnfrac, wght, flash_freq, cld2grnd, cldhgt, dchgzone, &
         cgic, flash_energy, prod_no_col, glob_prod_no_col)
     call lightning_no_vertical_dist(ncol, pver, cldtop, cldhgt, lat, landfrac, &
@@ -306,13 +308,13 @@ subroutine test_scaling_factor_linearity()
     lat(1) = 0.0_kind_phys
     wght(1) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
 
-    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_no_1, flash_1, cg_1, cldhgt, &
         dchgzone, cgic, flash_energy, glob_1, errmsg, errflg)
 
-    call lightning_nox_init(.false., 6, scale_fac, ngcols, pi, rearth, errmsg, errflg)
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_init(.false., 6, scale_fac, ngcols, pi, errmsg, errflg)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_no_2, flash_2, cg_2, cldhgt, &
         dchgzone, cgic, flash_energy, glob_2, errmsg, errflg)
 
@@ -347,7 +349,7 @@ subroutine test_surface_geopotential_and_inactive_columns()
     character(len=128) :: errmsg
     integer :: errflg, k
 
-    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, rearth, errmsg, errflg)
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
 
     phis(:) = 0.0_kind_phys
     do k = 1, pver + 1
@@ -381,7 +383,7 @@ subroutine test_surface_geopotential_and_inactive_columns()
     cldbot(5) = 6
     phis(5) = 2000.0_kind_phys * gravit
 
-    call lightning_nox_run(ncol, pver, rga, phis, zm, zi, t, cldtop, cldbot, &
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
         landfrac, ocnfrac, lat, wght, prod_no, flash_freq, cld2grnd, cldhgt, &
         dchgzone, cgic, flash_energy, glob_prod_no_col, errmsg, errflg)
 
