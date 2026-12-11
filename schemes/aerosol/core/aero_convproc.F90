@@ -1037,7 +1037,6 @@ contains
 
       del_pr_flux_evap = min(pr_flux, tmpdp*max(0.0_kind_phys, evapc(icol, k)))
 
-      ! Do resuspension of aerosols from rain only when the rain has
       ! If convproc_do_evaprain_atonce is enabled,
       ! resuspend aerosols only when all rain evaporates in this layer.
       ! Use a 2% tolerance instead of exact equality
