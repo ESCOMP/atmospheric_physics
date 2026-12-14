@@ -24,7 +24,7 @@ env:
 
 jobs:
   fortitude:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
       # Full history is needed for the merge base,
