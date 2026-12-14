@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<suite name="high_altitude" version="1.0">
+<suite name="high_altitude" version="2.0">
   <!--
       HIGH-ALTITUDE (WACCM) PHYSICS SUITE
       The CAM7 suite (suite_cam7.xml, -chem none variant) with the WACCM
@@ -453,13 +453,7 @@
       instead (not implemented; efield, exbdrift, heelis_mod, mo_apex).
     -->
     <scheme>check_energy_zero_fluxes</scheme>
-    <scheme>ion_drag_ghg</scheme>
-    <scheme>ion_drag_ghg_diagnostics</scheme>
-    <!-- WACCM-X: ion and electron temperatures
-         (physics/waccmx/ion_electron_temp.F90, not implemented), inside
-         the same CAM bracket as ion drag; heating only -->
-    <scheme>apply_tendency_of_eastward_wind</scheme>
-    <scheme>apply_tendency_of_northward_wind</scheme>
+    <nested_suite name="ion_drag" group="physics_before_coupler" file="suite_ion_drag.xml"/>
     <scheme>check_energy_scaling</scheme>
     <scheme>check_energy_chng</scheme>
 
