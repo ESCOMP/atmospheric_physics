@@ -85,8 +85,9 @@ module ion_drag_pre
 
       !> \section arg_table_ion_drag_pre_run Argument Table
       !! \htmlinclude arg_table_ion_drag_pre_run.html
-      subroutine ion_drag_pre_run(dudt, dvdt, errmsg, errflg)
+      subroutine ion_drag_pre_run(ncol, dudt, dvdt, errmsg, errflg)
          use ccpp_kinds, only: kind_phys
+         integer,             intent(in) :: ncol
          real(kind_phys),    intent(out) :: dudt(:,:)
          real(kind_phys),    intent(out) :: dvdt(:,:)
          character(len=*),   intent(out) :: errmsg
