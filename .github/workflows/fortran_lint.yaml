@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FORTITUDE_MIN_VERSION: 0.10
+  FORTITUDE_MIN_VERSION: "0.10"
 
 jobs:
   fortitude:
