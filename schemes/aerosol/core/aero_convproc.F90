@@ -898,7 +898,7 @@ contains
             do m = 1, aero_props%nbins()
               do l = 0, aero_props%nmasses(m)
                 mm = aero_props%indexer(m, l)
-                dcondt_resusp3d(mm, icol, :) = dcondt_resusp(2, mm, :)
+                dcondt_resusp3d(mm, icol, :) = dcondt_resusp3d(mm, icol, :) + dcondt_resusp(2, mm, :)*xinv_ntsub
               end do
             end do
 
@@ -1037,12 +1037,21 @@ contains
 
       del_pr_flux_evap = min(pr_flux, tmpdp*max(0.0_kind_phys, evapc(icol, k)))
 
-      ! Do resuspension of aerosols from rain only when the rain has
-      ! totally evaporated in one layer.
-      if (convproc_do_evaprain_atonce .and. &
-          (del_pr_flux_evap /= pr_flux)) del_pr_flux_evap = 0._kind_phys
-
-      fdel_pr_flux_evap = del_pr_flux_evap/max(pr_flux, 1.0e-35_kind_phys)
+      ! If convproc_do_evaprain_atonce is enabled,
+      ! resuspend aerosols only when all rain evaporates in this layer.
+      ! Use a 2% tolerance instead of exact equality
+      ! because evapc is computed with moist pressure thickness while
+      ! pf_flux is acculumated here with dry dp_i (a difference of order q)
+      if (convproc_do_evaprain_atonce) then
+        if (del_pr_flux_evap > 0._kind_phys .and. &
+            del_pr_flux_evap >= pr_flux*(1.0_kind_phys - 2.0e-2_kind_phys)) then
+          fdel_pr_flux_evap = 1._kind_phys
+        else
+          fdel_pr_flux_evap = 0._kind_phys
+        end if
+      else
+        fdel_pr_flux_evap = del_pr_flux_evap/max(pr_flux, 1.0e-35_kind_phys)
+      end if
 
       do m = 1, aero_props%nbins()
         do l = 0, aero_props%nmasses(m)
@@ -1052,6 +1061,7 @@ contains
             ! use -dcondt_wetdep(m,k) as it is negative (or zero)
             wd_flux(n, mm) = wd_flux(n, mm) + tmpdp*max(0.0_kind_phys, -dcondt_wetdep(n, mm, k))
             del_wd_flux_evap = wd_flux(n, mm)*fdel_pr_flux_evap
+            wd_flux(n, mm) = max(0.0_kind_phys, wd_flux(n, mm) - del_wd_flux_evap)
 
             dcondt_prevap(n, mm, k) = del_wd_flux_evap/tmpdp
 
