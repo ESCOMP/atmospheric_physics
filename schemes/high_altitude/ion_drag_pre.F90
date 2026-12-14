@@ -3,6 +3,7 @@ module ion_drag_pre
    private
 
    public :: ion_drag_pre_init
+   public :: ion_drag_pre_run
 
    contains
 
@@ -81,5 +82,22 @@ module ion_drag_pre
          end if
 
       end subroutine ion_drag_pre_init
+
+      !> \section arg_table_ion_drag_pre_run Argument Table
+      !! \htmlinclude arg_table_ion_drag_pre_run.html
+      subroutine ion_drag_pre_run(dudt, dvdt, errmsg, errflg)
+         real(kind_phys),    intent(out) :: dudt(:,:)
+         real(kind_phys),    intent(out) :: dvdt(:,:)
+         character(len=*),   intent(out) :: errmsg
+         integer,            intent(out) :: errflg
+
+         errmsg = ''
+         errflg = 0
+
+         ! Reset tendencies
+         dudt = 0._kind_phys
+         dvdt = 0._kind_phys
+
+      end subroutine ion_drag_pre_run
 
 end module ion_drag_pre

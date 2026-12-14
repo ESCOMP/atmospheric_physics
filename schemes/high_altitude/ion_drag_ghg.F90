@@ -226,8 +226,8 @@ contains
     real(kind_phys),    intent(in)  :: clat(:)       ! latitude [rad]
     real(kind_phys),    intent(in)  :: u(:,:)        ! eastward wind [m s-1]
     real(kind_phys),    intent(in)  :: v(:,:)        ! northward wind [m s-1]
-    real(kind_phys),    intent(out) :: dudt(:,:)     ! tendency of eastward wind due to ion drag [m s-2]
-    real(kind_phys),    intent(out) :: dvdt(:,:)     ! tendency of northward wind due to ion drag [m s-2]
+    real(kind_phys),    intent(inout) :: dudt(:,:)     ! tendency of eastward wind due to ion drag [m s-2]
+    real(kind_phys),    intent(inout) :: dvdt(:,:)     ! tendency of northward wind due to ion drag [m s-2]
     character(len=*),   intent(out) :: errmsg
     integer,            intent(out) :: errflg
 
@@ -245,11 +245,10 @@ contains
     errflg = 0
 
     if (.not. do_ion_drag .or. do_waccm_ions) then
-       dudt(:,:) = 0.0_kind_phys
-       dvdt(:,:) = 0.0_kind_phys
+       ! If we're not doing ion drag at all or if we're using the other path, return
        return
     end if
-
+   
     !     calculate zonal wind drag
     dudt(:,:)=0.0_kind_phys
     do i=1,ncol
