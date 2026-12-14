@@ -6,7 +6,7 @@
   name  = ion_drag_ghg_diagnostics_init
   type  = scheme
 [ do_ion_drag ]
-  standard_name = do_ion_drag_from_globally_uniform_tensor
+  standard_name = do_ion_drag
   units = flag
   type = logical
   dimensions = ()

@@ -21,7 +21,6 @@ module ion_drag_ghg
   public :: ion_drag_ghg_run
 
   integer, parameter :: plevtiod = 97
-  integer, parameter :: num_ion_species = 7
 
   real(kind_phys) :: alamxx(plevtiod)
   real(kind_phys) :: alamxy(plevtiod)
@@ -31,8 +30,6 @@ module ion_drag_ghg
 
   integer :: ntop_lev = 1
   integer :: nbot_lev = 0
-
-  logical :: doiodrg = .false.
 
   !
   ! Data statement for ALAMXX
@@ -88,28 +85,25 @@ contains
 
 !> \section arg_table_ion_drag_ghg_init Argument Table
 !! \htmlinclude arg_table_ion_drag_ghg_init.html
-  subroutine ion_drag_ghg_init(pver, pref_mid, masterproc, iulog, do_ion_drag, errmsg, errflg)
+    subroutine ion_drag_ghg_init(do_waccm_ions, pver, pref_mid, masterproc, iulog, do_ion_drag, errmsg, errflg)
 
-    use ccpp_scheme_utils, only: ccpp_constituent_index
     use interpolate_data,  only: lininterp
 
     !------------------Input arguments---------------------------------------
 
+    logical,            intent(in)  :: do_waccm_ions
     integer,            intent(in)  :: pver
     real(kind_phys),    intent(in)  :: pref_mid(:)       ! model ref pressure at midpoint [Pa]
     logical,            intent(in)  :: masterproc
     integer,            intent(in)  :: iulog
-    logical,            intent(out) :: do_ion_drag       ! ion drag is applied (needed by CAM; used by SIMA diagnostics)
+    logical,          intent(inout) :: do_ion_drag       ! ion drag is applied (needed by CAM; used by SIMA diagnostics)
     character(len=*),   intent(out) :: errmsg
     integer,            intent(out) :: errflg
 
     !-----------------local workspace---------------------------------------
     integer :: k
     integer :: kinv
-    integer :: m
-    integer :: const_idx
     integer :: ierr
-    integer :: n_ions_found
 
     real(kind_phys) :: rpsh                             ! ref pressure scale height
     real(kind_phys) :: pshccm(pver)                     ! CCM pressure scale height
@@ -119,56 +113,18 @@ contains
 
     character(len=256) :: alloc_errmsg
 
-    ! Ion species whose joint presence selects the ions path of CAM's iondrag module
-    character(len=*), parameter :: ion_species(num_ion_species) = ['e  ', 'Op ', 'O2p', 'NOp', 'O  ', 'O2 ', 'N  ']
-
     !------------------------------------------------------------------------
 
     errmsg = ''
     errflg = 0
-    do_ion_drag = .false.
 
-    ! CAM uses the ions path, not this tensor, when all seven ion species are
-    ! present. Short-lived species are not constituents and are not seen here.
-    ! CAM reports a missing constituent as an error code (its unassigned index
-    ! is positive), CAM-SIMA as a negative index with no error; both tests are
-    ! needed.
-    n_ions_found = 0
-    do m = 1, size(ion_species)
-       call ccpp_constituent_index(trim(ion_species(m)), const_idx, errcode=ierr)
-       if (ierr == 0 .and. const_idx > 0) n_ions_found = n_ions_found + 1
-    end do
-    if (n_ions_found == size(ion_species)) then
-       errflg = 1
-       errmsg = 'ion_drag_ghg_init: all ion species are present; this configuration needs the ions ion drag path'
+    if (.not. do_ion_drag) then
+       ! Don't do anything
        return
     end if
 
-    ! Activation gate of CAM's iondrag_init, which runs before ghg_init there.
-    ! Duplicated here so that the standalone scheme activates as CAM does.
-    ! nbot_lev is reset so that a repeated init does not start from a stale value.
-    doiodrg = .false.
-    nbot_lev = 0
-
-    !-------------------------------------------------------------------------------
-    ! find lower bnd for iondrag
-    !-------------------------------------------------------------------------------
-    if (pref_mid(1) < 0.1_kind_phys) then
-       do k = 1, pver
-          if (pref_mid(k) < 50._kind_phys) nbot_lev = k
-       end do
-    end if
-
-    if (nbot_lev > 0) then
-       doiodrg = .true.
-    end if
-
-    if (.not. doiodrg) then
-       if (masterproc) then
-          write(iulog,*) ' '
-          write(iulog,*) 'ion_drag_ghg_init: Does not have waccm level. Ion drag does not apply. '
-          write(iulog,*) ' '
-       end if
+    if (do_waccm_ions) then
+       ! Not this path! Using the ions path
        return
     end if
 
@@ -179,15 +135,14 @@ contains
        rpsh=log(1e5_kind_phys/pref_mid(k))
        if (rpsh > 14._kind_phys) nbot_lev  = k
     end do
-    doiodrg = (nbot_lev > ntop_lev)
+    do_ion_drag = (nbot_lev > ntop_lev)
     if (masterproc) then
        write(iulog,fmt='(a15)') 'From IONDRAGI:'
        write(iulog,fmt='(1a12,1i10)') 'NTOP_LEV  =',ntop_lev
        write(iulog,fmt='(1a12,1i10)') 'NBOT_LEV  =',nbot_lev
-       write(iulog,*) 'IONDRAG flag is',doiodrg
+       write(iulog,*) 'IONDRAG flag is', do_ion_drag
     end if
-    do_ion_drag = doiodrg
-    if (.not.doiodrg) return
+    if (.not.do_ion_drag) return
 
     if (allocated(alamxxi)) deallocate(alamxxi)
     if (allocated(alamxyi)) deallocate(alamxyi)
@@ -240,7 +195,7 @@ contains
 
 !> \section arg_table_ion_drag_ghg_run Argument Table
 !! \htmlinclude arg_table_ion_drag_ghg_run.html
-  subroutine ion_drag_ghg_run(ncol, clat, u, v, dudt, dvdt, errmsg, errflg)
+    subroutine ion_drag_ghg_run(do_ion_drag, do_waccm_ions, ncol, clat, u, v, dudt, dvdt, errmsg, errflg)
 
     !
     !     This subroutine calculates ion drag using globally uniform
@@ -265,6 +220,8 @@ contains
 
     !--------------------Input arguments------------------------------------
 
+    logical,            intent(in)  :: do_ion_drag   ! Flag for whether we're doing ion drag at all
+    logical,            intent(in)  :: do_waccm_ions ! Flag for whether we're doing the ion path (not this GHG one)
     integer,            intent(in)  :: ncol
     real(kind_phys),    intent(in)  :: clat(:)       ! latitude [rad]
     real(kind_phys),    intent(in)  :: u(:,:)        ! eastward wind [m s-1]
@@ -287,7 +244,7 @@ contains
     errmsg = ''
     errflg = 0
 
-    if (.not.doiodrg) then
+    if (.not. do_ion_drag .or. do_waccm_ions) then
        dudt(:,:) = 0.0_kind_phys
        dvdt(:,:) = 0.0_kind_phys
        return

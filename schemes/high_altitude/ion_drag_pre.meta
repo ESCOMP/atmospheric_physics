@@ -1,0 +1,61 @@
+[ccpp-table-properties]
+  name = ion_drag_pre
+  type = scheme
+
+[ccpp-arg-table]
+  name  = ion_drag_pre_init
+  type  = scheme
+[ pver ]
+  standard_name = vertical_layer_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ pref_mid ]
+  standard_name = reference_pressure_in_atmosphere_layer
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (vertical_layer_dimension)
+  intent = in
+[ masterproc ]
+  standard_name = flag_for_mpi_root
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ iulog ]
+  standard_name = log_output_unit
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ nbot_lev ]
+  standard_name = lower_bound_for_ion_drag
+  units = index
+  type = integer
+  dimensions = ()
+  intent = out
+[ do_ion_drag ]
+  standard_name = do_ion_drag
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = out
+[ do_waccm_ions ]
+  standard_name = do_ion_drag_from_ion_species
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out

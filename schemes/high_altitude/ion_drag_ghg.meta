@@ -5,6 +5,12 @@
 [ccpp-arg-table]
   name  = ion_drag_ghg_init
   type  = scheme
+[ do_waccm_ions ]
+  standard_name = do_ion_drag_from_ion_species
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
 [ pver ]
   standard_name = vertical_layer_dimension
   units = count
@@ -30,11 +36,11 @@
   dimensions = ()
   intent = in
 [ do_ion_drag ]
-  standard_name = do_ion_drag_from_globally_uniform_tensor
+  standard_name = do_ion_drag
   units = flag
   type = logical
   dimensions = ()
-  intent = out
+  intent = inout
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none
@@ -51,6 +57,18 @@
 [ccpp-arg-table]
   name  = ion_drag_ghg_run
   type  = scheme
+[ do_ion_drag ]
+  standard_name = do_ion_drag
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_waccm_ions ]
+  standard_name = do_ion_drag_from_ion_species
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
 [ ncol ]
   standard_name = horizontal_loop_extent
   units = count
