@@ -6,7 +6,7 @@ name: Fortran lint
 # legacy code is not reformatted as a side effect of unrelated changes.
 # Error-severity diagnostics fail the job; warnings are reported only.
 # The workflow always runs (no path filter) so it can be a required check;
-# it finishes immediately when no Fortran file changed.
+# it finishes immediately when no Fortran file was changed.
 
 on:
   pull_request:
@@ -26,6 +26,9 @@ jobs:
   fortitude:
     runs-on: ubuntu-slim
     timeout-minutes: 10
+    # Compare against base branch for PRs, or against main for manual runs.
+    env:
+      BASE_REF: ${{ github.base_ref || 'main' }}
     steps:
       # Full history is needed for the merge base,
       # and submodules are not fetched.
@@ -45,10 +48,7 @@ jobs:
           python3 -m pip install "fortitude-lint>=${FORTITUDE_MIN_VERSION}"
           fortitude --version
 
-      # Pull requests compare against their base branch; manual runs against main.
       - name: Lint changed Fortran lines
-        env:
-          BASE_REF: ${{ github.base_ref || 'main' }}
         run: |
           python3 .github/scripts/fortitude_lint.py --base "origin/${BASE_REF}" \
             -- --output-format full
@@ -56,8 +56,6 @@ jobs:
       # Repeat in the annotation format so diagnostics appear inline on the pull request diff.
       - name: Annotate pull request
         if: ${{ !cancelled() }}
-        env:
-          BASE_REF: ${{ github.base_ref || 'main' }}
         run: |
           python3 .github/scripts/fortitude_lint.py --base "origin/${BASE_REF}" \
             -- --output-format github || true
