@@ -65,11 +65,7 @@ module ion_drag_pre
             write(iulog,*) ' '
          end if
 
-         ! CAM uses the ions path, not this tensor, when all seven ion species are
-         ! present. Short-lived species are not constituents and are not seen here.
-         ! CAM reports a missing constituent as an error code (its unassigned index
-         ! is positive), CAM-SIMA as a negative index with no error; both tests are
-         ! needed.
+         ! When all seven ion species are present, take the ions path (rather than GHG)
          n_ions_found = 0
          do mdx = 1, size(ion_species)
             call ccpp_constituent_index(trim(ion_species(mdx)), const_idx, errcode=ierr)

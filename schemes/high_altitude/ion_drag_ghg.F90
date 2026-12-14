@@ -103,13 +103,13 @@ contains
     !-----------------local workspace---------------------------------------
     integer :: k
     integer :: kinv
-    integer :: ierr
 
     real(kind_phys) :: rpsh                             ! ref pressure scale height
-    real(kind_phys) :: pshccm(pver)                     ! CCM pressure scale height
+    real(kind_phys) :: pshccm(pver)                     ! WACCM pressure scale height
 
     real(kind_phys), parameter :: preftgcm = 5.e-5_kind_phys       ! TIME GCM reference pressure (Pa)
     real(kind_phys)            :: pshtiod(plevtiod)                ! TIME pressure scale height
+    real(kind_phys), parameter :: surface_reference_pressure = 1e5_kind_phys
 
     character(len=256) :: alloc_errmsg
 
@@ -137,18 +137,17 @@ contains
     end do
     do_ion_drag = (nbot_lev > ntop_lev)
     if (masterproc) then
-       write(iulog,fmt='(a15)') 'From IONDRAGI:'
-       write(iulog,fmt='(1a12,1i10)') 'NTOP_LEV  =',ntop_lev
-       write(iulog,fmt='(1a12,1i10)') 'NBOT_LEV  =',nbot_lev
+       write(iulog,'(a15)') 'From IONDRAGI:'
+       write(iulog,'(1a12,1i10)') 'NTOP_LEV  =',ntop_lev
+       write(iulog,'(1a12,1i10)') 'NBOT_LEV  =',nbot_lev
        write(iulog,*) 'IONDRAG flag is', do_ion_drag
     end if
     if (.not.do_ion_drag) return
 
     if (allocated(alamxxi)) deallocate(alamxxi)
     if (allocated(alamxyi)) deallocate(alamxyi)
-    allocate(alamxxi(pver), alamxyi(pver), stat=ierr, errmsg=alloc_errmsg)
-    if (ierr /= 0) then
-       errflg = ierr
+    allocate(alamxxi(pver), alamxyi(pver), stat=errflg, errmsg=alloc_errmsg)
+    if (errflg /= 0) then
        errmsg = 'ion_drag_ghg_init: allocate of alamxxi, alamxyi failed: '//trim(alloc_errmsg)
        return
     end if
@@ -159,14 +158,14 @@ contains
        pshtiod(k)=pshtiod(k-1)+0.25_kind_phys
     end do
 
-    !     map TIME-psh into CCM-psh
+    !     map TIME-psh into WACCM-psh
     pshtiod=pshtiod-log(preftgcm/1E5_kind_phys)
 
-    !     CCM psh
-    !     note that vertical indexing is inverted with respect to CCM standard
+    !     WACCM psh
+    !     note that vertical indexing is inverted with respect to WACCM standard
     do k=1,pver
        kinv=pver-k+1
-       pshccm(kinv)=log(1e5_kind_phys/pref_mid(k))
+       pshccm(kinv)=log(surface_reference_pressure/pref_mid(k))
     end do
 
     !     vertical interpolation
@@ -185,7 +184,7 @@ contains
 
     call lininterp (alamxy  ,pshtiod,plevtiod, alamxyi   ,pshccm,pver)
 
-    !     invert indeces back to CCM convention
+    !     invert indices back to WACCM convention
     alamxxi(1:pver)=alamxxi(pver:1:-1)
     alamxyi(1:pver)=alamxyi(pver:1:-1)
 
@@ -207,8 +206,8 @@ contains
     !                |                      |
     !                |alamyx       alamyy   |
     !
-    !     alamxx and alamxy are provided is data statements
-    !     alamyy is obtaine from alamxx:
+    !     alamxx and alamxy are provided as data statements
+    !     alamyy is obtained from alamxx:
     !
     !
     !       alamyy = alamxx (sin(DIP_ANGLE))**2
