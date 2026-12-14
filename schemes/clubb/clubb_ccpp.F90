@@ -17,8 +17,10 @@ module clubb_ccpp
        sclr_idx_type, grid, pdf_parameter, implicit_coefs_terms, nparams, &
        set_default_clubb_config_flags_api, initialize_clubb_config_flags_type_api, &
        init_pdf_params_api, init_pdf_implicit_coefs_terms_api, &
-       iiPDF_new, iiPDF_new_hybrid
+       iiPDF_new, iiPDF_new_hybrid, w_tol_sqd, rt_tol, thl_tol
   use clubb,            only: clubb_setup_init, clubb1_run
+  use ccpp_scheme_utils, only: ccpp_constituent_index
+  use ccpp_constituent_prop_mod, only: ccpp_constituent_prop_ptr_t, int_unassigned
 
   implicit none
   private
@@ -82,14 +84,65 @@ module clubb_ccpp
   real(kind_phys), allocatable :: mf_kctop_macmic(:)
   real(kind_phys), allocatable :: wup_gath(:,:)
 
+  ! ---------------------------------------------------------------------------
+  ! Values that CAM's clubb_intr.F90 sets itself (module parameters there too)
+  ! ---------------------------------------------------------------------------
+  real(kind_phys), parameter :: theta0 = 300._kind_phys  ! Reference temperature [K]
+  real(kind_phys), parameter :: ts_nudge = 86400._kind_phys  ! Time scale for u/v nudging (not used) [s]
+  real(kind_phys), parameter :: rtm_min = epsilon(1._kind_phys)  ! Value below which rtm will be nudged [kg/kg]
+  real(kind_phys), parameter :: rtm_nudge_max_altitude = 10000._kind_phys  ! Highest altitude at which to nudge rtm [m]
+  real(kind_phys), parameter :: inv_p0_clubb = 1._kind_phys / 100000._kind_phys  ! 1/p0 [1/Pa]
+  real(kind_phys), dimension(1), parameter :: sclr_tol = 1.e-8_kind_phys  ! Tolerance for high-order scalars [kg/kg]
+  real(kind_phys), parameter :: wp3_const = 1._kind_phys  ! Constant added to wp3 when moments are advected
+  real(kind_phys), parameter :: wpthlp_const = 10.0_kind_phys  ! Constant added to wpthlp when moments are advected
+  real(kind_phys), parameter :: wprtp_const = 0.01_kind_phys  ! Constant added to wprtp when moments are advected
+  real(kind_phys), parameter :: rtpthlp_const = 0.01_kind_phys  ! Constant added to rtpthlp when moments are advected
+  integer, parameter :: grid_type = 3  ! CLUBB grid type (3 = CAM-style grid)
+  integer, parameter :: sclr_dim = 0  ! Higher-order scalars, set to zero
+  integer, parameter :: hydromet_dim = 0  ! Hydrometeor species, set to zero
+  logical, parameter :: l_implemented = .true.  ! Implemented in a host model (always true)
+  logical, parameter :: l_input_fields = .false.  ! Always false for CAM-CLUBB
+  character(len=16), parameter :: deep_scheme = 'ZM'  ! CAM deep_scheme (only CLUBB_SGS matters)
+  integer, parameter :: macmic_it = 1  ! Macro/micro substep index
+  integer, parameter :: cld_macmic_num_steps = 1  ! Number of macro/micro substeps
+  integer, parameter :: ixthlp2 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixrtp2 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixrtpthlp = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixwpthlp = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixwprtp = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixwp2 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixwp3 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixup2 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  integer, parameter :: ixvp2 = 0  ! Advected CLUBB moment index (unused unless clubb_do_adv)
+  ! Also returned by clubb_ccpp_run, because clubb3 needs them
+  logical, parameter :: single_column_c = .false.  ! CAM-SIMA has no single-column mode yet
+  logical, parameter :: scm_cambfb_mode_c = .false.  ! CAM-SIMA has no single-column mode yet
+  character(len=20), parameter :: scm_clubb_iop_name_c = ' '  ! No SCM IOP case
+  character(len=16), parameter :: subcol_scheme_c = 'off'  ! No subcolumns (SILHS not supported)
+
+  ! Number of CLUBB levels (CAM: clubb_register_cam). Set in clubb_ccpp_init
+  ! from top_lev; CLUBB's grid spans CAM layers top_lev:pver.
+  integer :: nzt_clubb = 0      ! CLUBB thermodynamic levels = pver  + 1 - top_lev
+  integer :: nzm_clubb = 0      ! CLUBB momentum levels      = pverp + 1 - top_lev
+
+  ! CAM pbuf 'physpkg' fields used only inside clubb1_run (summed over
+  ! macro/micro substeps for gravity-wave drag)
+  real(kind_phys), allocatable :: ttend_clubb_mc_pbuf(:,:)
+  real(kind_phys), allocatable :: upwp_clubb_gw_mc_pbuf(:,:)
+  real(kind_phys), allocatable :: vpwp_clubb_gw_mc_pbuf(:,:)
+  real(kind_phys), allocatable :: thlp2_clubb_gw_mc_pbuf(:,:)
+  real(kind_phys), allocatable :: wpthlp_clubb_gw_mc_pbuf(:,:)
+
+  ! Set by clubb_setup_init (CAM: clubb_intr module variables)
+  integer              :: edsclr_dim    ! Number of scalars transported by CLUBB eddy diffusivity
+  logical, allocatable :: clubb_lq(:)   ! Constituents that get CLUBB tendencies
+
 contains
 !> \section arg_table_clubb_ccpp_init Argument Table
 !! \htmlinclude arg_table_clubb_ccpp_init.html
-  subroutine clubb_ccpp_init(pcols, pver, pverp, pcnst, masterproc, iulog, sclr_dim, hydromet_dim, &
-                             nzt_clubb, nzm_clubb, l_implemented, l_input_fields, &
-                             clubb_l_do_expldiff_rtm_thlm, cnst_ndropmixed, subcol_scheme, clubb_vars_zt, &
-                             clubb_vars_zm, clubb_vars_sfc, clubb_vars_rad_zt, clubb_vars_rad_zm, &
-                             edsclr_dim, clubb_C2rtthl, clubb_C8, clubb_c11, clubb_c11b, clubb_c14, &
+  subroutine clubb_ccpp_init(pcols, pver, pverp, pcnst, masterproc, iulog, clubb_l_do_expldiff_rtm_thlm, &
+                             clubb_vars_zt, clubb_vars_zm, clubb_vars_sfc, clubb_vars_rad_zt, &
+                             clubb_vars_rad_zm, clubb_C2rtthl, clubb_C8, clubb_c11, clubb_c11b, clubb_c14, &
                              clubb_C_wp3_pr_turb, clubb_c_K10, clubb_mult_coef, clubb_Skw_denom_coef, &
                              clubb_C2rt, clubb_C2thl, clubb_beta, clubb_c6rt, clubb_c6rtb, clubb_c6rtc, &
                              clubb_c6thl, clubb_c6thlb, clubb_c6thlc, clubb_wpxp_L_thresh, clubb_C7, &
@@ -101,9 +154,8 @@ contains
                              clubb_C_invrs_tau_shear, clubb_C_invrs_tau_N2, clubb_C_invrs_tau_N2_wp2, &
                              clubb_C_invrs_tau_N2_xp2, clubb_C_invrs_tau_N2_wpxp, &
                              clubb_C_invrs_tau_N2_clear_wp3, clubb_bv_efold, clubb_wpxp_Ri_exp, &
-                             clubb_z_displace, lq, clubb_history, clubb_rad_history, &
-                             clubb_ipdf_call_placement, clubb_penta_solve_method, &
-                             clubb_tridiag_solve_method, clubb_grid_remap_method, &
+                             clubb_z_displace, clubb_history, clubb_rad_history, clubb_ipdf_call_placement, &
+                             clubb_penta_solve_method, clubb_tridiag_solve_method, clubb_grid_remap_method, &
                              clubb_grid_adapt_in_time_method, clubb_fill_holes_type, &
                              clubb_l_use_precip_frac, clubb_l_predict_upwp_vpwp, &
                              clubb_l_ho_nontrad_coriolis, clubb_l_ho_trad_coriolis, &
@@ -129,7 +181,7 @@ contains
                              clubb_l_mono_flux_lim_thlm, clubb_l_mono_flux_lim_rtm, &
                              clubb_l_mono_flux_lim_um, clubb_l_mono_flux_lim_vm, &
                              clubb_l_mono_flux_lim_spikefix, clubb_l_add_dycore_grid, do_clubb_mf, &
-                             clubb_mf_nup, clubb_mf_up_ndt, clubb_mf_cp_ndt, errmsg, errflg)
+                             clubb_mf_nup, clubb_mf_up_ndt, clubb_mf_cp_ndt, top_lev, errmsg, errflg)
 
     integer, intent(in) :: pcols
     integer, intent(in) :: pver
@@ -137,74 +189,64 @@ contains
     integer, intent(in) :: pcnst
     logical, intent(in) :: masterproc
     integer, intent(in) :: iulog
-    integer, intent(in) :: sclr_dim
-    integer, intent(in) :: hydromet_dim
-    integer, intent(in) :: nzt_clubb
-    integer, intent(in) :: nzm_clubb
-    logical, intent(in) :: l_implemented
-    logical, intent(in) :: l_input_fields
     logical, intent(in) :: clubb_l_do_expldiff_rtm_thlm
-    logical, intent(in) :: cnst_ndropmixed(:)
-    character(len=16), intent(in) :: subcol_scheme
     character(len=30), intent(in) :: clubb_vars_zt(:)
     character(len=30), intent(in) :: clubb_vars_zm(:)
     character(len=30), intent(in) :: clubb_vars_sfc(:)
     character(len=30), intent(in) :: clubb_vars_rad_zt(:)
     character(len=30), intent(in) :: clubb_vars_rad_zm(:)
-    integer, intent(inout) :: edsclr_dim
-    real(kind_phys), intent(inout) :: clubb_C2rtthl
-    real(kind_phys), intent(inout) :: clubb_C8
-    real(kind_phys), intent(inout) :: clubb_c11
-    real(kind_phys), intent(inout) :: clubb_c11b
-    real(kind_phys), intent(inout) :: clubb_c14
-    real(kind_phys), intent(inout) :: clubb_C_wp3_pr_turb
-    real(kind_phys), intent(inout) :: clubb_c_K10
-    real(kind_phys), intent(inout) :: clubb_mult_coef
-    real(kind_phys), intent(inout) :: clubb_Skw_denom_coef
-    real(kind_phys), intent(inout) :: clubb_C2rt
-    real(kind_phys), intent(inout) :: clubb_C2thl
-    real(kind_phys), intent(inout) :: clubb_beta
-    real(kind_phys), intent(inout) :: clubb_c6rt
-    real(kind_phys), intent(inout) :: clubb_c6rtb
-    real(kind_phys), intent(inout) :: clubb_c6rtc
-    real(kind_phys), intent(inout) :: clubb_c6thl
-    real(kind_phys), intent(inout) :: clubb_c6thlb
-    real(kind_phys), intent(inout) :: clubb_c6thlc
-    real(kind_phys), intent(inout) :: clubb_wpxp_L_thresh
-    real(kind_phys), intent(inout) :: clubb_C7
-    real(kind_phys), intent(inout) :: clubb_C7b
-    real(kind_phys), intent(inout) :: clubb_gamma_coef
-    real(kind_phys), intent(inout) :: clubb_c_K10h
-    real(kind_phys), intent(inout) :: clubb_lambda0_stability_coef
-    real(kind_phys), intent(inout) :: clubb_lmin_coef
-    real(kind_phys), intent(inout) :: clubb_C8b
-    real(kind_phys), intent(inout) :: clubb_skw_max_mag
-    real(kind_phys), intent(inout) :: clubb_C1
-    real(kind_phys), intent(inout) :: clubb_C1b
-    real(kind_phys), intent(inout) :: clubb_gamma_coefb
-    real(kind_phys), intent(inout) :: clubb_up2_sfc_coef
-    real(kind_phys), intent(inout) :: clubb_C4
-    real(kind_phys), intent(inout) :: clubb_C_uu_shr
-    real(kind_phys), intent(inout) :: clubb_C_uu_buoy
-    real(kind_phys), intent(inout) :: clubb_c_K1
-    real(kind_phys), intent(inout) :: clubb_c_K2
-    real(kind_phys), intent(inout) :: clubb_nu2
-    real(kind_phys), intent(inout) :: clubb_c_K8
-    real(kind_phys), intent(inout) :: clubb_c_K9
-    real(kind_phys), intent(inout) :: clubb_nu9
-    real(kind_phys), intent(inout) :: clubb_C_wp2_splat
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_bkgnd
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_sfc
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_shear
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_N2
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_N2_wp2
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_N2_xp2
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_N2_wpxp
-    real(kind_phys), intent(inout) :: clubb_C_invrs_tau_N2_clear_wp3
-    real(kind_phys), intent(inout) :: clubb_bv_efold
-    real(kind_phys), intent(inout) :: clubb_wpxp_Ri_exp
-    real(kind_phys), intent(inout) :: clubb_z_displace
-    logical, intent(inout) :: lq(:)
+    real(kind_phys), intent(in) :: clubb_C2rtthl
+    real(kind_phys), intent(in) :: clubb_C8
+    real(kind_phys), intent(in) :: clubb_c11
+    real(kind_phys), intent(in) :: clubb_c11b
+    real(kind_phys), intent(in) :: clubb_c14
+    real(kind_phys), intent(in) :: clubb_C_wp3_pr_turb
+    real(kind_phys), intent(in) :: clubb_c_K10
+    real(kind_phys), intent(in) :: clubb_mult_coef
+    real(kind_phys), intent(in) :: clubb_Skw_denom_coef
+    real(kind_phys), intent(in) :: clubb_C2rt
+    real(kind_phys), intent(in) :: clubb_C2thl
+    real(kind_phys), intent(in) :: clubb_beta
+    real(kind_phys), intent(in) :: clubb_c6rt
+    real(kind_phys), intent(in) :: clubb_c6rtb
+    real(kind_phys), intent(in) :: clubb_c6rtc
+    real(kind_phys), intent(in) :: clubb_c6thl
+    real(kind_phys), intent(in) :: clubb_c6thlb
+    real(kind_phys), intent(in) :: clubb_c6thlc
+    real(kind_phys), intent(in) :: clubb_wpxp_L_thresh
+    real(kind_phys), intent(in) :: clubb_C7
+    real(kind_phys), intent(in) :: clubb_C7b
+    real(kind_phys), intent(in) :: clubb_gamma_coef
+    real(kind_phys), intent(in) :: clubb_c_K10h
+    real(kind_phys), intent(in) :: clubb_lambda0_stability_coef
+    real(kind_phys), intent(in) :: clubb_lmin_coef
+    real(kind_phys), intent(in) :: clubb_C8b
+    real(kind_phys), intent(in) :: clubb_skw_max_mag
+    real(kind_phys), intent(in) :: clubb_C1
+    real(kind_phys), intent(in) :: clubb_C1b
+    real(kind_phys), intent(in) :: clubb_gamma_coefb
+    real(kind_phys), intent(in) :: clubb_up2_sfc_coef
+    real(kind_phys), intent(in) :: clubb_C4
+    real(kind_phys), intent(in) :: clubb_C_uu_shr
+    real(kind_phys), intent(in) :: clubb_C_uu_buoy
+    real(kind_phys), intent(in) :: clubb_c_K1
+    real(kind_phys), intent(in) :: clubb_c_K2
+    real(kind_phys), intent(in) :: clubb_nu2
+    real(kind_phys), intent(in) :: clubb_c_K8
+    real(kind_phys), intent(in) :: clubb_c_K9
+    real(kind_phys), intent(in) :: clubb_nu9
+    real(kind_phys), intent(in) :: clubb_C_wp2_splat
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_bkgnd
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_sfc
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_shear
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_N2
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_N2_wp2
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_N2_xp2
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_N2_wpxp
+    real(kind_phys), intent(in) :: clubb_C_invrs_tau_N2_clear_wp3
+    real(kind_phys), intent(in) :: clubb_bv_efold
+    real(kind_phys), intent(in) :: clubb_wpxp_Ri_exp
+    real(kind_phys), intent(in) :: clubb_z_displace
     logical, intent(in) :: clubb_history
     logical, intent(in) :: clubb_rad_history
     integer, intent(in) :: clubb_ipdf_call_placement
@@ -269,6 +311,7 @@ contains
     integer, intent(in) :: clubb_mf_nup
     integer, intent(in) :: clubb_mf_up_ndt
     integer, intent(in) :: clubb_mf_cp_ndt
+    integer, intent(in) :: top_lev
     character(len=*), intent(out) :: errmsg
     integer, intent(out) :: errflg
 
@@ -344,9 +387,70 @@ contains
       l_add_dycore_grid
 
     integer :: ierr
+    logical, allocatable :: cnst_ndropmixed(:)
+
+    ! Local copies of the CLUBB tuning parameters (clubb_setup_init declares
+    ! them intent(inout); namelist variables are protected)
+    real(kind_phys) :: clubb_C2rtthl_loc
+    real(kind_phys) :: clubb_C8_loc
+    real(kind_phys) :: clubb_c11_loc
+    real(kind_phys) :: clubb_c11b_loc
+    real(kind_phys) :: clubb_c14_loc
+    real(kind_phys) :: clubb_C_wp3_pr_turb_loc
+    real(kind_phys) :: clubb_c_K10_loc
+    real(kind_phys) :: clubb_mult_coef_loc
+    real(kind_phys) :: clubb_Skw_denom_coef_loc
+    real(kind_phys) :: clubb_C2rt_loc
+    real(kind_phys) :: clubb_C2thl_loc
+    real(kind_phys) :: clubb_beta_loc
+    real(kind_phys) :: clubb_c6rt_loc
+    real(kind_phys) :: clubb_c6rtb_loc
+    real(kind_phys) :: clubb_c6rtc_loc
+    real(kind_phys) :: clubb_c6thl_loc
+    real(kind_phys) :: clubb_c6thlb_loc
+    real(kind_phys) :: clubb_c6thlc_loc
+    real(kind_phys) :: clubb_wpxp_L_thresh_loc
+    real(kind_phys) :: clubb_C7_loc
+    real(kind_phys) :: clubb_C7b_loc
+    real(kind_phys) :: clubb_gamma_coef_loc
+    real(kind_phys) :: clubb_c_K10h_loc
+    real(kind_phys) :: clubb_lambda0_stability_coef_loc
+    real(kind_phys) :: clubb_lmin_coef_loc
+    real(kind_phys) :: clubb_C8b_loc
+    real(kind_phys) :: clubb_skw_max_mag_loc
+    real(kind_phys) :: clubb_C1_loc
+    real(kind_phys) :: clubb_C1b_loc
+    real(kind_phys) :: clubb_gamma_coefb_loc
+    real(kind_phys) :: clubb_up2_sfc_coef_loc
+    real(kind_phys) :: clubb_C4_loc
+    real(kind_phys) :: clubb_C_uu_shr_loc
+    real(kind_phys) :: clubb_C_uu_buoy_loc
+    real(kind_phys) :: clubb_c_K1_loc
+    real(kind_phys) :: clubb_c_K2_loc
+    real(kind_phys) :: clubb_nu2_loc
+    real(kind_phys) :: clubb_c_K8_loc
+    real(kind_phys) :: clubb_c_K9_loc
+    real(kind_phys) :: clubb_nu9_loc
+    real(kind_phys) :: clubb_C_wp2_splat_loc
+    real(kind_phys) :: clubb_C_invrs_tau_bkgnd_loc
+    real(kind_phys) :: clubb_C_invrs_tau_sfc_loc
+    real(kind_phys) :: clubb_C_invrs_tau_shear_loc
+    real(kind_phys) :: clubb_C_invrs_tau_N2_loc
+    real(kind_phys) :: clubb_C_invrs_tau_N2_wp2_loc
+    real(kind_phys) :: clubb_C_invrs_tau_N2_xp2_loc
+    real(kind_phys) :: clubb_C_invrs_tau_N2_wpxp_loc
+    real(kind_phys) :: clubb_C_invrs_tau_N2_clear_wp3_loc
+    real(kind_phys) :: clubb_bv_efold_loc
+    real(kind_phys) :: clubb_wpxp_Ri_exp_loc
+    real(kind_phys) :: clubb_z_displace_loc
+
 
     errmsg = ''
     errflg = 0
+
+    ! CLUBB vertical grid size (CAM: clubb_register_cam)
+    nzt_clubb = pver  + 1 - top_lev
+    nzm_clubb = pverp + 1 - top_lev
 
     ! -------------------------------------------------------------------------
     ! Configuration flags (CAM: clubb_readnl). Start from the CLUBB library
@@ -693,39 +797,119 @@ contains
       wup_gath = 0._kind_phys
     end if
 
+    ! Within-timestep gravity-wave sums (CAM: 'physpkg' pbuf fields)
+    if (.not. allocated(ttend_clubb_mc_pbuf)) then
+      allocate(ttend_clubb_mc_pbuf(pcols, nzt_clubb))
+      allocate(upwp_clubb_gw_mc_pbuf(pcols, nzm_clubb))
+      allocate(vpwp_clubb_gw_mc_pbuf(pcols, nzm_clubb))
+      allocate(thlp2_clubb_gw_mc_pbuf(pcols, nzm_clubb))
+      allocate(wpthlp_clubb_gw_mc_pbuf(pcols, nzm_clubb))
+    end if
+    ttend_clubb_mc_pbuf(:,:) = 0._kind_phys
+    upwp_clubb_gw_mc_pbuf(:,:) = 0._kind_phys
+    vpwp_clubb_gw_mc_pbuf(:,:) = 0._kind_phys
+    thlp2_clubb_gw_mc_pbuf(:,:) = 0._kind_phys
+    wpthlp_clubb_gw_mc_pbuf(:,:) = 0._kind_phys
+
+    ! Constituents that CLUBB transports (CAM: set in clubb_setup_init from
+    ! cnst_ndropmixed). TODO: when aerosol activation (ndrop) is in the suite,
+    ! set cnst_ndropmixed from it. For now no constituent is ndrop-mixed.
+    if (allocated(clubb_lq)) deallocate(clubb_lq)
+    allocate(clubb_lq(pcnst), cnst_ndropmixed(pcnst))
+    cnst_ndropmixed(:) = .false.
+    edsclr_dim = 0
+    clubb_C2rtthl_loc = clubb_C2rtthl
+    clubb_C8_loc = clubb_C8
+    clubb_c11_loc = clubb_c11
+    clubb_c11b_loc = clubb_c11b
+    clubb_c14_loc = clubb_c14
+    clubb_C_wp3_pr_turb_loc = clubb_C_wp3_pr_turb
+    clubb_c_K10_loc = clubb_c_K10
+    clubb_mult_coef_loc = clubb_mult_coef
+    clubb_Skw_denom_coef_loc = clubb_Skw_denom_coef
+    clubb_C2rt_loc = clubb_C2rt
+    clubb_C2thl_loc = clubb_C2thl
+    clubb_beta_loc = clubb_beta
+    clubb_c6rt_loc = clubb_c6rt
+    clubb_c6rtb_loc = clubb_c6rtb
+    clubb_c6rtc_loc = clubb_c6rtc
+    clubb_c6thl_loc = clubb_c6thl
+    clubb_c6thlb_loc = clubb_c6thlb
+    clubb_c6thlc_loc = clubb_c6thlc
+    clubb_wpxp_L_thresh_loc = clubb_wpxp_L_thresh
+    clubb_C7_loc = clubb_C7
+    clubb_C7b_loc = clubb_C7b
+    clubb_gamma_coef_loc = clubb_gamma_coef
+    clubb_c_K10h_loc = clubb_c_K10h
+    clubb_lambda0_stability_coef_loc = clubb_lambda0_stability_coef
+    clubb_lmin_coef_loc = clubb_lmin_coef
+    clubb_C8b_loc = clubb_C8b
+    clubb_skw_max_mag_loc = clubb_skw_max_mag
+    clubb_C1_loc = clubb_C1
+    clubb_C1b_loc = clubb_C1b
+    clubb_gamma_coefb_loc = clubb_gamma_coefb
+    clubb_up2_sfc_coef_loc = clubb_up2_sfc_coef
+    clubb_C4_loc = clubb_C4
+    clubb_C_uu_shr_loc = clubb_C_uu_shr
+    clubb_C_uu_buoy_loc = clubb_C_uu_buoy
+    clubb_c_K1_loc = clubb_c_K1
+    clubb_c_K2_loc = clubb_c_K2
+    clubb_nu2_loc = clubb_nu2
+    clubb_c_K8_loc = clubb_c_K8
+    clubb_c_K9_loc = clubb_c_K9
+    clubb_nu9_loc = clubb_nu9
+    clubb_C_wp2_splat_loc = clubb_C_wp2_splat
+    clubb_C_invrs_tau_bkgnd_loc = clubb_C_invrs_tau_bkgnd
+    clubb_C_invrs_tau_sfc_loc = clubb_C_invrs_tau_sfc
+    clubb_C_invrs_tau_shear_loc = clubb_C_invrs_tau_shear
+    clubb_C_invrs_tau_N2_loc = clubb_C_invrs_tau_N2
+    clubb_C_invrs_tau_N2_wp2_loc = clubb_C_invrs_tau_N2_wp2
+    clubb_C_invrs_tau_N2_xp2_loc = clubb_C_invrs_tau_N2_xp2
+    clubb_C_invrs_tau_N2_wpxp_loc = clubb_C_invrs_tau_N2_wpxp
+    clubb_C_invrs_tau_N2_clear_wp3_loc = clubb_C_invrs_tau_N2_clear_wp3
+    clubb_bv_efold_loc = clubb_bv_efold
+    clubb_wpxp_Ri_exp_loc = clubb_wpxp_Ri_exp
+    clubb_z_displace_loc = clubb_z_displace
+
+
     call clubb_setup_init( &
          pcols=pcols, pver=pver, pverp=pverp, pcnst=pcnst, masterproc=masterproc, iulog=iulog,  &
          sclr_dim=sclr_dim, hydromet_dim=hydromet_dim, nzt_clubb=nzt_clubb, nzm_clubb=nzm_clubb,  &
          l_implemented=l_implemented, l_input_fields=l_input_fields,  &
          clubb_l_do_expldiff_rtm_thlm=clubb_l_do_expldiff_rtm_thlm, cnst_ndropmixed=cnst_ndropmixed,  &
-         subcol_scheme=subcol_scheme, clubb_vars_zt=clubb_vars_zt, clubb_vars_zm=clubb_vars_zm,  &
+         subcol_scheme=subcol_scheme_c, clubb_vars_zt=clubb_vars_zt, clubb_vars_zm=clubb_vars_zm,  &
          clubb_vars_sfc=clubb_vars_sfc, clubb_vars_rad_zt=clubb_vars_rad_zt,  &
          clubb_vars_rad_zm=clubb_vars_rad_zm, edsclr_dim=edsclr_dim,  &
          clubb_params_single_col=clubb_params_single_col, out_zt=out_zt, out_zm=out_zm,  &
-         out_sfc=out_sfc, out_radzt=out_radzt, out_radzm=out_radzm, clubb_C2rtthl=clubb_C2rtthl,  &
-         clubb_C8=clubb_C8, clubb_c11=clubb_c11, clubb_c11b=clubb_c11b, clubb_c14=clubb_c14,  &
-         clubb_C_wp3_pr_turb=clubb_C_wp3_pr_turb, clubb_c_K10=clubb_c_K10,  &
-         clubb_mult_coef=clubb_mult_coef, clubb_Skw_denom_coef=clubb_Skw_denom_coef,  &
-         clubb_C2rt=clubb_C2rt, clubb_C2thl=clubb_C2thl, clubb_beta=clubb_beta,  &
-         clubb_c6rt=clubb_c6rt, clubb_c6rtb=clubb_c6rtb, clubb_c6rtc=clubb_c6rtc,  &
-         clubb_c6thl=clubb_c6thl, clubb_c6thlb=clubb_c6thlb, clubb_c6thlc=clubb_c6thlc,  &
-         clubb_wpxp_L_thresh=clubb_wpxp_L_thresh, clubb_C7=clubb_C7, clubb_C7b=clubb_C7b,  &
-         clubb_gamma_coef=clubb_gamma_coef, clubb_c_K10h=clubb_c_K10h,  &
-         clubb_lambda0_stability_coef=clubb_lambda0_stability_coef, clubb_lmin_coef=clubb_lmin_coef,  &
-         clubb_C8b=clubb_C8b, clubb_skw_max_mag=clubb_skw_max_mag, clubb_C1=clubb_C1,  &
-         clubb_C1b=clubb_C1b, clubb_gamma_coefb=clubb_gamma_coefb,  &
-         clubb_up2_sfc_coef=clubb_up2_sfc_coef, clubb_C4=clubb_C4, clubb_C_uu_shr=clubb_C_uu_shr,  &
-         clubb_C_uu_buoy=clubb_C_uu_buoy, clubb_c_K1=clubb_c_K1, clubb_c_K2=clubb_c_K2,  &
-         clubb_nu2=clubb_nu2, clubb_c_K8=clubb_c_K8, clubb_c_K9=clubb_c_K9, clubb_nu9=clubb_nu9,  &
-         clubb_C_wp2_splat=clubb_C_wp2_splat, clubb_C_invrs_tau_bkgnd=clubb_C_invrs_tau_bkgnd,  &
-         clubb_C_invrs_tau_sfc=clubb_C_invrs_tau_sfc,  &
-         clubb_C_invrs_tau_shear=clubb_C_invrs_tau_shear, clubb_C_invrs_tau_N2=clubb_C_invrs_tau_N2,  &
-         clubb_C_invrs_tau_N2_wp2=clubb_C_invrs_tau_N2_wp2,  &
-         clubb_C_invrs_tau_N2_xp2=clubb_C_invrs_tau_N2_xp2,  &
-         clubb_C_invrs_tau_N2_wpxp=clubb_C_invrs_tau_N2_wpxp,  &
-         clubb_C_invrs_tau_N2_clear_wp3=clubb_C_invrs_tau_N2_clear_wp3,  &
-         clubb_bv_efold=clubb_bv_efold, clubb_wpxp_Ri_exp=clubb_wpxp_Ri_exp,  &
-         clubb_z_displace=clubb_z_displace, lq=lq, stats_zt=stats_zt, stats_zm=stats_zm,  &
+         out_sfc=out_sfc, out_radzt=out_radzt, out_radzm=out_radzm, clubb_C2rtthl=clubb_C2rtthl_loc,  &
+         clubb_C8=clubb_C8_loc, clubb_c11=clubb_c11_loc, clubb_c11b=clubb_c11b_loc,  &
+         clubb_c14=clubb_c14_loc, clubb_C_wp3_pr_turb=clubb_C_wp3_pr_turb_loc,  &
+         clubb_c_K10=clubb_c_K10_loc, clubb_mult_coef=clubb_mult_coef_loc,  &
+         clubb_Skw_denom_coef=clubb_Skw_denom_coef_loc, clubb_C2rt=clubb_C2rt_loc,  &
+         clubb_C2thl=clubb_C2thl_loc, clubb_beta=clubb_beta_loc, clubb_c6rt=clubb_c6rt_loc,  &
+         clubb_c6rtb=clubb_c6rtb_loc, clubb_c6rtc=clubb_c6rtc_loc, clubb_c6thl=clubb_c6thl_loc,  &
+         clubb_c6thlb=clubb_c6thlb_loc, clubb_c6thlc=clubb_c6thlc_loc,  &
+         clubb_wpxp_L_thresh=clubb_wpxp_L_thresh_loc, clubb_C7=clubb_C7_loc,  &
+         clubb_C7b=clubb_C7b_loc, clubb_gamma_coef=clubb_gamma_coef_loc,  &
+         clubb_c_K10h=clubb_c_K10h_loc,  &
+         clubb_lambda0_stability_coef=clubb_lambda0_stability_coef_loc,  &
+         clubb_lmin_coef=clubb_lmin_coef_loc, clubb_C8b=clubb_C8b_loc,  &
+         clubb_skw_max_mag=clubb_skw_max_mag_loc, clubb_C1=clubb_C1_loc, clubb_C1b=clubb_C1b_loc,  &
+         clubb_gamma_coefb=clubb_gamma_coefb_loc, clubb_up2_sfc_coef=clubb_up2_sfc_coef_loc,  &
+         clubb_C4=clubb_C4_loc, clubb_C_uu_shr=clubb_C_uu_shr_loc,  &
+         clubb_C_uu_buoy=clubb_C_uu_buoy_loc, clubb_c_K1=clubb_c_K1_loc, clubb_c_K2=clubb_c_K2_loc,  &
+         clubb_nu2=clubb_nu2_loc, clubb_c_K8=clubb_c_K8_loc, clubb_c_K9=clubb_c_K9_loc,  &
+         clubb_nu9=clubb_nu9_loc, clubb_C_wp2_splat=clubb_C_wp2_splat_loc,  &
+         clubb_C_invrs_tau_bkgnd=clubb_C_invrs_tau_bkgnd_loc,  &
+         clubb_C_invrs_tau_sfc=clubb_C_invrs_tau_sfc_loc,  &
+         clubb_C_invrs_tau_shear=clubb_C_invrs_tau_shear_loc,  &
+         clubb_C_invrs_tau_N2=clubb_C_invrs_tau_N2_loc,  &
+         clubb_C_invrs_tau_N2_wp2=clubb_C_invrs_tau_N2_wp2_loc,  &
+         clubb_C_invrs_tau_N2_xp2=clubb_C_invrs_tau_N2_xp2_loc,  &
+         clubb_C_invrs_tau_N2_wpxp=clubb_C_invrs_tau_N2_wpxp_loc,  &
+         clubb_C_invrs_tau_N2_clear_wp3=clubb_C_invrs_tau_N2_clear_wp3_loc,  &
+         clubb_bv_efold=clubb_bv_efold_loc, clubb_wpxp_Ri_exp=clubb_wpxp_Ri_exp_loc,  &
+         clubb_z_displace=clubb_z_displace_loc, lq=clubb_lq, stats_zt=stats_zt, stats_zm=stats_zm,  &
          stats_sfc=stats_sfc, stats_rad_zt=stats_rad_zt, stats_rad_zm=stats_rad_zm,  &
          stats_metadata=stats_metadata, hm_metadata=hm_metadata,  &
          clubb_config_flags=clubb_config_flags, sclr_idx=sclr_idx, errmsg=errmsg, errflg=errflg )
@@ -737,21 +921,15 @@ contains
 !> \section arg_table_clubb_ccpp_run Argument Table
 !! \htmlinclude arg_table_clubb_ccpp_run.html
   subroutine clubb_ccpp_run(ncol, iam, nstep, lat, lon, hdtime, pver, pverp, pcnst, clubb_timestep, &
-                            nzt_clubb, nzm_clubb, sclr_dim, edsclr_dim, hydromet_dim, clubb_do_adv, &
-                            first_step, first_restart_step, single_column, scm_cambfb_mode, &
+                            clubb_do_adv, first_step, first_restart_step, single_column, scm_cambfb_mode, &
                             scm_clubb_iop_name, shr_const_karman, shr_const_pi, shr_const_g, omega_const, &
-                            theta0, macmic_it, top_lev, rtpthlp_const, wpthlp_const, wprtp_const, sclr_tol, &
-                            ts_nudge, rtm_min, rtm_nudge_max_altitude, wp3_const, cld_macmic_num_steps, &
-                            cpair, cpairv, rair, inv_p0_clubb, rairv, zvir, latvap, latice, h2otrip, rga, &
-                            clubb_rnevap_effic, do_cldcool, do_rainturb, l_implemented, grid_type, lq, &
-                            deep_scheme, state_q, state_t, state_pmid, state_zm, state_phis, state_pdel, &
-                            state_pdeldry, state_exner, state_pint, state_zi, state_omega, wsx, wsy, cflx, &
-                            shf, landfrac, ts, tpert, clubb_l_ascending_grid, clubb_do_energyfix, ixq, &
-                            ixcldliq, ixcldice, ixrtpthlp, ixwpthlp, ixwprtp, ixwp3, ixwp2, ixthlp2, &
-                            ixrtp2, ixup2, ixvp2, clubb_l_intr_sfc_flux_smooth, apply_const, ztodtptr, u, &
-                            v, s, wprcp, ptend_q, ptend_u, ptend_v, ptend_s, eleak, se_dis, rho_zm, rho_zt, &
-                            exner, cloud_frac, zi_g, zt_g, grid_dx, grid_dy, thlm, rtm, um, vm, wm_zt, rcm, &
-                            rcm_in_layer, wp2_pbuf, wp3_pbuf, wpthlp_pbuf, wprtp_pbuf, rtpthlp_pbuf, &
+                            top_lev, cpair, cpairv, rair, rairv, zvir, latvap, latice, h2otrip, rga, &
+                            clubb_rnevap_effic, do_cldcool, do_rainturb, lq, state_q, state_t, state_pmid, &
+                            state_zm, state_phis, state_pdel, state_pdeldry, state_exner, state_pint, &
+                            state_zi, state_omega, wsx, wsy, cflx, shf, landfrac, ts, tpert, &
+                            clubb_l_ascending_grid, clubb_do_energyfix, ixq, ixcldliq, ixcldice, &
+                            clubb_l_intr_sfc_flux_smooth, u, v, s, ptend_q, ptend_u, ptend_v, ptend_s, &
+                            cloud_frac, rcm, wp2_pbuf, wp3_pbuf, wpthlp_pbuf, wprtp_pbuf, rtpthlp_pbuf, &
                             rtp2_pbuf, thlp2_pbuf, rtp3_pbuf, thlp3_pbuf, up2_pbuf, vp2_pbuf, up3_pbuf, &
                             vp3_pbuf, upwp_pbuf, vpwp_pbuf, wpthvp_pbuf, wp2thvp_pbuf, wp2up_pbuf, &
                             rtpthvp_pbuf, thlpthvp_pbuf, pdf_zm_w_1_pbuf, pdf_zm_w_2_pbuf, &
@@ -761,11 +939,11 @@ contains
                             pblh_pbuf, tke_pbuf, ice_supersat_frac_pbuf, relvar_pbuf, prer_evap_pbuf, &
                             qrl_pbuf, rtp2_mc_zt_pbuf, thlp2_mc_zt_pbuf, wprtp_mc_zt_pbuf, &
                             wpthlp_mc_zt_pbuf, rtpthlp_mc_zt_pbuf, ttend_clubb_pbuf, upwp_clubb_gw_pbuf, &
-                            vpwp_clubb_gw_pbuf, thlp2_clubb_gw_pbuf, wpthlp_clubb_gw_pbuf, &
-                            ttend_clubb_mc_pbuf, upwp_clubb_gw_mc_pbuf, vpwp_clubb_gw_mc_pbuf, &
-                            thlp2_clubb_gw_mc_pbuf, wpthlp_clubb_gw_mc_pbuf, invrs_cpairv, clubbtop_pbuf, &
-                            prec_dp_pbuf, snow_dp_pbuf, rprddp, evapcdp, mu, md, du, eu, ed, dpg, dsubcld, &
-                            jt, maxg, ideep, mf_cloudfrac_output, mf_qc_output, errmsg, errflg)
+                            vpwp_clubb_gw_pbuf, thlp2_clubb_gw_pbuf, wpthlp_clubb_gw_pbuf, clubbtop_pbuf, &
+                            prec_dp_pbuf, snow_dp_pbuf, rprddp, mf_cloudfrac_output, mf_qc_output, area, &
+                            const_props, cldliq_adv, cldice_adv, numliq_adv, numice_adv, ixnumliq, &
+                            ixnumice, det_s, det_ice, cnst_type, subcol_scheme, scheme_name, errmsg, &
+                            errflg)
 
     integer, intent(in) :: ncol
     integer, intent(in) :: iam
@@ -777,37 +955,20 @@ contains
     integer, intent(in) :: pverp
     integer, intent(in) :: pcnst
     real(kind_phys), intent(in) :: clubb_timestep
-    integer, intent(in) :: nzt_clubb
-    integer, intent(in) :: nzm_clubb
-    integer, intent(in) :: sclr_dim
-    integer, intent(in) :: edsclr_dim
-    integer, intent(in) :: hydromet_dim
     logical, intent(in) :: clubb_do_adv
     logical, intent(in) :: first_step
     logical, intent(in) :: first_restart_step
-    logical, intent(in) :: single_column
-    logical, intent(in) :: scm_cambfb_mode
-    character(len=20), intent(in) :: scm_clubb_iop_name
+    logical, intent(out) :: single_column
+    logical, intent(out) :: scm_cambfb_mode
+    character(len=20), intent(out) :: scm_clubb_iop_name
     real(kind_phys), intent(in) :: shr_const_karman
     real(kind_phys), intent(in) :: shr_const_pi
     real(kind_phys), intent(in) :: shr_const_g
     real(kind_phys), intent(in) :: omega_const
-    real(kind_phys), intent(in) :: theta0
-    integer, intent(in) :: macmic_it
     integer, intent(in) :: top_lev
-    real(kind_phys), intent(in) :: rtpthlp_const
-    real(kind_phys), intent(in) :: wpthlp_const
-    real(kind_phys), intent(in) :: wprtp_const
-    real(kind_phys), intent(in) :: sclr_tol(:)
-    real(kind_phys), intent(in) :: ts_nudge
-    real(kind_phys), intent(in) :: rtm_min
-    real(kind_phys), intent(in) :: rtm_nudge_max_altitude
-    real(kind_phys), intent(in) :: wp3_const
-    integer, intent(in) :: cld_macmic_num_steps
     real(kind_phys), intent(in) :: cpair
     real(kind_phys), intent(in) :: cpairv(:,:)
     real(kind_phys), intent(in) :: rair
-    real(kind_phys), intent(in) :: inv_p0_clubb
     real(kind_phys), intent(in) :: rairv(:,:)
     real(kind_phys), intent(in) :: zvir
     real(kind_phys), intent(in) :: latvap
@@ -817,10 +978,7 @@ contains
     real(kind_phys), intent(in) :: clubb_rnevap_effic
     logical, intent(in) :: do_cldcool
     logical, intent(in) :: do_rainturb
-    logical, intent(in) :: l_implemented
-    integer, intent(in) :: grid_type
-    logical, intent(in) :: lq(:)
-    character(len=16), intent(in) :: deep_scheme
+    logical, intent(out) :: lq(:)
     real(kind_phys), intent(in) :: state_q(:,:,:)
     real(kind_phys), intent(in) :: state_t(:,:)
     real(kind_phys), intent(in) :: state_pmid(:,:)
@@ -841,46 +999,19 @@ contains
     real(kind_phys), intent(inout) :: tpert(:)
     logical, intent(in) :: clubb_l_ascending_grid
     logical, intent(in) :: clubb_do_energyfix
-    integer, intent(in) :: ixq
-    integer, intent(in) :: ixcldliq
-    integer, intent(in) :: ixcldice
-    integer, intent(in) :: ixrtpthlp
-    integer, intent(in) :: ixwpthlp
-    integer, intent(in) :: ixwprtp
-    integer, intent(in) :: ixwp3
-    integer, intent(in) :: ixwp2
-    integer, intent(in) :: ixthlp2
-    integer, intent(in) :: ixrtp2
-    integer, intent(in) :: ixup2
-    integer, intent(in) :: ixvp2
+    integer, intent(out) :: ixq
+    integer, intent(out) :: ixcldliq
+    integer, intent(out) :: ixcldice
     logical, intent(in) :: clubb_l_intr_sfc_flux_smooth
-    real(kind_phys), intent(inout) :: apply_const
-    real(kind_phys), intent(inout) :: ztodtptr
     real(kind_phys), intent(inout) :: u(:,:)
     real(kind_phys), intent(inout) :: v(:,:)
     real(kind_phys), intent(inout) :: s(:,:)
-    real(kind_phys), intent(inout) :: wprcp(:,:)
     real(kind_phys), intent(inout) :: ptend_q(:,:,:)
-    real(kind_phys), intent(inout) :: ptend_u(:,:)
-    real(kind_phys), intent(inout) :: ptend_v(:,:)
+    real(kind_phys), intent(out) :: ptend_u(:,:)
+    real(kind_phys), intent(out) :: ptend_v(:,:)
     real(kind_phys), intent(inout) :: ptend_s(:,:)
-    real(kind_phys), intent(inout) :: eleak(:)
-    real(kind_phys), intent(inout) :: se_dis(:)
-    real(kind_phys), intent(inout) :: rho_zm(:,:)
-    real(kind_phys), intent(inout) :: rho_zt(:,:)
-    real(kind_phys), intent(inout) :: exner(:,:)
-    real(kind_phys), intent(inout) :: cloud_frac(:,:)
-    real(kind_phys), intent(inout) :: zi_g(:,:)
-    real(kind_phys), intent(inout) :: zt_g(:,:)
-    real(kind_phys), intent(inout) :: grid_dx(:)
-    real(kind_phys), intent(inout) :: grid_dy(:)
-    real(kind_phys), intent(inout) :: thlm(:,:)
-    real(kind_phys), intent(inout) :: rtm(:,:)
-    real(kind_phys), intent(inout) :: um(:,:)
-    real(kind_phys), intent(inout) :: vm(:,:)
-    real(kind_phys), intent(inout) :: wm_zt(:,:)
-    real(kind_phys), intent(inout) :: rcm(:,:)
-    real(kind_phys), intent(inout) :: rcm_in_layer(:,:)
+    real(kind_phys), intent(out) :: cloud_frac(:,:)
+    real(kind_phys), intent(out) :: rcm(:,:)
     real(kind_phys), intent(inout) :: wp2_pbuf(:,:)
     real(kind_phys), intent(inout) :: wp3_pbuf(:,:)
     real(kind_phys), intent(inout) :: wpthlp_pbuf(:,:)
@@ -934,29 +1065,25 @@ contains
     real(kind_phys), intent(inout) :: vpwp_clubb_gw_pbuf(:,:)
     real(kind_phys), intent(inout) :: thlp2_clubb_gw_pbuf(:,:)
     real(kind_phys), intent(inout) :: wpthlp_clubb_gw_pbuf(:,:)
-    real(kind_phys), intent(inout) :: ttend_clubb_mc_pbuf(:,:)
-    real(kind_phys), intent(inout) :: upwp_clubb_gw_mc_pbuf(:,:)
-    real(kind_phys), intent(inout) :: vpwp_clubb_gw_mc_pbuf(:,:)
-    real(kind_phys), intent(inout) :: thlp2_clubb_gw_mc_pbuf(:,:)
-    real(kind_phys), intent(inout) :: wpthlp_clubb_gw_mc_pbuf(:,:)
-    real(kind_phys), intent(inout) :: invrs_cpairv(:,:)
-    integer, intent(inout) :: clubbtop_pbuf(:)
+    real(kind_phys), intent(inout) :: clubbtop_pbuf(:)
     real(kind_phys), intent(inout) :: prec_dp_pbuf(:)
     real(kind_phys), intent(inout) :: snow_dp_pbuf(:)
     real(kind_phys), intent(inout) :: rprddp(:,:)
-    real(kind_phys), intent(inout) :: evapcdp(:,:)
-    real(kind_phys), intent(inout) :: mu(:,:)
-    real(kind_phys), intent(inout) :: md(:,:)
-    real(kind_phys), intent(inout) :: du(:,:)
-    real(kind_phys), intent(inout) :: eu(:,:)
-    real(kind_phys), intent(inout) :: ed(:,:)
-    real(kind_phys), intent(inout) :: dpg(:,:)
-    real(kind_phys), intent(inout) :: dsubcld(:)
-    integer, intent(inout) :: jt(:)
-    integer, intent(inout) :: maxg(:)
-    integer, intent(inout) :: ideep(:)
     real(kind_phys), intent(out) :: mf_cloudfrac_output(:,:)
     real(kind_phys), intent(out) :: mf_qc_output(:,:)
+    real(kind_phys), intent(in) :: area(:)
+    type(ccpp_constituent_prop_ptr_t), intent(in) :: const_props(:)
+    real(kind_phys), intent(in) :: cldliq_adv(:,:)
+    real(kind_phys), intent(in) :: cldice_adv(:,:)
+    real(kind_phys), intent(in) :: numliq_adv(:,:)
+    real(kind_phys), intent(in) :: numice_adv(:,:)
+    integer, intent(out) :: ixnumliq
+    integer, intent(out) :: ixnumice
+    real(kind_phys), intent(out) :: det_s(:)
+    real(kind_phys), intent(out) :: det_ice(:)
+    character(len=3), intent(out) :: cnst_type(:)
+    character(len=16), intent(out) :: subcol_scheme
+    character(len=64), intent(out) :: scheme_name
     character(len=*), intent(out) :: errmsg
     integer, intent(out) :: errflg
 
@@ -1041,10 +1168,153 @@ contains
     real(kind_phys) :: mf_sqtup(ncol, nzt_clubb)
     real(kind_phys) :: mf_sqtdn(ncol, nzt_clubb)
 
-    integer :: k
+    ! clubb1_run outputs that CAM only uses for history or to remap to CAM
+    ! levels (CAM: locals in clubb_tend_cam)
+    real(kind_phys) :: wprcp(ncol, nzm_clubb)
+    real(kind_phys) :: eleak(ncol)
+    real(kind_phys) :: se_dis(ncol)
+    real(kind_phys) :: rho_zm(ncol, nzm_clubb)
+    real(kind_phys) :: rho_zt(ncol, nzt_clubb)
+    real(kind_phys) :: exner(ncol, nzt_clubb)
+    real(kind_phys) :: zi_g(ncol, nzm_clubb)
+    real(kind_phys) :: zt_g(ncol, nzt_clubb)
+    real(kind_phys) :: thlm(ncol, nzt_clubb)
+    real(kind_phys) :: rtm(ncol, nzt_clubb)
+    real(kind_phys) :: um(ncol, nzt_clubb)
+    real(kind_phys) :: vm(ncol, nzt_clubb)
+    real(kind_phys) :: wm_zt(ncol, nzt_clubb)
+    real(kind_phys) :: rcm_in_layer(ncol, nzt_clubb)
+    real(kind_phys) :: invrs_cpairv(ncol, pver)
+    real(kind_phys) :: grid_dx(ncol)
+    real(kind_phys) :: grid_dy(ncol)
+    real(kind_phys) :: apply_const
+    real(kind_phys) :: ztodtptr
+
+    ! CLUBB-MF deep-convection hookup outputs (CAM: convect_deep 'physpkg'
+    ! pbuf fields). Not passed on yet; see TODO in the generator (ZM_HOOKUP).
+    real(kind_phys) :: evapcdp(ncol, pver)
+    real(kind_phys) :: mu(ncol, pver)
+    real(kind_phys) :: md(ncol, pver)
+    real(kind_phys) :: du(ncol, pver)
+    real(kind_phys) :: eu(ncol, pver)
+    real(kind_phys) :: ed(ncol, pver)
+    real(kind_phys) :: dpg(ncol, pver)
+    real(kind_phys) :: dsubcld(ncol)
+    integer :: jt(ncol)
+    integer :: maxg(ncol)
+    integer :: ideep(ncol)
+
+    ! Grid size (CAM: subroutine grid_size in clubb_intr.F90)
+    real(kind_phys), parameter :: earth_ellipsoid1 = 111132.92_kind_phys ! meters per degree latitude at equator
+    real(kind_phys), parameter :: earth_ellipsoid2 = 559.82_kind_phys    ! WGS84 expansion coefficient
+    real(kind_phys), parameter :: earth_ellipsoid3 = 1.175_kind_phys     ! WGS84 expansion coefficient
+    real(kind_phys) :: mpdeglat, degree
+
+    logical :: const_is_dry
+    integer :: i, k, m
+    integer :: clubbtop_int(ncol)   ! integer copy of clubbtop_pbuf (registry stores it as real)
 
     errmsg = ''
     errflg = 0
+
+    ! -------------------------------------------------------------------------
+    ! Checks and values that CAM sets in clubb_intr.F90
+    ! -------------------------------------------------------------------------
+    if (clubb_do_adv) then
+      errflg = 1
+      errmsg = 'clubb_ccpp_run: clubb_do_adv = .true. is not supported yet in CAM-SIMA'
+      return
+    end if
+
+    scheme_name = 'clubb'
+
+    ! Constants that clubb3 also needs
+    single_column      = single_column_c
+    scm_cambfb_mode    = scm_cambfb_mode_c
+    scm_clubb_iop_name = scm_clubb_iop_name_c
+    subcol_scheme      = subcol_scheme_c
+    lq(:)              = clubb_lq(:)
+
+    ! Constituent indices (CAM: cnst_get_ind in clubb_tend_cam)
+    call ccpp_constituent_index('water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water', &
+                                ixq, errflg, errmsg)
+    if (errflg /= 0) return
+    call ccpp_constituent_index('cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water', &
+                                ixcldliq, errflg, errmsg)
+    if (errflg /= 0) return
+    call ccpp_constituent_index('cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water', &
+                                ixcldice, errflg, errmsg)
+    if (errflg /= 0) return
+    call ccpp_constituent_index( &
+         'mass_number_concentration_of_cloud_liquid_water_droplets_in_moist_air_and_condensed_water', &
+         ixnumliq, errflg, errmsg)
+    if (errflg /= 0) return
+    call ccpp_constituent_index( &
+         'mass_number_concentration_of_cloud_ice_water_crystals_in_moist_air_and_condensed_water', &
+         ixnumice, errflg, errmsg)
+    if (errflg /= 0) return
+    if (any((/ixq, ixcldliq, ixcldice, ixnumliq, ixnumice/) == int_unassigned)) then
+      errflg = 1
+      errmsg = 'clubb_ccpp_run: water vapor, cloud liquid/ice mass or number constituent not found'
+      return
+    end if
+
+    ! Constituent mixing-ratio type (CAM: cnst_type from the constituents module)
+    do m = 1, pcnst
+      call const_props(m)%is_dry(const_is_dry, errflg, errmsg)
+      if (errflg /= 0) return
+      if (const_is_dry) then
+        cnst_type(m) = 'dry'
+      else
+        cnst_type(m) = 'wet'
+      end if
+    end do
+
+    ! Grid spacing from cell area (CAM: grid_size)
+    do i = 1, ncol
+      degree   = sqrt(area(i)) * (180._kind_phys / shr_const_pi)
+      mpdeglat = earth_ellipsoid1 - earth_ellipsoid2 * cos(2._kind_phys*lat(i)) &
+                                  + earth_ellipsoid3 * cos(4._kind_phys*lat(i))
+      grid_dx(i) = mpdeglat * degree
+      grid_dy(i) = grid_dx(i)   ! Assume these are the same
+    end do
+
+    ! Outputs of clubb1_run (CAM: ptend_loc is initialized to zero by
+    ! physics_ptend_init; det_s/det_ice are zeroed in clubb_tend_cam)
+    cloud_frac(:,:) = 0._kind_phys
+    rcm(:,:)        = 0._kind_phys
+    ptend_u(:,:)    = 0._kind_phys
+    ptend_v(:,:)    = 0._kind_phys
+    det_s(:)        = 0._kind_phys
+    det_ice(:)      = 0._kind_phys
+    wprcp = 0._kind_phys
+    eleak = 0._kind_phys
+    se_dis = 0._kind_phys
+    rho_zm = 0._kind_phys
+    rho_zt = 0._kind_phys
+    exner = 0._kind_phys
+    zi_g = 0._kind_phys
+    zt_g = 0._kind_phys
+    thlm = 0._kind_phys
+    rtm = 0._kind_phys
+    um = 0._kind_phys
+    vm = 0._kind_phys
+    wm_zt = 0._kind_phys
+    rcm_in_layer = 0._kind_phys
+    invrs_cpairv = 0._kind_phys
+    apply_const = 0._kind_phys
+    ztodtptr = 0._kind_phys
+    evapcdp = 0._kind_phys
+    mu = 0._kind_phys
+    md = 0._kind_phys
+    du = 0._kind_phys
+    eu = 0._kind_phys
+    ed = 0._kind_phys
+    dpg = 0._kind_phys
+    dsubcld = 0._kind_phys
+    jt = pver
+    maxg = pver
+    ideep = 0
 
     mf_dry_a = 0._kind_phys
     mf_moist_a = 0._kind_phys
@@ -1144,6 +1414,55 @@ contains
       end if
     end if
 
+    ! First-step values of the CLUBB moments (CAM: clubb_ini_cam). The registry
+    ! variables start at zero; like CAM, set them here on the first step,
+    ! overriding any values read from the initial-conditions file.
+    if (first_step .and. macmic_it == 1) then
+      wp2_pbuf(:ncol,:) = w_tol_sqd
+      wp3_pbuf(:ncol,:) = 0._kind_phys
+      wpthlp_pbuf(:ncol,:) = 0._kind_phys
+      wprtp_pbuf(:ncol,:) = 0._kind_phys
+      rtpthlp_pbuf(:ncol,:) = 0._kind_phys
+      rtp2_pbuf(:ncol,:) = rt_tol**2
+      thlp2_pbuf(:ncol,:) = thl_tol**2
+      rtp3_pbuf(:ncol,:) = 0._kind_phys
+      thlp3_pbuf(:ncol,:) = 0._kind_phys
+      up2_pbuf(:ncol,:) = w_tol_sqd
+      vp2_pbuf(:ncol,:) = w_tol_sqd
+      up3_pbuf(:ncol,:) = 0._kind_phys
+      vp3_pbuf(:ncol,:) = 0._kind_phys
+      upwp_pbuf(:ncol,:) = 0._kind_phys
+      vpwp_pbuf(:ncol,:) = 0._kind_phys
+      wpthvp_pbuf(:ncol,:) = 0._kind_phys
+      wp2thvp_pbuf(:ncol,:) = 0._kind_phys
+      wp2up_pbuf(:ncol,:) = 0._kind_phys
+      rtpthvp_pbuf(:ncol,:) = 0._kind_phys
+      thlpthvp_pbuf(:ncol,:) = 0._kind_phys
+      pdf_zm_w_1_pbuf(:ncol,:) = 0._kind_phys
+      pdf_zm_w_2_pbuf(:ncol,:) = 0._kind_phys
+      pdf_zm_varnce_w_1_pbuf(:ncol,:) = 0._kind_phys
+      pdf_zm_varnce_w_2_pbuf(:ncol,:) = 0._kind_phys
+      pdf_zm_mixt_frac_pbuf(:ncol,:) = 0._kind_phys
+      wp2rtp_pbuf(:ncol,:) = 0._kind_phys
+      wp2thlp_pbuf(:ncol,:) = 0._kind_phys
+      uprcp_pbuf(:ncol,:) = 0._kind_phys
+      vprcp_pbuf(:ncol,:) = 0._kind_phys
+      rc_coef_zm_pbuf(:ncol,:) = 0._kind_phys
+      wp4_pbuf(:ncol,:) = 0._kind_phys
+      wpup2_pbuf(:ncol,:) = 0._kind_phys
+      wpvp2_pbuf(:ncol,:) = 0._kind_phys
+      wp2up2_pbuf(:ncol,:) = 0._kind_phys
+      wp2vp2_pbuf(:ncol,:) = 0._kind_phys
+      ice_supersat_frac_pbuf(:ncol,:) = 0._kind_phys
+      rtp2_mc_zt_pbuf(:ncol,:) = 0._kind_phys
+      thlp2_mc_zt_pbuf(:ncol,:) = 0._kind_phys
+      wprtp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
+      wpthlp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
+      rtpthlp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
+    end if
+
+    clubbtop_int(:) = nint(clubbtop_pbuf(:ncol))
+
     call clubb1_run( &
          ncol=ncol, iam=iam, nstep=nstep, lat=lat, lon=lon, hdtime=hdtime, pver=pver, pverp=pverp,  &
          pcnst=pcnst, clubb_timestep=clubb_timestep, nzt_clubb=nzt_clubb, nzm_clubb=nzm_clubb,  &
@@ -1160,7 +1479,7 @@ contains
          cpair=cpair, cpairv=cpairv, rair=rair, inv_p0_clubb=inv_p0_clubb, rairv=rairv, zvir=zvir,  &
          latvap=latvap, latice=latice, h2otrip=h2otrip, rga=rga, gravit=shr_const_g,  &
          clubb_rnevap_effic=clubb_rnevap_effic, do_cldcool=do_cldcool, do_rainturb=do_rainturb,  &
-         l_implemented=l_implemented, grid_type=grid_type, lq=lq, deep_scheme=deep_scheme,  &
+         l_implemented=l_implemented, grid_type=grid_type, lq=clubb_lq, deep_scheme=deep_scheme,  &
          state_q=state_q, state_t=state_t, state_pmid=state_pmid, state_zm=state_zm,  &
          state_phis=state_phis, state_pdel=state_pdel, state_pdeldry=state_pdeldry,  &
          state_exner=state_exner, state_pint=state_pint, state_zi=state_zi, state_omega=state_omega,  &
@@ -1174,40 +1493,51 @@ contains
          u=u, v=v, s=s, wprcp=wprcp, ptend_q=ptend_q, ptend_u=ptend_u, ptend_v=ptend_v,  &
          ptend_s=ptend_s, pdf_params_chnk=pdf_params, pdf_params_zm_chnk=pdf_params_zm,  &
          pdf_implicit_coefs_terms_chnk=pdf_implicit_coefs_terms, eleak=eleak, se_dis=se_dis,  &
-         rho_zm=rho_zm, rho_zt=rho_zt, exner=exner, cloud_frac=cloud_frac, zi_g=zi_g, zt_g=zt_g,  &
-         grid_dx=grid_dx, grid_dy=grid_dy, mf_dry_a=mf_dry_a, mf_moist_a=mf_moist_a,  &
-         mf_dry_w=mf_dry_w, mf_moist_w=mf_moist_w, mf_dry_qt=mf_dry_qt, mf_moist_qt=mf_moist_qt,  &
-         mf_dry_thl=mf_dry_thl, mf_moist_thl=mf_moist_thl, mf_dry_u=mf_dry_u, mf_moist_u=mf_moist_u,  &
-         mf_dry_v=mf_dry_v, mf_moist_v=mf_moist_v, mf_moist_qc=mf_moist_qc, s_ae=s_ae, s_aw=s_aw,  &
-         s_awthl=s_awthl, s_awqt=s_awqt, s_awu=s_awu, s_awv=s_awv, mf_thlflx=mf_thlflx,  &
-         mf_qtflx=mf_qtflx, ztopm1_macmic=ztopm1_macmic, ddcp=ddcp, ddcp_macmic=ddcp_macmic,  &
-         cbm1=cbm1, cbm1_macmic=cbm1_macmic, thlm=thlm, rtm=rtm, um=um, vm=vm, wm_zt=wm_zt, rcm=rcm,  &
-         rcm_in_layer=rcm_in_layer, wp2_pbuf=wp2_pbuf, wp3_pbuf=wp3_pbuf, wpthlp_pbuf=wpthlp_pbuf,  &
-         wprtp_pbuf=wprtp_pbuf, rtpthlp_pbuf=rtpthlp_pbuf, rtp2_pbuf=rtp2_pbuf,  &
-         thlp2_pbuf=thlp2_pbuf, rtp3_pbuf=rtp3_pbuf, thlp3_pbuf=thlp3_pbuf, up2_pbuf=up2_pbuf,  &
-         vp2_pbuf=vp2_pbuf, up3_pbuf=up3_pbuf, vp3_pbuf=vp3_pbuf, upwp_pbuf=upwp_pbuf,  &
-         vpwp_pbuf=vpwp_pbuf, wpthvp_pbuf=wpthvp_pbuf, wp2thvp_pbuf=wp2thvp_pbuf,  &
-         wp2up_pbuf=wp2up_pbuf, rtpthvp_pbuf=rtpthvp_pbuf, thlpthvp_pbuf=thlpthvp_pbuf,  &
-         pdf_zm_w_1_pbuf=pdf_zm_w_1_pbuf, pdf_zm_w_2_pbuf=pdf_zm_w_2_pbuf,  &
-         pdf_zm_varnce_w_1_pbuf=pdf_zm_varnce_w_1_pbuf,  &
-         pdf_zm_varnce_w_2_pbuf=pdf_zm_varnce_w_2_pbuf, pdf_zm_mixt_frac_pbuf=pdf_zm_mixt_frac_pbuf,  &
-         wp2rtp_pbuf=wp2rtp_pbuf, wp2thlp_pbuf=wp2thlp_pbuf, uprcp_pbuf=uprcp_pbuf,  &
-         vprcp_pbuf=vprcp_pbuf, rc_coef_zm_pbuf=rc_coef_zm_pbuf, wp4_pbuf=wp4_pbuf,  &
-         wpup2_pbuf=wpup2_pbuf, wpvp2_pbuf=wpvp2_pbuf, wp2up2_pbuf=wp2up2_pbuf,  &
-         wp2vp2_pbuf=wp2vp2_pbuf, cld_pbuf=cld_pbuf, khzm_pbuf=khzm_pbuf, pblh_pbuf=pblh_pbuf,  &
-         tke_pbuf=tke_pbuf, ice_supersat_frac_pbuf=ice_supersat_frac_pbuf, relvar_pbuf=relvar_pbuf,  &
-         prer_evap_pbuf=prer_evap_pbuf, qrl_pbuf=qrl_pbuf, rtp2_mc_zt_pbuf=rtp2_mc_zt_pbuf,  &
-         thlp2_mc_zt_pbuf=thlp2_mc_zt_pbuf, wprtp_mc_zt_pbuf=wprtp_mc_zt_pbuf,  &
-         wpthlp_mc_zt_pbuf=wpthlp_mc_zt_pbuf, rtpthlp_mc_zt_pbuf=rtpthlp_mc_zt_pbuf,  &
-         ttend_clubb_pbuf=ttend_clubb_pbuf, upwp_clubb_gw_pbuf=upwp_clubb_gw_pbuf,  &
-         vpwp_clubb_gw_pbuf=vpwp_clubb_gw_pbuf, thlp2_clubb_gw_pbuf=thlp2_clubb_gw_pbuf,  &
-         wpthlp_clubb_gw_pbuf=wpthlp_clubb_gw_pbuf, ttend_clubb_mc_pbuf=ttend_clubb_mc_pbuf,  &
-         upwp_clubb_gw_mc_pbuf=upwp_clubb_gw_mc_pbuf, vpwp_clubb_gw_mc_pbuf=vpwp_clubb_gw_mc_pbuf,  &
-         thlp2_clubb_gw_mc_pbuf=thlp2_clubb_gw_mc_pbuf,  &
+         rho_zm=rho_zm, rho_zt=rho_zt, exner=exner, cloud_frac=cloud_frac(:, top_lev:pver),  &
+         zi_g=zi_g, zt_g=zt_g, grid_dx=grid_dx, grid_dy=grid_dy, mf_dry_a=mf_dry_a,  &
+         mf_moist_a=mf_moist_a, mf_dry_w=mf_dry_w, mf_moist_w=mf_moist_w, mf_dry_qt=mf_dry_qt,  &
+         mf_moist_qt=mf_moist_qt, mf_dry_thl=mf_dry_thl, mf_moist_thl=mf_moist_thl,  &
+         mf_dry_u=mf_dry_u, mf_moist_u=mf_moist_u, mf_dry_v=mf_dry_v, mf_moist_v=mf_moist_v,  &
+         mf_moist_qc=mf_moist_qc, s_ae=s_ae, s_aw=s_aw, s_awthl=s_awthl, s_awqt=s_awqt, s_awu=s_awu,  &
+         s_awv=s_awv, mf_thlflx=mf_thlflx, mf_qtflx=mf_qtflx, ztopm1_macmic=ztopm1_macmic,  &
+         ddcp=ddcp, ddcp_macmic=ddcp_macmic, cbm1=cbm1, cbm1_macmic=cbm1_macmic, thlm=thlm, rtm=rtm,  &
+         um=um, vm=vm, wm_zt=wm_zt, rcm=rcm(:, top_lev:pver), rcm_in_layer=rcm_in_layer,  &
+         wp2_pbuf=wp2_pbuf(:, top_lev:pverp), wp3_pbuf=wp3_pbuf(:, top_lev:pver),  &
+         wpthlp_pbuf=wpthlp_pbuf(:, top_lev:pverp), wprtp_pbuf=wprtp_pbuf(:, top_lev:pverp),  &
+         rtpthlp_pbuf=rtpthlp_pbuf(:, top_lev:pverp), rtp2_pbuf=rtp2_pbuf(:, top_lev:pverp),  &
+         thlp2_pbuf=thlp2_pbuf(:, top_lev:pverp), rtp3_pbuf=rtp3_pbuf(:, top_lev:pver),  &
+         thlp3_pbuf=thlp3_pbuf(:, top_lev:pver), up2_pbuf=up2_pbuf(:, top_lev:pverp),  &
+         vp2_pbuf=vp2_pbuf(:, top_lev:pverp), up3_pbuf=up3_pbuf(:, top_lev:pver),  &
+         vp3_pbuf=vp3_pbuf(:, top_lev:pver), upwp_pbuf=upwp_pbuf(:, top_lev:pverp),  &
+         vpwp_pbuf=vpwp_pbuf(:, top_lev:pverp), wpthvp_pbuf=wpthvp_pbuf(:, top_lev:pverp),  &
+         wp2thvp_pbuf=wp2thvp_pbuf(:, top_lev:pver), wp2up_pbuf=wp2up_pbuf(:, top_lev:pver),  &
+         rtpthvp_pbuf=rtpthvp_pbuf(:, top_lev:pverp), thlpthvp_pbuf=thlpthvp_pbuf(:, top_lev:pverp),  &
+         pdf_zm_w_1_pbuf=pdf_zm_w_1_pbuf(:, top_lev:pverp),  &
+         pdf_zm_w_2_pbuf=pdf_zm_w_2_pbuf(:, top_lev:pverp),  &
+         pdf_zm_varnce_w_1_pbuf=pdf_zm_varnce_w_1_pbuf(:, top_lev:pverp),  &
+         pdf_zm_varnce_w_2_pbuf=pdf_zm_varnce_w_2_pbuf(:, top_lev:pverp),  &
+         pdf_zm_mixt_frac_pbuf=pdf_zm_mixt_frac_pbuf(:, top_lev:pverp),  &
+         wp2rtp_pbuf=wp2rtp_pbuf(:, top_lev:pver), wp2thlp_pbuf=wp2thlp_pbuf(:, top_lev:pver),  &
+         uprcp_pbuf=uprcp_pbuf(:, top_lev:pverp), vprcp_pbuf=vprcp_pbuf(:, top_lev:pverp),  &
+         rc_coef_zm_pbuf=rc_coef_zm_pbuf(:, top_lev:pverp), wp4_pbuf=wp4_pbuf(:, top_lev:pverp),  &
+         wpup2_pbuf=wpup2_pbuf(:, top_lev:pver), wpvp2_pbuf=wpvp2_pbuf(:, top_lev:pver),  &
+         wp2up2_pbuf=wp2up2_pbuf(:, top_lev:pverp), wp2vp2_pbuf=wp2vp2_pbuf(:, top_lev:pverp),  &
+         cld_pbuf=cld_pbuf, khzm_pbuf=khzm_pbuf, pblh_pbuf=pblh_pbuf, tke_pbuf=tke_pbuf,  &
+         ice_supersat_frac_pbuf=ice_supersat_frac_pbuf(:, top_lev:pver), relvar_pbuf=relvar_pbuf,  &
+         prer_evap_pbuf=prer_evap_pbuf, qrl_pbuf=qrl_pbuf,  &
+         rtp2_mc_zt_pbuf=rtp2_mc_zt_pbuf(:, top_lev:pver),  &
+         thlp2_mc_zt_pbuf=thlp2_mc_zt_pbuf(:, top_lev:pver),  &
+         wprtp_mc_zt_pbuf=wprtp_mc_zt_pbuf(:, top_lev:pver),  &
+         wpthlp_mc_zt_pbuf=wpthlp_mc_zt_pbuf(:, top_lev:pver),  &
+         rtpthlp_mc_zt_pbuf=rtpthlp_mc_zt_pbuf(:, top_lev:pver), ttend_clubb_pbuf=ttend_clubb_pbuf,  &
+         upwp_clubb_gw_pbuf=upwp_clubb_gw_pbuf, vpwp_clubb_gw_pbuf=vpwp_clubb_gw_pbuf,  &
+         thlp2_clubb_gw_pbuf=thlp2_clubb_gw_pbuf, wpthlp_clubb_gw_pbuf=wpthlp_clubb_gw_pbuf,  &
+         ttend_clubb_mc_pbuf=ttend_clubb_mc_pbuf, upwp_clubb_gw_mc_pbuf=upwp_clubb_gw_mc_pbuf,  &
+         vpwp_clubb_gw_mc_pbuf=vpwp_clubb_gw_mc_pbuf, thlp2_clubb_gw_mc_pbuf=thlp2_clubb_gw_mc_pbuf,  &
          wpthlp_clubb_gw_mc_pbuf=wpthlp_clubb_gw_mc_pbuf, stats_zt=stats_zt, stats_zm=stats_zm,  &
          stats_sfc=stats_sfc, stats_rad_zt=stats_rad_zt, stats_rad_zm=stats_rad_zm, out_zt=out_zt,  &
          out_zm=out_zm, out_sfc=out_sfc, out_radzt=out_radzt, out_radzm=out_radzm,  &
-         invrs_cpairv=invrs_cpairv, clubbtop_pbuf=clubbtop_pbuf, mf_ztop_nadv=mf_ztop_nadv,  &
+         invrs_cpairv=invrs_cpairv, clubbtop_pbuf=clubbtop_int, mf_ztop_nadv=mf_ztop_nadv,  &
          mf_L0_nadv=mf_L0_nadv, mf_cape_nadv=mf_cape_nadv, max_cfl_nadv=max_cfl_nadv,  &
          mf_freq_nadv=mf_freq_nadv, s_aww=s_aww, s_awthlup=s_awthlup, s_awqtup=s_awqtup,  &
          s_awuup=s_awuup, s_awvup=s_awvup, s_awthldn=s_awthldn, s_awqtdn=s_awqtdn, s_awudn=s_awudn,  &
@@ -1231,6 +1561,8 @@ contains
          mf_kctop_macmic=mf_kctop_macmic, rprddp=rprddp, evapcdp=evapcdp, mu=mu, md=md, du=du,  &
          eu=eu, ed=ed, dpg=dpg, dsubcld=dsubcld, jt=jt, maxg=maxg, ideep=ideep, wup_gath=wup_gath,  &
          errmsg=errmsg, errflg=errflg )
+
+    clubbtop_pbuf(:ncol) = real(clubbtop_int(:), kind_phys)
 
     if (errflg /= 0) return
 

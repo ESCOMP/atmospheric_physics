@@ -3335,8 +3335,6 @@ module clubb
   ! ----------------------------------------------------------------------------------------
   ! ----------------------------------------------------------------------------------------
 
-!> \section arg_table_clubb3_run Argument Table
-!! \htmlinclude arg_table_clubb3_run.html
 
   subroutine clubb3_run(ncol, pver, pverp, pcnst, top_lev, & ! in
                         ixq, ixcldice, ixcldliq, ixnumice, & ! in

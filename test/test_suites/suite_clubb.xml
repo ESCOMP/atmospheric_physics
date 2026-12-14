@@ -5,6 +5,18 @@
     <scheme>initialize_constituents</scheme>
     <scheme>to_be_ccppized_temporary</scheme>
 
+    <!-- Set top level for cloud physics (top_lev); clubb_ccpp_init uses it
+         to size the CLUBB grid (nzt_clubb = pver + 1 - top_lev) -->
+    <scheme>set_cloud_fraction_top</scheme>
+
+    <!-- Cloud-fraction namelist parameters (init phase only, as in suite_cam7);
+         clubb3 uses the rhmin/rhmax tunables -->
+    <scheme>cloud_fraction_options</scheme>
+    <scheme>compute_cloud_fraction_two_moment</scheme>
+
+    <!-- Tropopause level (clubb3 uses the chemical tropopause index), as in suite_cam7 -->
+    <scheme>tropopause_find</scheme>
+
     <!-- CLUBB+MF setup (init phase only); must precede clubb_ccpp -->
     <scheme>clubb_mf</scheme>
 
@@ -26,7 +38,7 @@
     <scheme>geopotential_temp</scheme>
 
     <!-- Cloud fraction / PBL diagnostics -->
-    <scheme>clubb3</scheme>
+    <scheme>clubb3_ccpp</scheme>
 
     <scheme>sima_state_diagnostics</scheme>
   </group>
