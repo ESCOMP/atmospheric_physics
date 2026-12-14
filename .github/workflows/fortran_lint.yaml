@@ -41,6 +41,9 @@ jobs:
         uses: actions/setup-python@v7
         with:
           cache: pip
+          # use this workflow as the pip cache key as it holds the Fortitude version constraint.
+          # the default uses requirements.txt/pyproject.toml which isn't in atmos_phys.
+          cache-dependency-path: .github/workflows/fortran_lint.yaml
           python-version: "3.12"
 
       - name: Install Fortitude
