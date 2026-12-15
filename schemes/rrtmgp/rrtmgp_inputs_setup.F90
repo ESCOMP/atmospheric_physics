@@ -232,7 +232,10 @@ module rrtmgp_inputs_setup
    ! First and last g-point for each SW band:
    band2gpt_sw = kdist_sw%gas_props%get_band_lims_gpoint()
 
-   ! Indices into specific bands
+   ! Indices into specific bands.
+   ! These are positions in the RRTMGP solver band grid (band 1 = 820-2680 cm-1).
+   ! Arrays kept in the RRTMG band order of the CAM optics datasets must be indexed
+   ! through rrtmg_to_rrtmgp_swbands (radiation_utils), not with these directly.
    call get_band_index_by_value('sw', 500.0_kind_phys, 'nm', nswbands, &
         wavenumber_low_shortwave, wavenumber_high_shortwave, idx_sw_diag, errmsg, errflg)
    if (errflg /= 0) then

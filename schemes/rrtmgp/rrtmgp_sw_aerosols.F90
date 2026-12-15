@@ -4,16 +4,13 @@
 !> This module sets the RRTMGP aerosol shortwave optical properties
 module rrtmgp_sw_aerosols
 
-  use ccpp_kinds, only: kind_phys
+  use ccpp_kinds,      only: kind_phys
+  use radiation_utils, only: rrtmg_to_rrtmgp_swbands
 
   implicit none
   private
 
   public rrtmgp_sw_aerosols_run
-
-  ! Mapping from RRTMG shortwave bands to RRTMGP
-  integer, parameter, dimension(14) :: rrtmg_to_rrtmgp_swbands = &
-     [ 14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
 
   real(kind_phys), parameter :: tiny = 1.0e-80_kind_phys
 

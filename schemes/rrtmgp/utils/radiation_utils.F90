@@ -11,6 +11,18 @@ module radiation_utils
   public :: get_molar_mass_ratio
   public :: parse_rad_climate_entry
 
+  ! Mapping between the RRTMG shortwave band order of the CAM optics datasets and the
+  ! RRTMGP solver band order: RRTMGP band j covers the same wavelengths as RRTMG band
+  ! rrtmg_to_rrtmgp_swbands(j) (with a slight boundary mismatch in the two bands that
+  ! overlap the LW bands).
+  ! Reorder a dataset-ordered array for the solver with x(:,rrtmg_to_rrtmgp_swbands);
+  ! look up a single solver-order band index idx in a dataset-ordered array with
+  ! rrtmg_to_rrtmgp_swbands(idx).
+  ! The diagnostic band indices from rrtmgp_inputs_setup (index_of_shortwave_band etc.)
+  ! are in solver order, so any dataset-ordered consumer must map them this way.
+  integer, parameter, public :: rrtmg_to_rrtmgp_swbands(*) = &
+     [ 14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
+
   real(kind_phys), allocatable :: wavenumber_low_shortwave(:)
   real(kind_phys), allocatable :: wavenumber_high_shortwave(:)
   real(kind_phys), allocatable :: wavenumber_low_longwave(:)

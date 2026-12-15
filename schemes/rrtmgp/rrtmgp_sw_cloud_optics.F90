@@ -10,17 +10,13 @@ module rrtmgp_sw_cloud_optics
 ! CAM and RRTMGP arrays.   
 !--------------------------------------------------------------------------------
 
+use radiation_utils, only: rrtmg_to_rrtmgp_swbands
+
 implicit none
 private
 save
 
 public :: rrtmgp_sw_cloud_optics_run
-
-! Mapping from RRTMG shortwave bands to RRTMGP.  Currently needed to continue using
-! the SW optics datasets from RRTMG (even thought there is a slight mismatch in the
-! band boundaries of the 2 bands that overlap with the LW bands).
-integer, parameter, dimension(14) :: rrtmg_to_rrtmgp_swbands = &
-   [ 14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
 
 !==================================================================================================
 contains
@@ -207,7 +203,11 @@ subroutine rrtmgp_sw_cloud_optics_run(dosw, ncol, pver, ktopcam, ktoprad,  nswgp
 
    ! add in graupel
    if (do_graupel) then
-      call get_grau_optics_sw(ncol, pver, nswbands, tiny_in, g_d_eff, ext_sw_ice, asm_sw_ice, ssa_sw_ice, iulog, icgrauwpth, degrau, idx_sw_diag, grau_tau, grau_tau_w, grau_tau_w_g, sw_tau_w_f)
+      ! grau_tau is still in dataset (RRTMG) band order here, so the large-tau
+      ! warning inside needs the diagnostic band index mapped from solver order.
+      call get_grau_optics_sw(ncol, pver, nswbands, tiny_in, g_d_eff, ext_sw_ice, asm_sw_ice, ssa_sw_ice, &
+                              iulog, icgrauwpth, degrau, rrtmg_to_rrtmgp_swbands(idx_sw_diag), &
+                              grau_tau, grau_tau_w, grau_tau_w_g, sw_tau_w_f)
       do i = 1, ncol
          do k = 1, pver
             if (cldfprime(i,k) > 0._kind_phys) then
@@ -278,14 +278,14 @@ end subroutine rrtmgp_sw_cloud_optics_run
 !==============================================================================
 
 subroutine get_grau_optics_sw(ncol, pver, nswbands, tiny_in, g_d_eff, ext_sw_ice, asm_sw_ice, ssa_sw_ice, &
-                iulog, icgrauwpth, degrau, idx_sw_diag, tau, tau_w, tau_w_g, tau_w_f)
+                iulog, icgrauwpth, degrau, idx_sw_diag_dataset, tau, tau_w, tau_w_g, tau_w_f)
    use ccpp_kinds,                only: kind_phys
 
    integer, intent(in)  :: ncol
    integer, intent(in)  :: pver
    integer, intent(in)  :: nswbands
    integer, intent(in)  :: iulog
-   integer, intent(in)  :: idx_sw_diag
+   integer, intent(in)  :: idx_sw_diag_dataset
    real(kind_phys), intent(in) :: tiny_in
    real(kind_phys), intent(in) :: ext_sw_ice(:,:)
    real(kind_phys), intent(in) :: asm_sw_ice(:,:)
@@ -307,9 +307,9 @@ subroutine get_grau_optics_sw(ncol, pver, nswbands, tiny_in, g_d_eff, ext_sw_ice
         tau_w_g, tau_w_f)
    do i = 1, ncol
       do k = 1, pver
-         if (tau(idx_sw_diag,i,k).gt.100._kind_phys) then
+         if (tau(idx_sw_diag_dataset,i,k) > 100._kind_phys) then
             write(iulog,*) 'WARNING: SW Graupel Tau > 100  (i,k,icgrauwpth,degrau,tau):'
-            write(iulog,*) i,k,icgrauwpth(i,k), degrau(i,k), tau(idx_sw_diag,i,k)
+            write(iulog,*) i,k,icgrauwpth(i,k), degrau(i,k), tau(idx_sw_diag_dataset,i,k)
          end if
       enddo
    enddo

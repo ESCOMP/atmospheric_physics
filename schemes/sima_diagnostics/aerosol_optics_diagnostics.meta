@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = aerosol_optics_diagnostics
   type = scheme
+  dependencies = ../rrtmgp/utils/radiation_utils.F90
 
 [ccpp-arg-table]
   name  = aerosol_optics_diagnostics_init
