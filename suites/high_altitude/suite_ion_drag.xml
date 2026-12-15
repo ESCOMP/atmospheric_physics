@@ -5,9 +5,6 @@
     <scheme>ion_drag_pre</scheme>
     <scheme>ion_drag_ghg</scheme>
     <scheme>ion_drag_ghg_diagnostics</scheme>
-    <!-- WACCM-X: ion and electron temperatures
-         (physics/waccmx/ion_electron_temp.F90, not implemented), inside
-         the same CAM bracket as ion drag; heating only -->
     <scheme>apply_tendency_of_eastward_wind</scheme>
     <scheme>apply_tendency_of_northward_wind</scheme>
   </group>
