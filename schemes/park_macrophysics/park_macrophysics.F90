@@ -173,7 +173,8 @@ contains
     integer,                           intent(in)    :: top_lev
     integer,                           intent(in)    :: nstep
     real(kind_phys),                   intent(in)    :: dtime              ! Physics timestep [s]
-    real(kind_phys),                   intent(in)    :: cpair_in           ! Specific heat of dry air at constant pressure [J kg-1 K-1]
+    ! Specific heat of dry air at constant pressure [J kg-1 K-1]
+    real(kind_phys),                   intent(in)    :: cpair_in
     real(kind_phys),                   intent(in)    :: latvap_in          ! Latent heat of vaporization [J kg-1]
     real(kind_phys),                   intent(in)    :: latice_in          ! Latent heat of fusion [J kg-1]
 
@@ -191,7 +192,8 @@ contains
     ! Input-output variables (equilibrium state storage)
     real(kind_phys),                   intent(inout) :: tcwat(:, :)        ! Equilibrium reference temperature [K]
     real(kind_phys),                   intent(inout) :: qcwat(:, :)        ! Equilibrium reference water vapor [kg kg-1]
-    real(kind_phys),                   intent(inout) :: lcwat(:, :)        ! Equilibrium reference total cloud water (liquid + ice) [kg kg-1]
+    ! Equilibrium reference total cloud water (liquid + ice) [kg kg-1]
+    real(kind_phys),                   intent(inout) :: lcwat(:, :)
     real(kind_phys),                   intent(inout) :: iccwat(:, :)       ! Equilibrium reference cloud ice [kg kg-1]
     real(kind_phys),                   intent(inout) :: nlwat(:, :)        ! Equilibrium reference liquid droplet number [# kg-1]
     real(kind_phys),                   intent(inout) :: niwat(:, :)        ! Equilibrium reference ice crystal number [# kg-1]
@@ -200,46 +202,63 @@ contains
     real(kind_phys),                   intent(in)    :: CC_qv(:, :)        ! Microphysical forcing of water vapor [kg kg-1 s-1]
     real(kind_phys),                   intent(in)    :: CC_ql(:, :)        ! Microphysical forcing of cloud liquid [kg kg-1 s-1]
     real(kind_phys),                   intent(in)    :: CC_qi(:, :)        ! Microphysical forcing of cloud ice [kg kg-1 s-1]
-    real(kind_phys),                   intent(in)    :: CC_nl(:, :)        ! Microphysical forcing of liquid droplet number [# kg-1 s-1]
-    real(kind_phys),                   intent(in)    :: CC_ni(:, :)        ! Microphysical forcing of ice crystal number [# kg-1 s-1]
-    real(kind_phys),                   intent(in)    :: CC_qlst(:, :)      ! Microphysical forcing of in-stratus liquid water content [kg kg-1 s-1]
+    ! Microphysical forcing of liquid droplet number [# kg-1 s-1]
+    real(kind_phys),                   intent(in)    :: CC_nl(:, :)
+    ! Microphysical forcing of ice crystal number [# kg-1 s-1]
+    real(kind_phys),                   intent(in)    :: CC_ni(:, :)
+    ! Microphysical forcing of in-stratus liquid water content [kg kg-1 s-1]
+    real(kind_phys),                   intent(in)    :: CC_qlst(:, :)
 
     real(kind_phys),                   intent(in)    :: dlf_T(:, :)        ! Detrainment forcing of temperature [K s-1]
     real(kind_phys),                   intent(in)    :: dlf_qv(:, :)       ! Detrainment forcing of water vapor [kg kg-1 s-1]
     real(kind_phys),                   intent(in)    :: dlf_ql(:, :)       ! Detrainment forcing of cloud liquid [kg kg-1 s-1]
     real(kind_phys),                   intent(in)    :: dlf_qi(:, :)       ! Detrainment forcing of cloud ice [kg kg-1 s-1]
-    real(kind_phys),                   intent(in)    :: dlf_nl(:, :)       ! Detrainment forcing of liquid droplet number [# kg-1 s-1]
+    ! Detrainment forcing of liquid droplet number [# kg-1 s-1]
+    real(kind_phys),                   intent(in)    :: dlf_nl(:, :)
     real(kind_phys),                   intent(in)    :: dlf_ni(:, :)       ! Detrainment forcing of ice crystal number [# kg-1 s-1]
-    real(kind_phys),                   intent(in)    :: numliq_tend_detrain(:, :)  ! Detrainment tendency of cloud liquid droplet number [# kg-1 s-1]
+    ! Detrainment tendency of cloud liquid droplet number [# kg-1 s-1]
+    real(kind_phys),                   intent(in)    :: numliq_tend_detrain(:, :)
 
-    real(kind_phys),                   intent(in)    :: concld_old(:, :)   ! Convective cloud fraction from previous timestep [fraction]
+    ! Convective cloud fraction from previous timestep [fraction]
+    real(kind_phys),                   intent(in)    :: concld_old(:, :)
     real(kind_phys),                   intent(in)    :: concld(:, :)       ! Convective cloud fraction [fraction]
 
     real(kind_phys),                   intent(in)    :: landfrac(:)        ! Land area fraction [fraction]
     real(kind_phys),                   intent(in)    :: snowh(:)           ! Snow depth over land [m]
-    logical,                           intent(in)    :: do_cldice          ! If .true., compute prognostic cloud ice tendencies [flag]
+    ! If .true., compute prognostic cloud ice tendencies [flag]
+    logical,                           intent(in)    :: do_cldice
 
     ! Output variables
-    real(kind_phys),                   intent(out)   :: tlat(:, :)         ! Macrophysical energy (latent heating) tendency [J kg-1 s-1]
+    ! Macrophysical energy (latent heating) tendency [J kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: tlat(:, :)
     real(kind_phys),                   intent(out)   :: qvlat(:, :)        ! Macrophysical water vapor tendency [kg kg-1 s-1]
     real(kind_phys),                   intent(out)   :: qcten(:, :)        ! Macrophysical cloud liquid tendency [kg kg-1 s-1]
     real(kind_phys),                   intent(out)   :: qiten(:, :)        ! Macrophysical cloud ice tendency [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: ncten(:, :)        ! Macrophysical liquid droplet number tendency [# kg-1 s-1]
+    ! Macrophysical liquid droplet number tendency [# kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: ncten(:, :)
     real(kind_phys),                   intent(out)   :: niten(:, :)        ! Macrophysical ice crystal number tendency [# kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: nlwat_bfb(:, :)    ! Sequential post-macrophysics liquid droplet number for reproducible nlwat save [# kg-1]
+    ! Sequential post-macrophysics liquid droplet number for reproducible nlwat save [# kg-1]
+    real(kind_phys),                   intent(out)   :: nlwat_bfb(:, :)
     real(kind_phys),                   intent(out)   :: cmeliq(:, :)       ! Net condensation rate (liquid + ice) [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: qvadj(:, :)        ! Water vapor tendency from positive moisture adjustment [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: qladj(:, :)        ! Cloud liquid tendency from positive moisture adjustment [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: qiadj(:, :)        ! Cloud ice tendency from positive moisture adjustment [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: qllim(:, :)        ! Cloud liquid tendency from in-stratus condensate limiter [kg kg-1 s-1]
-    real(kind_phys),                   intent(out)   :: qilim(:, :)        ! Cloud ice tendency from in-stratus condensate limiter [kg kg-1 s-1]
+    ! Water vapor tendency from positive moisture adjustment [kg kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: qvadj(:, :)
+    ! Cloud liquid tendency from positive moisture adjustment [kg kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: qladj(:, :)
+    ! Cloud ice tendency from positive moisture adjustment [kg kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: qiadj(:, :)
+    ! Cloud liquid tendency from in-stratus condensate limiter [kg kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: qllim(:, :)
+    ! Cloud ice tendency from in-stratus condensate limiter [kg kg-1 s-1]
+    real(kind_phys),                   intent(out)   :: qilim(:, :)
     real(kind_phys),                   intent(out)   :: cld(:, :)          ! Total cloud fraction (stratus + convective) [fraction]
     real(kind_phys),                   intent(out)   :: alst(:, :)         ! Liquid stratus cloud fraction [fraction]
     real(kind_phys),                   intent(out)   :: aist(:, :)         ! Ice stratus cloud fraction [fraction]
     real(kind_phys),                   intent(out)   :: qlst(:, :)         ! In-stratus liquid water content [kg kg-1]
     real(kind_phys),                   intent(out)   :: qist(:, :)         ! In-stratus ice water content [kg kg-1]
-    real(kind_phys),                   intent(out)   :: ast(:, :)          ! Stratus cloud fraction, max overlap of liquid and ice [fraction]
-    real(kind_phys),                   intent(out)   :: rhmin_liq(:, :)    ! Pressure-dependent critical RH for liquid stratus [fraction]
+    ! Stratus cloud fraction, max overlap of liquid and ice [fraction]
+    real(kind_phys),                   intent(out)   :: ast(:, :)
+    ! Pressure-dependent critical RH for liquid stratus [fraction]
+    real(kind_phys),                   intent(out)   :: rhmin_liq(:, :)
     real(kind_phys),                   intent(out)   :: rhmin_ice(:, :)    ! Critical RH for ice stratus [fraction]
     character(len=64),  intent(out) :: scheme_name
     character(len=512), intent(out) :: errmsg
@@ -280,7 +299,8 @@ contains
 
     ! Thermodynamic state variables
 
-    real(kind_phys) :: T_loc(ncol, pver)        ! Temperature of equilibrium reference state from which 'Micro & Macro' are computed [K]
+    ! Temperature of equilibrium reference state from which 'Micro & Macro' are computed [K]
+    real(kind_phys) :: T_loc(ncol, pver)
     real(kind_phys) :: T1(ncol, pver)           ! Temperature after 'fice_force' on T01
     real(kind_phys) :: T_0(ncol, pver)          ! Temperature after 'instratus_condensate' on T1
     real(kind_phys) :: T_05(ncol, pver)         ! Temperature after 'advection' on T_0
@@ -288,7 +308,8 @@ contains
     real(kind_phys) :: T_dprime(ncol, pver)     ! Temperature after 'fice_force' on T_prime
     real(kind_phys) :: T_star(ncol, pver)       ! Temperature after 'instratus_condensate' on T_dprime
 
-    real(kind_phys) :: qv(ncol, pver)           ! Grid-mean qv of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    ! Grid-mean qv of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    real(kind_phys) :: qv(ncol, pver)
     real(kind_phys) :: qv1(ncol, pver)          ! Grid-mean qv after 'fice_force' on qv01
     real(kind_phys) :: qv_0(ncol, pver)         ! Grid-mean qv after 'instratus_condensate' on qv1
     real(kind_phys) :: qv_05(ncol, pver)        ! Grid-mean qv after 'advection' on qv_0
@@ -296,7 +317,8 @@ contains
     real(kind_phys) :: qv_dprime(ncol, pver)    ! Grid-mean qv after 'fice_force' on qv_prime
     real(kind_phys) :: qv_star(ncol, pver)      ! Grid-mean qv after 'instratus_condensate' on qv_dprime
 
-    real(kind_phys) :: ql(ncol, pver)           ! Grid-mean ql of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    ! Grid-mean ql of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    real(kind_phys) :: ql(ncol, pver)
     real(kind_phys) :: ql1(ncol, pver)          ! Grid-mean ql after 'fice_force' on ql01
     real(kind_phys) :: ql_0(ncol, pver)         ! Grid-mean ql after 'instratus_condensate' on ql1
     real(kind_phys) :: ql_05(ncol, pver)        ! Grid-mean ql after 'advection' on ql_0
@@ -304,7 +326,8 @@ contains
     real(kind_phys) :: ql_dprime(ncol, pver)    ! Grid-mean ql after 'fice_force' on ql_prime
     real(kind_phys) :: ql_star(ncol, pver)      ! Grid-mean ql after 'instratus_condensate' on ql_dprime
 
-    real(kind_phys) :: qi_mm(ncol, pver)        ! Grid-mean qi of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    ! Grid-mean qi of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    real(kind_phys) :: qi_mm(ncol, pver)
     real(kind_phys) :: qi1(ncol, pver)          ! Grid-mean qi after 'fice_force' on qi01
     real(kind_phys) :: qi_0(ncol, pver)         ! Grid-mean qi after 'instratus_condensate' on qi1
     real(kind_phys) :: qi_05(ncol, pver)        ! Grid-mean qi after 'advection' on qi_0
@@ -312,7 +335,8 @@ contains
     real(kind_phys) :: qi_dprime(ncol, pver)    ! Grid-mean qi after 'fice_force' on qi_prime
     real(kind_phys) :: qi_star(ncol, pver)      ! Grid-mean qi after 'instratus_condensate' on qi_dprime
 
-    real(kind_phys) :: nl(ncol, pver)           ! Grid-mean nl of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    ! Grid-mean nl of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    real(kind_phys) :: nl(ncol, pver)
     real(kind_phys) :: nl1(ncol, pver)          ! Grid-mean nl after 'fice_force' on nl01
     real(kind_phys) :: nl_0(ncol, pver)         ! Grid-mean nl after 'instratus_condensate' on nl1
     real(kind_phys) :: nl_05(ncol, pver)        ! Grid-mean nl after 'advection' on nl_0
@@ -320,7 +344,8 @@ contains
     real(kind_phys) :: nl_dprime(ncol, pver)    ! Grid-mean nl after 'fice_force' on nl_prime
     real(kind_phys) :: nl_star(ncol, pver)      ! Grid-mean nl after 'instratus_condensate' on nl_dprime
 
-    real(kind_phys) :: ni(ncol, pver)           ! Grid-mean ni of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    ! Grid-mean ni of equilibrium reference state from which 'Micro & Macro' are computed [kg kg-1]
+    real(kind_phys) :: ni(ncol, pver)
     real(kind_phys) :: ni1(ncol, pver)          ! Grid-mean ni after 'fice_force' on ni01
     real(kind_phys) :: ni_0(ncol, pver)         ! Grid-mean ni after 'instratus_condensate' on ni1
     real(kind_phys) :: ni_05(ncol, pver)        ! Grid-mean ni after 'advection' on ni_0
@@ -812,11 +837,11 @@ contains
 
     do k = top_lev, pver
     do i = 1, ncol
-      if (ql1(i, k) .lt. qsmall) then
+      if (ql1(i, k) < qsmall) then
         nlten_pwi1(i, k) = -nl1(i, k)/dtime
         nl1(i, k) = 0._kind_phys
       end if
-      if (qi1(i, k) .lt. qsmall) then
+      if (qi1(i, k) < qsmall) then
         niten_pwi1(i, k) = -ni1(i, k)/dtime
         ni1(i, k) = 0._kind_phys
       end if
@@ -853,7 +878,7 @@ contains
       ! -------------------------------------------------- !
       do i = 1, ncol
         if (QQw1(i, k) <= 0._kind_phys) then
-          if (ql1(i, k) .gt. qsmall) then
+          if (ql1(i, k) > qsmall) then
             QQnl1(i, k) = QQw1(i, k)*nl1(i, k)/ql1(i, k)
             QQnl1(i, k) = min(0._kind_phys, cone*max(QQnl1(i, k), -nl1(i, k)/dtime))
           else
@@ -861,7 +886,7 @@ contains
           end if
         end if
         if (QQi1(i, k) <= 0._kind_phys) then
-          if (qi1(i, k) .gt. qsmall) then
+          if (qi1(i, k) > qsmall) then
             QQni1(i, k) = QQi1(i, k)*ni1(i, k)/qi1(i, k)
             QQni1(i, k) = min(0._kind_phys, cone*max(QQni1(i, k), -ni1(i, k)/dtime))
           else
@@ -1039,7 +1064,7 @@ contains
             QQi(i, k) = 0._kind_phys
           else
             QQmin = 0._kind_phys
-            if (qv_05(i, k) .lt. qsat_a(i, k)) QQmin = min(0._kind_phys, cone*(qv_05(i, k) - qvwb_aw(i, k))/dtime)
+            if (qv_05(i, k) < qsat_a(i, k)) QQmin = min(0._kind_phys, cone*(qv_05(i, k) - qvwb_aw(i, k))/dtime)
             QQ(i, k) = max(QQ(i, k), QQmin)
             QQw(i, k) = QQ(i, k)
             QQi(i, k) = 0._kind_phys
@@ -1055,8 +1080,8 @@ contains
           ! equilibrium state but limiter is from 'nl_05'.     !
           ! -------------------------------------------------- !
 
-          if (QQw(i, k) .lt. 0._kind_phys) then
-            if (ql_05(i, k) .gt. qsmall) then
+          if (QQw(i, k) < 0._kind_phys) then
+            if (ql_05(i, k) > qsmall) then
               QQnl(i, k) = QQw(i, k)*nl_05(i, k)/ql_05(i, k)
               QQnl(i, k) = min(0._kind_phys, cone*max(QQnl(i, k), -nl_05(i, k)/dtime))
             else
@@ -1064,8 +1089,8 @@ contains
             end if
           end if
 
-          if (QQi(i, k) .lt. 0._kind_phys) then
-            if (qi_05(i, k) .gt. qsmall) then
+          if (QQi(i, k) < 0._kind_phys) then
+            if (qi_05(i, k) > qsmall) then
               QQni(i, k) = QQi(i, k)*ni_05(i, k)/qi_05(i, k)
               QQni(i, k) = min(0._kind_phys, cone*max(QQni(i, k), -ni_05(i, k)/dtime))
             else
@@ -1121,8 +1146,8 @@ contains
         qi_prime0(i, k) = qi_0(i, k) + dtime*(itend(i, k) + A_qi_adj(i, k) + CC_qi_loc(i, k) + QQi_prog(i, k))
         nl_prime0(i, k) = max(0._kind_phys, nl_0(i, k) + dtime*(nltend(i, k) + CC_nl_loc(i, k) + QQnl_prog(i, k)))
         ni_prime0(i, k) = max(0._kind_phys, ni_0(i, k) + dtime*(nitend(i, k) + CC_ni_loc(i, k) + QQni_prog(i, k)))
-        if (ql_prime0(i, k) .lt. qsmall) nl_prime0(i, k) = 0._kind_phys
-        if (qi_prime0(i, k) .lt. qsmall) ni_prime0(i, k) = 0._kind_phys
+        if (ql_prime0(i, k) < qsmall) nl_prime0(i, k) = 0._kind_phys
+        if (qi_prime0(i, k) < qsmall) ni_prime0(i, k) = 0._kind_phys
       end do
       end do
 
@@ -1143,11 +1168,11 @@ contains
 
       do k = top_lev, pver
         do i = 1, ncol
-          if (ql_dprime(i, k) .lt. qsmall) then
+          if (ql_dprime(i, k) < qsmall) then
             nlten_pwi2(i, k) = -nl_dprime(i, k)/dtime
             nl_dprime(i, k) = 0._kind_phys
           end if
-          if (qi_dprime(i, k) .lt. qsmall) then
+          if (qi_dprime(i, k) < qsmall) then
             niten_pwi2(i, k) = -ni_dprime(i, k)/dtime
             ni_dprime(i, k) = 0._kind_phys
           end if
@@ -1201,7 +1226,7 @@ contains
             end if
           end if
           if (QQi2(i, k) <= 0._kind_phys) then
-            if (qi_dprime(i, k) .gt. qsmall) then
+            if (qi_dprime(i, k) > qsmall) then
               QQni2(i, k) = QQi2(i, k)*ni_dprime(i, k)/qi_dprime(i, k)
               QQni2(i, k) = min(0._kind_phys, cone*max(QQni2(i, k), -ni_dprime(i, k)/dtime))
             else
@@ -1220,11 +1245,11 @@ contains
 
       do k = top_lev, pver
       do i = 1, ncol
-        if (ql_star(i, k) .lt. qsmall) then
+        if (ql_star(i, k) < qsmall) then
           ACnl(i, k) = -nl_star(i, k)/dtime
           nl_star(i, k) = 0._kind_phys
         end if
-        if (qi_star(i, k) .lt. qsmall) then
+        if (qi_star(i, k) < qsmall) then
           ACni(i, k) = -ni_star(i, k)/dtime
           ni_star(i, k) = 0._kind_phys
         end if
@@ -1368,7 +1393,7 @@ contains
           else
             rhmin_liq(i, k) = rhminl_const
           end if
-        elseif (pmid(i, k) .lt. premit) then
+        else if (pmid(i, k) < premit) then
           rhmin_liq(i, k) = rhminh_const
         else
           tmp = (premib - (max(pmid(i, k), premit)))/(premib - premit)
@@ -1560,7 +1585,7 @@ contains
       ! should occur only into the liquid in gridmean_RH.            !
       ! ------------------------------------------------------------ !
 
-      if (qv0 .gt. qs) then
+      if (qv0 > qs) then
         call gridmean_RH(i, k, p, T0, qv0, ql0, qi0, &
                          a_dc, ql_dc, qi_dc, a_sc, ql_sc, qi_sc, &
                          landfrac(i), snowh(i))
@@ -1614,7 +1639,7 @@ contains
         ! ----------------------------- !
         ! This is case II : Dense Cloud !
         ! ----------------------------- !
-        if (al0_st == 0._kind_phys .and. ql0_nc .gt. 0._kind_phys) then
+        if (al0_st == 0._kind_phys .and. ql0_nc > 0._kind_phys) then
           ! ------------------------------------- !
           ! Compute hypothetical full evaporation !
           ! ------------------------------------- !
@@ -1657,7 +1682,7 @@ contains
           ! ------------------------------ !
           ! This is case III : Empty Cloud !
           ! ------------------------------ !
-        elseif (al0_st .gt. 0._kind_phys .and. ql0_nc == 0._kind_phys) then
+        else if (al0_st > 0._kind_phys .and. ql0_nc == 0._kind_phys) then
           ! ------------------------------------------ !
           ! Condense until qc_st increases to qlst_min !
           ! ------------------------------------------ !
@@ -1675,9 +1700,9 @@ contains
           ! --------------- !
           ! This is case IV !
           ! --------------- !
-        elseif (al0_st .gt. 0._kind_phys .and. ql0_nc .gt. 0._kind_phys) then
+        else if (al0_st > 0._kind_phys .and. ql0_nc > 0._kind_phys) then
 
-          if (ql0_nc .gt. qlst_max*al0_st) then
+          if (ql0_nc > qlst_max*al0_st) then
             ! --------------------------------------- !
             ! Evaporate until qc_st drops to qlst_max !
             ! --------------------------------------- !
@@ -1692,7 +1717,7 @@ contains
                                 T, qv, ql, qi)
             idxmod = 1
             caseid = 4
-          elseif (ql0_nc .lt. qlst_min*al0_st) then
+          else if (ql0_nc < qlst_min*al0_st) then
             ! -------------------------------------------- !
             ! Condensate until qc_st increases to qlst_min !
             ! -------------------------------------------- !
@@ -1896,10 +1921,10 @@ contains
       if (fl == 0._kind_phys) then
         rtsafe = x1
         converged = .true.
-      elseif (fh == 0._kind_phys) then
+      else if (fh == 0._kind_phys) then
         rtsafe = x2
         converged = .true.
-      elseif (fl < 0._kind_phys) then
+      else if (fl < 0._kind_phys) then
         xl = x1
         xh = x2
       else
@@ -1937,11 +1962,11 @@ contains
                              f, df, qc_nc, fice, al_st)
         ! Sep.21.2010. Sungsu modified to enhance convergence and guarantee 'qlst_min <  qlst < qlst_max'.
         if (qcst_crit < 0.5_kind_phys*(qlst_min + qlst_max)) then
-          if ((qc_nc*(1._kind_phys - fice) .gt. qlst_min*al_st .and. &
-               qc_nc*(1._kind_phys - fice) .lt. 1.1_kind_phys*qlst_min*al_st)) exit newton_iter
+          if ((qc_nc*(1._kind_phys - fice) > qlst_min*al_st .and. &
+               qc_nc*(1._kind_phys - fice) < 1.1_kind_phys*qlst_min*al_st)) exit newton_iter
         else
-          if ((qc_nc*(1._kind_phys - fice) .gt. 0.9_kind_phys*qlst_max*al_st .and. &
-               qc_nc*(1._kind_phys - fice) .lt. qlst_max*al_st)) exit newton_iter
+          if ((qc_nc*(1._kind_phys - fice) > 0.9_kind_phys*qlst_max*al_st .and. &
+               qc_nc*(1._kind_phys - fice) < qlst_max*al_st)) exit newton_iter
         end if
         if (f < 0._kind_phys) then
           xl = rtsafe
@@ -2158,7 +2183,7 @@ contains
     column_loop: do i = 1, ncol
       needs_fix = .false.
       scan_loop: do k = top_lev_mod, pver_loc
-        if (qv(i, k) .lt. qvmin(i, k) .or. ql(i, k) .lt. qlmin(i, k) .or. qi(i, k) .lt. qimin(i, k)) then
+        if (qv(i, k) < qvmin(i, k) .or. ql(i, k) < qlmin(i, k) .or. qi(i, k) < qimin(i, k)) then
           needs_fix = .true.
           exit scan_loop
         end if
@@ -2184,7 +2209,7 @@ contains
         dqv = max(0._kind_phys, 1._kind_phys*qvmin(i, k) - qv(i, k))
         qvten(i, k) = qvten(i, k) + dqv/dt
         qv(i, k) = qv(i, k) + dqv
-        if (k .ne. pver_loc) then
+        if (k /= pver_loc) then
           qv(i, k + 1) = qv(i, k + 1) - dqv*dp(i, k)/dp(i, k + 1)
           qvten(i, k + 1) = qvten(i, k + 1) - dqv*dp(i, k)/dp(i, k + 1)/dt
         end if
@@ -2195,15 +2220,15 @@ contains
       ! Extra moisture used to satisfy 'qv(i,pver_loc)=qvmin' is proportionally
       ! extracted from all the layers that has 'qv > 2*qvmin'. This fully
       ! preserves column moisture.
-      if (dqv .gt. 1.e-20_kind_phys) then
+      if (dqv > 1.e-20_kind_phys) then
         sum = 0._kind_phys
         do k = top_lev_mod, pver_loc
-          if (qv(i, k) .gt. 2._kind_phys*qvmin(i, k)) sum = sum + qv(i, k)*dp(i, k)
+          if (qv(i, k) > 2._kind_phys*qvmin(i, k)) sum = sum + qv(i, k)*dp(i, k)
         end do
         aa = dqv*dp(i, pver_loc)/max(1.e-20_kind_phys, sum)
-        if (aa .lt. 0.5_kind_phys) then
+        if (aa < 0.5_kind_phys) then
           do k = top_lev_mod, pver_loc
-            if (qv(i, k) .gt. 2._kind_phys*qvmin(i, k)) then
+            if (qv(i, k) > 2._kind_phys*qvmin(i, k)) then
               dum = aa*qv(i, k)
               qv(i, k) = qv(i, k) - dum
               qvten(i, k) = qvten(i, k) - dum/dt
@@ -2218,8 +2243,9 @@ contains
   end subroutine positive_moisture
 
   subroutine gaussj(a, n, np, b, m, mp)
-    INTEGER :: m, mp, n, np, NMAX
-    real(kind_phys) :: a(np, np), b(np, mp)
+    integer, intent(in) :: m, mp, n, np
+    real(kind_phys), intent(inout) :: a(np, np), b(np, mp)
+    INTEGER :: NMAX
     real(kind_phys) :: aa(np, np), bb(np, mp)
     PARAMETER(NMAX=50)
     INTEGER :: i, icol, irow, j, k, l, ll, ii, jj, indxc(NMAX), indxr(NMAX), ipiv(NMAX)
@@ -2234,7 +2260,7 @@ contains
     elimination_loop: do i = 1, n
       big = 0._kind_phys
       do j = 1, n
-        if (ipiv(j) .ne. 1) then
+        if (ipiv(j) /= 1) then
           do k = 1, n
             if (ipiv(k) == 0) then
               if (abs(a(j, k)) >= big) then
@@ -2242,7 +2268,7 @@ contains
                 irow = j
                 icol = k
               end if
-            else if (ipiv(k) .gt. 1) then
+            else if (ipiv(k) > 1) then
               write (iulog, *) 'singular matrix in gaussj 1'
               do ii = 1, np
                 do jj = 1, np
@@ -2255,7 +2281,7 @@ contains
         end if
       end do
       ipiv(icol) = ipiv(icol) + 1
-      if (irow .ne. icol) then
+      if (irow /= icol) then
         do l = 1, n
           dum = a(irow, l)
           a(irow, l) = a(icol, l)
@@ -2287,7 +2313,7 @@ contains
         b(icol, l) = b(icol, l)*pivinv
       end do
       do ll = 1, n
-        if (ll .ne. icol) then
+        if (ll /= icol) then
           dum = a(ll, icol)
           a(ll, icol) = 0._kind_phys
           do l = 1, n
@@ -2300,7 +2326,7 @@ contains
       end do
     end do elimination_loop
     do l = n, 1, -1
-      if (indxr(l) .ne. indxc(l)) then
+      if (indxr(l) /= indxc(l)) then
         do k = 1, n
           dum = a(k, indxr(l))
           a(k, indxr(l)) = a(k, indxc(l))

@@ -52,7 +52,8 @@ contains
     real(kind_phys), intent(out) :: tend_cldice(:, :)     ! Tendency of grid-mean cloud ice from detrainment [kg kg-1 s-1]
     real(kind_phys), intent(out) :: tend_numliq(:, :)     ! Tendency of cloud liquid droplet number from detrainment [# kg-1 s-1]
     real(kind_phys), intent(out) :: tend_numice(:, :)     ! Tendency of cloud ice crystal number from detrainment [# kg-1 s-1]
-    real(kind_phys), intent(out) :: tend_s(:, :)          ! Energy tendency from ice detrainment (latent heat of fusion) [J kg-1 s-1]
+    ! Energy tendency from ice detrainment (latent heat of fusion) [J kg-1 s-1]
+    real(kind_phys), intent(out) :: tend_s(:, :)
     real(kind_phys), intent(out) :: det_s(:)              ! Column-integrated energy from ice detrainment [W m-2]
     real(kind_phys), intent(out) :: det_ice(:)            ! Column-integrated detrained ice, liquid water equivalent [m s-1]
     real(kind_phys), intent(out) :: dpdlfliq(:, :)        ! Deep convective detraining cloud liquid [kg kg-1 s-1]
@@ -107,7 +108,7 @@ contains
     do i = 1, ncol
       if (t(i, k) > 268.15_kind_phys) then
         dum1 = 0.0_kind_phys
-      elseif (t(i, k) < 238.15_kind_phys) then
+      else if (t(i, k) < 238.15_kind_phys) then
         dum1 = 1.0_kind_phys
       else
         dum1 = (268.15_kind_phys - t(i, k))/30._kind_phys

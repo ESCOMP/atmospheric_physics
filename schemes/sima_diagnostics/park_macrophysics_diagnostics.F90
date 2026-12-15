@@ -3,7 +3,6 @@ module park_macrophysics_diagnostics
 
    implicit none
    private
-   save
 
    public :: park_macrophysics_diagnostics_init
    public :: park_macrophysics_diagnostics_run

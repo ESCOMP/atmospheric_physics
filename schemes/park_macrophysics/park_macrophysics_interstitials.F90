@@ -54,7 +54,8 @@ contains
     real(kind_phys),    intent(in)    :: q_wv(:, :)     ! Water vapor mixing ratio [kg kg-1]
     real(kind_phys),    intent(in)    :: cldice(:, :)   ! Cloud ice mixing ratio [kg kg-1]
     real(kind_phys),    intent(in)    :: cldliq(:, :)   ! Cloud liquid water mixing ratio [kg kg-1]
-    real(kind_phys),    intent(in)    :: nlwat_bfb(:, :) ! Sequential (collapsed) liquid droplet number for reproducible nlwat [kg-1]
+    ! Sequential (collapsed) liquid droplet number for reproducible nlwat [kg-1]
+    real(kind_phys),    intent(in)    :: nlwat_bfb(:, :)
     real(kind_phys),    intent(in)    :: numice(:, :)   ! Cloud ice crystal number concentration [kg-1]
 
     ! Output arguments (saved equilibrium reference state for the next timestep)
