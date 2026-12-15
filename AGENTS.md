@@ -8,7 +8,7 @@ Schemes here must remain **portable**: usable by any CCPP-enabled host model, fr
 
 1. **No host-model code in schemes.** Never `use` a CAM or CAM-SIMA module (see [Portability](#portability) for the allowed list and the `sima_diagnostics` exception).
 2. **State answer impact in every PR.** The default expectation for ports, refactors, and cleanups is bit-for-bit: do not reorder floating-point arithmetic, change parenthesization, or "simplify" expressions as a side effect of other work.
-3. **Never invent standard names silently.** Reuse blessed names (see [Standard names](#standard-names)); explicitly flag any new name in the PR description.
+3. **Never invent standard names silently.** Reuse blessed names (see [Standard names](#standard-names)) for the same physical quantities. If new names were added, flag to user.
 4. **Errors return, never abort.** Set `errmsg`/`errflg` and `return`; there is no `endrun` or `stop` allowed here.
 5. **Keep `.meta` and Fortran in sync.** Every argument change must be mirrored in the companion `.meta` file.
 
@@ -17,7 +17,7 @@ Schemes here must remain **portable**: usable by any CCPP-enabled host model, fr
 atmospheric_physics **requires** disclosure of AI-assisted contributions:
 
 - In PR descriptions: state which model(s) were used and how.
-- In commits made by agents or incorporating AI-assisted code: use `Assisted-by: model:version` (e.g., `Assisted-by: claude-opus:4.8`)
+- In commits made by agents or incorporating AI-assisted code: use the `Assisted-by:` tag (e.g., `Assisted-by: claude-fable-5`, `Assisted-by: LLM`)
 - The human contributor remains responsible for all committed code at all times.
 
 ## Portability
@@ -56,7 +56,8 @@ atmospheric_physics **requires** disclosure of AI-assisted contributions:
 The standard name is the interface: the CCPP framework connects producers and consumers by exact standard-name match.
 
 - **Reuse before coining.** Search recently converted schemes in this repo and CAM-SIMA's `src/data/registry.xml` for current, blessed usage. The official dictionary ([ESCOMP/ESMStandardNames](https://github.com/ESCOMP/ESMStandardNames)) is authoritative but lags current usage.
-- If a new name is unavoidable, follow the naming patterns of existing names and **flag it explicitly in the PR description** for SE review. Units must be consistent with existing usage.
+- If a new name is unavoidable, follow the naming patterns of existing names. Units must be consistent with existing usage.
+- New, changed, and deleted names are flagged automatically by CI workflow using `.github/scripts/new_standard_names.py`.
 - The horizontal dimension standard name depends on phase: `horizontal_dimension` in non-`run` phases (`init`, `timestep_init`, ...), `horizontal_loop_extent` in the `run` phase.
 - Vertical dimensions: `vertical_layer_dimension` (layers) and `vertical_interface_dimension` (interfaces).
 - `doc/NamesNotInDictionary.txt` is auto-generated. Do not read in full or treat as authoritative.
@@ -65,9 +66,22 @@ The standard name is the interface: the CCPP framework connects producers and co
 
 Read `doc/Code-style.md` before writing or modifying Fortran.
 
+The mechanical style rules are enforced by [Fortitude](https://fortitude.readthedocs.io), configured in `fortitude.toml`.
+Lint the lines you changed before committing (requires `pip install 'fortitude-lint==0.10.*'`):
+
+```
+python3 .github/scripts/fortitude_lint.py
+```
+
+It compares the working tree, including untracked files, against the merge base with `origin/main` (`--base <rev>` to override).
+Errors fail the `Fortran lint` CI check; warnings are advisory.
+Deleted lines are not linted, so a deletion that breaks a rule on an unchanged line (e.g. an accidental removal of module-level `private`) is only reported with `--whole-files`.
+Do not reformat unchanged legacy code to silence diagnostics, and do not edit `fortitude.toml` to make a change pass.
+
 ## Code reviews
 
 Read `doc/Code-review.md` for specific guidelines on code reviews when performing a code review task on pull requests within this repository.
+Rules checked by Fortitude are marked there, leave them to CI instead of verifying them by hand.
 
 ## Testing
 
