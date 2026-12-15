@@ -217,7 +217,8 @@ contains
     integer,            intent(out)   :: cnb(:)              ! Cumulus base interface index [index]
 
     ! Entrainment/detrainment diagnostics
-    real(kind_phys),    intent(out)   :: sh_e_ed_ratio(:, :) ! Shallow convection entrainment / (entrainment + detrainment) ratio [fraction]
+    ! Shallow convection entrainment / (entrainment + detrainment) ratio [fraction]
+    real(kind_phys),    intent(out)   :: sh_e_ed_ratio(:, :)
 
     ! Diagnostic interface fields (ncol, pver+1), model ordering 1=TOA
     real(kind_phys),    intent(out)   :: uflx_diag(:, :)        ! Zonal momentum flux [kg m-1 s-2]
@@ -699,16 +700,21 @@ contains
     real(kind_phys), intent(out)   :: precip_out(mix)                 ! Precipitation ( rain + snow ) rate at surface [ m/s ]
     real(kind_phys), intent(out)   :: snow_out(mix)                   ! Snow rate at surface [ m/s ]
     real(kind_phys), intent(out)   :: evapc_out(mix, mkx)             ! Tendency of evaporation of precipitation [ kg/kg/s ]
-    real(kind_phys), intent(out)   :: slflx_out(mix, 0:mkx)           ! Updraft/pen.entrainment liquid static energy flux [ J/kg * kg/m2/s ]
+    ! Updraft/pen.entrainment liquid static energy flux [ J/kg * kg/m2/s ]
+    real(kind_phys), intent(out)   :: slflx_out(mix, 0:mkx)
     real(kind_phys), intent(out)   :: qtflx_out(mix, 0:mkx)           ! updraft/pen.entrainment total water flux [ kg/kg * kg/m2/s ]
     real(kind_phys), intent(out)   :: flxprc1_out(mix, 0:mkx)         ! Precipitation (rain+snow) flux at interfaces [kg m-2 s-1]
     real(kind_phys), intent(out)   :: flxsnow1_out(mix, 0:mkx)        ! Snow flux at interfaces [kg m-2 s-1]
-    real(kind_phys), intent(out)   :: cufrc_out(mix, mkx)             ! Shallow cumulus cloud fraction at the layer mid-point [ fraction ]
-    real(kind_phys), intent(out)   :: qcu_out(mix, mkx)               ! Condensate water specific humidity within cumulus updraft [ kg/kg ]
-    real(kind_phys), intent(out)   :: qlu_out(mix, mkx)               ! Liquid water specific humidity within cumulus updraft [ kg/kg ]
+    ! Shallow cumulus cloud fraction at the layer mid-point [ fraction ]
+    real(kind_phys), intent(out)   :: cufrc_out(mix, mkx)
+    ! Condensate water specific humidity within cumulus updraft [ kg/kg ]
+    real(kind_phys), intent(out)   :: qcu_out(mix, mkx)
+    ! Liquid water specific humidity within cumulus updraft [ kg/kg ]
+    real(kind_phys), intent(out)   :: qlu_out(mix, mkx)
     real(kind_phys), intent(out)   :: qiu_out(mix, mkx)               ! Ice specific humidity within cumulus updraft [ kg/kg ]
     real(kind_phys), intent(out)   :: cbmf_out(mix)                   ! Cloud base mass flux [ kg/m2/s ]
-    real(kind_phys), intent(out)   :: qc_out(mix, mkx)                ! Tendency of detrained cumulus condensate into the environment [ kg/kg/s ]
+    ! Tendency of detrained cumulus condensate into the environment [ kg/kg/s ]
+    real(kind_phys), intent(out)   :: qc_out(mix, mkx)
     real(kind_phys), intent(out)   :: rliq_out(mix)                   ! Vertical integral of qc_out [ m/s ]
     integer,         intent(out)   :: cnt_out(mix)                    ! Cumulus top  interface index, cnt = kpen [ no ]
     integer,         intent(out)   :: cnb_out(mix)                    ! Cumulus base interface index, cnb = krel - 1 [ no ]
@@ -876,7 +882,8 @@ contains
     real(kind_phys) :: fdr(mkx)           ! Fractional lateral detrainment rate [ 1/Pa ]
     real(kind_phys) :: uf(mkx)            ! Zonal wind at the provisional time step [ m/s ]
     real(kind_phys) :: vf(mkx)            ! Meridional wind at the provisional time step [ m/s ]
-    real(kind_phys) :: qc(mkx)            ! Tendency due to detrained 'cloud water + cloud ice' (without rain-snow contribution) [ kg/kg/s ]
+    ! Tendency due to detrained 'cloud water + cloud ice' (without rain-snow contribution) [ kg/kg/s ]
+    real(kind_phys) :: qc(mkx)
     real(kind_phys) :: qc_l(mkx)          ! Tendency due to detrained 'cloud water' (without rain-snow contribution) [ kg/kg/s ]
     real(kind_phys) :: qc_i(mkx)          ! Tendency due to detrained 'cloud ice' (without rain-snow contribution) [ kg/kg/s ]
     real(kind_phys) :: qc_lm
@@ -938,8 +945,10 @@ contains
     !----- Variables associated with evaporations of convective 'rain' and 'snow'
     real(kind_phys) :: flxrain(0:mkx)         ! Downward rain flux at each interface [ kg/m2/s ]
     real(kind_phys) :: flxsnow(0:mkx)         ! Downward snow flux at each interface [ kg/m2/s ]
-    real(kind_phys) :: ntraprd(mkx)           ! Net production ( production - evaporation +  melting ) rate of rain in each layer [ kg/kg/s ]
-    real(kind_phys) :: ntsnprd(mkx)           ! Net production ( production - evaporation + freezing ) rate of snow in each layer [ kg/kg/s ]
+    ! Net production ( production - evaporation +  melting ) rate of rain in each layer [ kg/kg/s ]
+    real(kind_phys) :: ntraprd(mkx)
+    ! Net production ( production - evaporation + freezing ) rate of snow in each layer [ kg/kg/s ]
+    real(kind_phys) :: ntsnprd(mkx)
     real(kind_phys) :: snowmlt                ! Snow melting tendency [ kg/kg/s ]
     real(kind_phys) :: subsat                 ! Sub-saturation ratio (1-qv/qs) [ no unit ]
     real(kind_phys) :: evprain                ! Evaporation rate of rain [ kg/kg/s ]
@@ -1571,7 +1580,7 @@ contains
         do k = 0, kinv - 1   ! Here, 'k' is an interfacial layer index.
           if (k == 0) then
             dpi = ps0(0) - p0(1)
-          elseif (k == (kinv - 1)) then
+          else if (k == (kinv - 1)) then
             dpi = p0(kinv - 1) - ps0(kinv - 1)
           else
             dpi = p0(k) - p0(k + 1)
@@ -1688,7 +1697,7 @@ contains
               thvubot = thvlsrc
               thvutop = thvlsrc
               cin = cin + single_cin(ps0(k - 1), thv0bot(k), ps0(k), thv0top(k), thvubot, thvutop)
-            elseif (k == klcl) then
+            else if (k == klcl) then
               !----- Bottom to LCL
               thvubot = thvlsrc
               thvutop = thvlsrc
@@ -2170,7 +2179,8 @@ contains
         mu = max(max(mu, mumin0), mumin1)
         ! 3. 'ufrclcl' constraint
         mulcl = sqrt(2._kind_phys*cinlcl*rbuoy)/1.4142_kind_phys/sigmaw
-       mulclstar = sqrt(max(0._kind_phys,2._kind_phys*(exp(-mu**2)/2.5066_kind_phys)**2*(1._kind_phys/erfc(mu)**2-0.25_kind_phys/rmaxfrac**2)))
+        mulclstar = sqrt(max(0._kind_phys, 2._kind_phys*(exp(-mu**2)/2.5066_kind_phys)**2* &
+                             (1._kind_phys/erfc(mu)**2 - 0.25_kind_phys/rmaxfrac**2)))
         if (mulcl > 1.e-8_kind_phys .and. mulcl > mulclstar) then
           mumin2 = compute_mumin2(mulcl, rmaxfrac, mu)
           if (mu > mumin2) then
@@ -2551,9 +2561,9 @@ contains
                 ! -------------------------------------------------- !
                 ! Case 2 : When either cumulus or env. is saturated. !
                 ! -------------------------------------------------- !
-                xsat = excessu/(excessu - excess0); 
-                thlxsat = thlue + xsat*(thle - thlue); 
-                qtxsat = qtue + xsat*(qte - qtue); 
+                xsat = excessu/(excessu - excess0)
+                thlxsat = thlue + xsat*(thle - thlue)
+                qtxsat = qtue + xsat*(qte - qtue)
                 call conden(pe, thlxsat, qtxsat, thj, qvj, qlj, qij, qse, id_check)
                 if (id_check == 1) then
                   exit_conden(i) = 1._kind_phys
@@ -2566,35 +2576,35 @@ contains
                 ! -------------------------------------------------- !
                 do kk = 1, 2
                   if (kk == 1) then
-                    thv_x0 = thvj; 
-                    thv_x1 = (1._kind_phys - 1._kind_phys/xsat)*thvj + (1._kind_phys/xsat)*thvxsat; 
+                    thv_x0 = thvj
+                    thv_x1 = (1._kind_phys - 1._kind_phys/xsat)*thvj + (1._kind_phys/xsat)*thvxsat
                   else
-                    thv_x1 = thv0j; 
-                    thv_x0 = (xsat/(xsat - 1._kind_phys))*thv0j + (1._kind_phys/(1._kind_phys - xsat))*thvxsat; 
+                    thv_x1 = thv0j
+                    thv_x0 = (xsat/(xsat - 1._kind_phys))*thv0j + (1._kind_phys/(1._kind_phys - xsat))*thvxsat
                   end if
-                  aquad = wue**2; 
-                  bquad = 2._kind_phys*rbuoy*g*cridis*(thv_x1 - thv_x0)/thv0j - 2._kind_phys*wue**2; 
-                  cquad = 2._kind_phys*rbuoy*g*cridis*(thv_x0 - thv0j)/thv0j + wue**2; 
+                  aquad = wue**2
+                  bquad = 2._kind_phys*rbuoy*g*cridis*(thv_x1 - thv_x0)/thv0j - 2._kind_phys*wue**2
+                  cquad = 2._kind_phys*rbuoy*g*cridis*(thv_x0 - thv0j)/thv0j + wue**2
                   if (kk == 1) then
                     if ((bquad**2 - 4._kind_phys*aquad*cquad) >= 0._kind_phys) then
                       call roots(aquad, bquad, cquad, xs1, xs2, status)
                       x_cu = min(1._kind_phys, max(0._kind_phys, min(xsat, min(xs1, xs2))))
                     else
-                      x_cu = xsat; 
+                      x_cu = xsat
                     end if
                   else
                     if ((bquad**2 - 4._kind_phys*aquad*cquad) >= 0._kind_phys) then
                       call roots(aquad, bquad, cquad, xs1, xs2, status)
                       x_en = min(1._kind_phys, max(0._kind_phys, max(xsat, min(xs1, xs2))))
                     else
-                      x_en = 1._kind_phys; 
+                      x_en = 1._kind_phys
                     end if
                   end if
                 end do
                 if (x_cu == xsat) then
-                  xc = max(x_cu, x_en); 
+                  xc = max(x_cu, x_en)
                 else
-                  xc = x_cu; 
+                  xc = x_cu
                 end if
               end if
 
@@ -2940,7 +2950,7 @@ contains
               if (xc1 <= 0._kind_phys .and. xc2 <= 0._kind_phys) then
                 ppen = max(xc1, xc2)
                 ppen = min(0._kind_phys, max(-dp0(kpen), ppen))
-              elseif (xc1 > 0._kind_phys .and. xc2 > 0._kind_phys) then
+              else if (xc1 > 0._kind_phys .and. xc2 > 0._kind_phys) then
                 ppen = -dp0(kpen)
                 ! write(iulog,*) 'Warning : UW-Cumulus penetrates up to kpen interface'
               else
@@ -3661,13 +3671,13 @@ contains
             slten(k) = slten(k) - g/4._kind_phys/dp0(k)*( &
                        uflx(k)*(uf(k + 1) - uf(k) + u0(k + 1) - u0(k)) + &
                        vflx(k)*(vf(k + 1) - vf(k) + v0(k + 1) - v0(k)))
-          elseif (k >= 2 .and. k <= kpen - 1) then
+          else if (k >= 2 .and. k <= kpen - 1) then
             slten(k) = slten(k) - g/4._kind_phys/dp0(k)*( &
                        uflx(k)*(uf(k + 1) - uf(k) + u0(k + 1) - u0(k)) + &
                        uflx(k - 1)*(uf(k) - uf(k - 1) + u0(k) - u0(k - 1)) + &
                        vflx(k)*(vf(k + 1) - vf(k) + v0(k + 1) - v0(k)) + &
                        vflx(k - 1)*(vf(k) - vf(k - 1) + v0(k) - v0(k - 1)))
-          elseif (k == kpen) then
+          else if (k == kpen) then
             slten(k) = slten(k) - g/4._kind_phys/dp0(k)*( &
                        uflx(k - 1)*(uf(k) - uf(k - 1) + u0(k) - u0(k - 1)) + &
                        vflx(k - 1)*(vf(k) - vf(k - 1) + v0(k) - v0(k - 1)))
@@ -3689,7 +3699,7 @@ contains
             qiu_mid = 0._kind_phys
             qlj = 0._kind_phys
             qij = 0._kind_phys
-          elseif (k == krel) then
+          else if (k == krel) then
             call conden(prel, thlu(krel - 1), qtu(krel - 1), thj, qvj, qlj, qij, qse, id_check)
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
@@ -3706,7 +3716,7 @@ contains
             end if
             qlu_mid = 0.5_kind_phys*(qlubelow + qlj)*(prel - ps0(k))/(ps0(k - 1) - ps0(k))
             qiu_mid = 0.5_kind_phys*(qiubelow + qij)*(prel - ps0(k))/(ps0(k - 1) - ps0(k))
-          elseif (k == kpen) then
+          else if (k == kpen) then
             call conden(ps0(k - 1) + ppen, thlu_top, qtu_top, thj, qvj, qlj, qij, qse, id_check)
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
@@ -4352,7 +4362,8 @@ contains
       umf_out(i, 0:mkx) = umf(0:mkx)
       slflx_out(i, 0:mkx) = slflx(0:mkx)
       qtflx_out(i, 0:mkx) = qtflx(0:mkx)
-      ! the indices are not reversed, these variables go into compute_mcshallow_inv, this is why they are called "flxprc1" and "flxsnow1".
+      ! The indices are not reversed: these variables go into compute_mcshallow_inv,
+      ! which is why they are called "flxprc1" and "flxsnow1".
       flxprc1_out(i, 0:mkx) = flxrain(0:mkx) + flxsnow(0:mkx)
       flxsnow1_out(i, 0:mkx) = flxsnow(0:mkx)
       qvten_out(i, :mkx) = qvten(:mkx)
@@ -4578,10 +4589,10 @@ contains
     if (thvubot > thv0bot .and. thvutop > thv0top) then
       plfc = pbot
       return
-    elseif (thvubot <= thv0bot .and. thvutop <= thv0top) then
+    else if (thvubot <= thv0bot .and. thvutop <= thv0top) then
       cin = cin - ((thvubot/thv0bot - 1._kind_phys) + (thvutop/thv0top - 1._kind_phys))*(pbot - ptop)/ &
             (pbot/(r*thv0bot*exnf(pbot)) + ptop/(r*thv0top*exnf(ptop)))
-    elseif (thvubot > thv0bot .and. thvutop <= thv0top) then
+    else if (thvubot > thv0bot .and. thvutop <= thv0top) then
       frc = (thvutop/thv0top - 1._kind_phys)/((thvutop/thv0top - 1._kind_phys) - (thvubot/thv0bot - 1._kind_phys))
       cin = cin - (thvutop/thv0top - 1._kind_phys)*((ptop + frc*(pbot - ptop)) - ptop)/ &
             (pbot/(r*thv0bot*exnf(pbot)) + ptop/(r*thv0top*exnf(ptop)))
@@ -4746,11 +4757,11 @@ contains
     use wv_saturation, only: qsat
 
     real(kind_phys)          :: qsinvert
-    real(kind_phys) qt, thl, psfc
-    real(kind_phys) ps, Pis, Ts, err, dlnqsdT, dTdPis
-    real(kind_phys) dPisdps, dlnqsdps, derrdps, dps
-    real(kind_phys) Ti, rhi, TLCL, PiLCL, psmin, dpsmax
-    integer i
+    real(kind_phys), intent(in) :: qt, thl, psfc
+    real(kind_phys) :: ps, Pis, Ts, err, dlnqsdT, dTdPis
+    real(kind_phys) :: dPisdps, dlnqsdps, derrdps, dps
+    real(kind_phys) :: Ti, rhi, TLCL, PiLCL, psmin, dpsmax
+    integer :: i
     real(kind_phys)          :: es                     ! saturation vapor pressure
     real(kind_phys)          :: qs                     ! saturation spec. humidity
     real(kind_phys)          :: gam                    ! (L/cp)*dqs/dT
@@ -4771,7 +4782,8 @@ contains
       qsinvert = psmin
       return
     end if
-    TLCL = 55._kind_phys + 1._kind_phys/(1._kind_phys/(Ti - 55._kind_phys) - log(rhi)/2840._kind_phys); ! Bolton's formula. MWR.1980.Eq.(22)
+    ! Bolton's formula. MWR.1980.Eq.(22)
+    TLCL = 55._kind_phys + 1._kind_phys/(1._kind_phys/(Ti - 55._kind_phys) - log(rhi)/2840._kind_phys)
     PiLCL = TLCL/thl
     ps = p00*(PiLCL)**(1._kind_phys/rovcp)
 
@@ -4973,7 +4985,7 @@ contains
     real(kind_phys), intent(inout)  :: qv(mkx), ql(mkx), qi(mkx), s(mkx)
     real(kind_phys), intent(inout)  :: qvten(mkx), qlten(mkx), qiten(mkx), sten(mkx)
     integer ::  k
-    real(kind_phys) dql, dqi, dqv, sum, aa, dum
+    real(kind_phys) :: dql, dqi, dqv, sum, aa, dum
 
     do k = mkx, 1, -1        ! From the top to the 1st (lowest) layer from the surface
       dql = max(0._kind_phys, 1._kind_phys*qlmin - ql(k))

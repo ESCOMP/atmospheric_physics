@@ -41,21 +41,47 @@ contains
     ! These are Hack shallow convection specific, but are just named _due_to_shallow_convection due to
     ! being renamed from generic _convection -> _shallow_convection in scheme set_general_conv_fluxes_to_shallow
     ! FIXME: the history field names are Hack-specific for backwards compatibility.
-    call history_add_field('EVAPTCM', 'tendency_of_air_temperature_due_to_convective_evaporation_due_to_shallow_convection', 'lev', 'avg', 'K s-1') ! T tendency - Evaporation/snow prod from Hack convection = tend%s / cpair
-    call history_add_field('FZSNTCM', 'tendency_of_air_temperature_due_to_frozen_precipitation_production_due_to_shallow_convection', 'lev', 'avg', 'K s-1') ! T tendency - Rain to snow conversion from Hack convection = tend_snowprd / cpair
-    call history_add_field('EVSNTCM', 'tendency_of_air_temperature_due_to_evaporation_and_melting_of_frozen_precipitation_due_to_shallow_convection', 'lev', 'avg', 'K s-1') ! T tendency - Snow to rain prod from Hack convection = tend_snwevmlt / cpair
-    call history_add_field('HKNTPRPD', 'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! Net precipitation production from HK convection
-    call history_add_field('HKNTSNPD', 'tendency_of_frozen_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! Net snow production from HK convection
-    call history_add_field('HKFLXPRC', 'precipitation_flux_at_interface_due_to_shallow_convection', 'ilev', 'avg', 'kg m-2 s-1') ! Flux of precipitation from HK convection
-    call history_add_field('HKFLXSNW', 'frozen_precipitation_flux_at_interface_due_to_shallow_convection', 'ilev', 'avg', 'kg m-2 s-1') ! Flux of snow from HK convection
+    ! T tendency - Evaporation/snow prod from Hack convection = tend%s / cpair
+    call history_add_field('EVAPTCM', 'tendency_of_air_temperature_due_to_convective_evaporation_due_to_shallow_convection', &
+                           'lev', 'avg', 'K s-1')
+    ! T tendency - Rain to snow conversion from Hack convection = tend_snowprd / cpair
+    call history_add_field('FZSNTCM', &
+                           'tendency_of_air_temperature_due_to_frozen_precipitation_production_due_to_shallow_convection', &
+                           'lev', 'avg', 'K s-1')
+    ! T tendency - Snow to rain prod from Hack convection = tend_snwevmlt / cpair
+    call history_add_field('EVSNTCM', &
+         'tendency_of_air_temperature_due_to_evaporation_and_melting_of_frozen_precipitation_due_to_shallow_convection', &
+         'lev', 'avg', 'K s-1')
+    ! Net precipitation production from HK convection
+    call history_add_field('HKNTPRPD', 'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                           'lev', 'avg', 'kg kg-1 s-1')
+    ! Net snow production from HK convection
+    call history_add_field('HKNTSNPD', &
+                           'tendency_of_frozen_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                           'lev', 'avg', 'kg kg-1 s-1')
+    ! Flux of precipitation from HK convection
+    call history_add_field('HKFLXPRC', 'precipitation_flux_at_interface_due_to_shallow_convection', &
+                           'ilev', 'avg', 'kg m-2 s-1')
+    ! Flux of snow from HK convection
+    call history_add_field('HKFLXSNW', 'frozen_precipitation_flux_at_interface_due_to_shallow_convection', &
+                           'ilev', 'avg', 'kg m-2 s-1')
 
     ! Fields that need to be saved (duplicated) for history purposes after convective precipitation
-    call history_add_field('HKEIHEAT', 'tendency_of_dry_air_enthalpy_at_constant_pressure_due_to_convective_evaporation_due_to_shallow_convection', 'lev', 'avg', 'W kg-1') ! Heating by ice and evaporation in HK convection
-    call history_add_field('EVAPQCM', 'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_convective_evaporation_due_to_shallow_convection', 'lev', 'avg', 'K s-1') ! Q tendency - Evaporation from Hack convection (needs to be saved from tend_q output)
+    ! Heating by ice and evaporation in HK convection
+    call history_add_field('HKEIHEAT', &
+         'tendency_of_dry_air_enthalpy_at_constant_pressure_due_to_convective_evaporation_due_to_shallow_convection', &
+         'lev', 'avg', 'W kg-1')
+    ! Q tendency - Evaporation from Hack convection (needs to be saved from tend_q output)
+    call history_add_field('EVAPQCM', &
+         'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_'// &
+         'due_to_convective_evaporation_due_to_shallow_convection', &
+         'lev', 'avg', 'K s-1')
 
     ! For Hack only, the below quantities are modified after zm_conv_evap
     ! and are thus output in convect_shallow_diagnostics_after_convective_evaporation_run.
-    call history_add_field('PRECSH', 'lwe_precipitation_rate_at_surface_due_to_shallow_convection', horiz_only, 'avg', 'm s-1') ! Shallow Convection precipitation rate
+    ! Shallow Convection precipitation rate
+    call history_add_field('PRECSH', 'lwe_precipitation_rate_at_surface_due_to_shallow_convection', &
+                           horiz_only, 'avg', 'm s-1')
 
   end subroutine convect_shallow_diagnostics_after_convective_evaporation_init
 

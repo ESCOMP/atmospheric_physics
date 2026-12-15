@@ -24,118 +24,221 @@ contains
       errflg = 0
 
       ! --- Fluxes at interfaces ---
-      call history_add_field('qtflx_Cu',      'total_water_flux_due_to_shallow_convection_in_mass_units',                       'ilev', 'avg', 'kg m-2 s-1')
-      call history_add_field('slflx_Cu',      'liquid_water_static_energy_flux_due_to_shallow_convection',                      'ilev', 'avg', 'W m-2')
-      call history_add_field('uflx_Cu',       'zonal_momentum_flux_due_to_shallow_convection',                                 'ilev', 'avg', 'kg m-1 s-2')
-      call history_add_field('vflx_Cu',       'meridional_momentum_flux_due_to_shallow_convection',                            'ilev', 'avg', 'kg m-1 s-1')
+      call history_add_field('qtflx_Cu', 'total_water_flux_due_to_shallow_convection_in_mass_units', &
+                             'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('slflx_Cu', 'liquid_water_static_energy_flux_due_to_shallow_convection', &
+                             'ilev', 'avg', 'W m-2')
+      call history_add_field('uflx_Cu', 'zonal_momentum_flux_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-1 s-2')
+      call history_add_field('vflx_Cu', 'meridional_momentum_flux_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-1 s-1')
 
       ! --- Tendencies at layer centers ---
-      call history_add_field('qtten_Cu',      'tendency_of_total_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection',   'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('slten_Cu',      'tendency_of_liquid_water_static_energy_due_to_shallow_convection',               'lev', 'avg', 'J kg-1 s-1')
-      call history_add_field('uten_Cu',       'tendency_of_eastward_wind',                                                     'lev', 'avg', 'm s-2')
-      call history_add_field('vten_Cu',       'tendency_of_northward_wind',                                                    'lev', 'avg', 'm s-2')
-      call history_add_field('qvten_Cu',      'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection',   'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('qlten_Cu',      'tendency_of_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('qiten_Cu',      'tendency_of_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection',     'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('qtten_Cu', &
+                             'tendency_of_total_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('slten_Cu', 'tendency_of_liquid_water_static_energy_due_to_shallow_convection', &
+                             'lev', 'avg', 'J kg-1 s-1')
+      call history_add_field('uten_Cu', 'tendency_of_eastward_wind', &
+                             'lev', 'avg', 'm s-2')
+      call history_add_field('vten_Cu', 'tendency_of_northward_wind', &
+                             'lev', 'avg', 'm s-2')
+      call history_add_field('qvten_Cu', &
+                             'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('qlten_Cu', &
+           'tendency_of_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+           'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('qiten_Cu', &
+                             'tendency_of_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
 
       ! --- Scalar diagnostics (horizontal only) ---
-      call history_add_field('cbmf_Cu',         'shallow_convective_cloud_base_mass_flux',                                     horiz_only, 'avg', 'kg m-2 s-1')
-      call history_add_field('ufrcinvbase_Cu',  'updraft_area_fraction_at_pbl_top_due_to_shallow_convection',                  horiz_only, 'avg', 'fraction')
-      call history_add_field('ufrclcl_Cu',      'updraft_area_fraction_at_lifting_condensation_level_due_to_shallow_convection', horiz_only, 'avg', 'fraction')
-      call history_add_field('winvbase_Cu',     'updraft_vertical_velocity_at_pbl_top_due_to_shallow_convection',              horiz_only, 'avg', 'm s-1')
-      call history_add_field('wlcl_Cu',         'updraft_vertical_velocity_at_lifting_condensation_level_due_to_shallow_convection', horiz_only, 'avg', 'm s-1')
-      call history_add_field('plcl_Cu',         'air_pressure_at_lifting_condensation_level_due_to_shallow_convection',        horiz_only, 'avg', 'Pa')
-      call history_add_field('pinv_Cu',         'air_pressure_at_inversion_base_for_shallow_convection',                       horiz_only, 'avg', 'Pa')
-      call history_add_field('plfc_Cu',         'air_pressure_at_level_of_free_convection_due_to_shallow_convection',          horiz_only, 'avg', 'Pa')
-      call history_add_field('pbup_Cu',         'air_pressure_at_positive_buoyancy_top_due_to_shallow_convection',             horiz_only, 'avg', 'Pa')
-      call history_add_field('ppen_Cu',         'air_pressure_at_cumulus_top_due_to_shallow_convection',                       horiz_only, 'avg', 'Pa')
-      call history_add_field('qtsrc_Cu',        'source_air_total_water_mixing_ratio_due_to_shallow_convection',               horiz_only, 'avg', 'kg kg-1')
-      call history_add_field('thlsrc_Cu',       'source_air_liquid_water_potential_temperature_due_to_shallow_convection',     horiz_only, 'avg', 'K')
-      call history_add_field('thvlsrc_Cu',      'source_air_liquid_virtual_potential_temperature_due_to_shallow_convection',   horiz_only, 'avg', 'K')
-      call history_add_field('emfkbup_Cu',      'penetrative_entrainment_mass_flux_at_top_level_of_positive_cloud_buoyancy_due_to_shallow_convection', horiz_only, 'avg', 'kg m-2 s-1')
-      call history_add_field('cin_Cu',          'convective_inhibition_to_level_of_free_convection_due_to_shallow_convection', horiz_only, 'avg', 'J kg-1')
-      call history_add_field('cinlcl_Cu',       'convective_inhibition_to_lifting_condensation_level_due_to_shallow_convection', horiz_only, 'avg', 'J kg-1')
-      call history_add_field('cbmflimit_Cu',    'cloud_base_mass_flux_limiter_due_to_shallow_convection',                      horiz_only, 'avg', 'kg m-2 s-1')
-      call history_add_field('tkeavg_Cu',       'pbl_averaged_tke_due_to_shallow_convection',                                  horiz_only, 'avg', 'm2 s-2')
-      call history_add_field('zinv_Cu',         'inversion_base_height_for_shallow_convection',                                horiz_only, 'avg', 'm')
-      call history_add_field('rcwp_Cu',         'cumulus_cloud_water_path_due_to_shallow_convection',                           horiz_only, 'avg', 'kg m-2')
-      call history_add_field('rlwp_Cu',         'cumulus_liquid_water_path_due_to_shallow_convection',                          horiz_only, 'avg', 'kg m-2')
-      call history_add_field('riwp_Cu',         'cumulus_ice_water_path_due_to_shallow_convection',                             horiz_only, 'avg', 'kg m-2')
-      call history_add_field('tophgt_Cu',       'shallow_convective_scale_height',                                             horiz_only, 'avg', 'm')
+      call history_add_field('cbmf_Cu', 'shallow_convective_cloud_base_mass_flux', &
+                             horiz_only, 'avg', 'kg m-2 s-1')
+      call history_add_field('ufrcinvbase_Cu', 'updraft_area_fraction_at_pbl_top_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'fraction')
+      call history_add_field('ufrclcl_Cu', 'updraft_area_fraction_at_lifting_condensation_level_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'fraction')
+      call history_add_field('winvbase_Cu', 'updraft_vertical_velocity_at_pbl_top_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'm s-1')
+      call history_add_field('wlcl_Cu', 'updraft_vertical_velocity_at_lifting_condensation_level_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'm s-1')
+      call history_add_field('plcl_Cu', 'air_pressure_at_lifting_condensation_level_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'Pa')
+      call history_add_field('pinv_Cu', 'air_pressure_at_inversion_base_for_shallow_convection', &
+                             horiz_only, 'avg', 'Pa')
+      call history_add_field('plfc_Cu', 'air_pressure_at_level_of_free_convection_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'Pa')
+      call history_add_field('pbup_Cu', 'air_pressure_at_positive_buoyancy_top_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'Pa')
+      call history_add_field('ppen_Cu', 'air_pressure_at_cumulus_top_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'Pa')
+      call history_add_field('qtsrc_Cu', 'source_air_total_water_mixing_ratio_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'kg kg-1')
+      call history_add_field('thlsrc_Cu', 'source_air_liquid_water_potential_temperature_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'K')
+      call history_add_field('thvlsrc_Cu', 'source_air_liquid_virtual_potential_temperature_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'K')
+      call history_add_field('emfkbup_Cu', &
+           'penetrative_entrainment_mass_flux_at_top_level_of_positive_cloud_buoyancy_due_to_shallow_convection', &
+           horiz_only, 'avg', 'kg m-2 s-1')
+      call history_add_field('cin_Cu', 'convective_inhibition_to_level_of_free_convection_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'J kg-1')
+      call history_add_field('cinlcl_Cu', 'convective_inhibition_to_lifting_condensation_level_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'J kg-1')
+      call history_add_field('cbmflimit_Cu', 'cloud_base_mass_flux_limiter_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'kg m-2 s-1')
+      call history_add_field('tkeavg_Cu', 'pbl_averaged_tke_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'm2 s-2')
+      call history_add_field('zinv_Cu', 'inversion_base_height_for_shallow_convection', &
+                             horiz_only, 'avg', 'm')
+      call history_add_field('rcwp_Cu', 'cumulus_cloud_water_path_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'kg m-2')
+      call history_add_field('rlwp_Cu', 'cumulus_liquid_water_path_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'kg m-2')
+      call history_add_field('riwp_Cu', 'cumulus_ice_water_path_due_to_shallow_convection', &
+                             horiz_only, 'avg', 'kg m-2')
+      call history_add_field('tophgt_Cu', 'shallow_convective_scale_height', &
+                             horiz_only, 'avg', 'm')
 
       ! --- Updraft profiles at interfaces ---
-      call history_add_field('wu_Cu',           'updraft_vertical_velocity_due_to_shallow_convection',                         'ilev', 'avg', 'm s-1')
-      call history_add_field('ufrc_Cu',         'updraft_area_fraction_due_to_shallow_convection',                             'ilev', 'avg', 'fraction')
-      call history_add_field('qtu_Cu',          'updraft_total_water_mixing_ratio_due_to_shallow_convection',                  'ilev', 'avg', 'kg kg-1')
-      call history_add_field('thlu_Cu',         'updraft_liquid_water_potential_temperature_due_to_shallow_convection',        'ilev', 'avg', 'K')
-      call history_add_field('thvu_Cu',         'updraft_virtual_potential_temperature_due_to_shallow_convection',             'ilev', 'avg', 'K')
-      call history_add_field('uu_Cu',           'updraft_eastward_wind_due_to_shallow_convection',                             'ilev', 'avg', 'm s-1')
-      call history_add_field('vu_Cu',           'updraft_northward_wind_due_to_shallow_convection',                            'ilev', 'avg', 'm s-1')
-      call history_add_field('qtu_emf_Cu',      'penetrative_entrainment_total_water_mixing_ratio_due_to_shallow_convection',  'ilev', 'avg', 'kg kg-1')
-      call history_add_field('thlu_emf_Cu',     'penetrative_entrainment_liquid_water_potential_temperature_due_to_shallow_convection', 'ilev', 'avg', 'K')
-      call history_add_field('uu_emf_Cu',       'penetrative_entrainment_eastward_wind_due_to_shallow_convection',             'ilev', 'avg', 'm s-1')
-      call history_add_field('vu_emf_Cu',       'penetrative_entrainment_northward_wind_due_to_shallow_convection',            'ilev', 'avg', 'm s-1')
-      call history_add_field('umf_Cu',          'atmosphere_convective_mass_flux_due_to_shallow_convection',                   'ilev', 'avg', 'kg m-2 s-1')
-      call history_add_field('uemf_Cu',         'net_upward_mass_flux_due_to_shallow_convection',                              'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('wu_Cu', 'updraft_vertical_velocity_due_to_shallow_convection', &
+                             'ilev', 'avg', 'm s-1')
+      call history_add_field('ufrc_Cu', 'updraft_area_fraction_due_to_shallow_convection', &
+                             'ilev', 'avg', 'fraction')
+      call history_add_field('qtu_Cu', 'updraft_total_water_mixing_ratio_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg kg-1')
+      call history_add_field('thlu_Cu', 'updraft_liquid_water_potential_temperature_due_to_shallow_convection', &
+                             'ilev', 'avg', 'K')
+      call history_add_field('thvu_Cu', 'updraft_virtual_potential_temperature_due_to_shallow_convection', &
+                             'ilev', 'avg', 'K')
+      call history_add_field('uu_Cu', 'updraft_eastward_wind_due_to_shallow_convection', &
+                             'ilev', 'avg', 'm s-1')
+      call history_add_field('vu_Cu', 'updraft_northward_wind_due_to_shallow_convection', &
+                             'ilev', 'avg', 'm s-1')
+      call history_add_field('qtu_emf_Cu', 'penetrative_entrainment_total_water_mixing_ratio_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg kg-1')
+      call history_add_field('thlu_emf_Cu', &
+                             'penetrative_entrainment_liquid_water_potential_temperature_due_to_shallow_convection', &
+                             'ilev', 'avg', 'K')
+      call history_add_field('uu_emf_Cu', 'penetrative_entrainment_eastward_wind_due_to_shallow_convection', &
+                             'ilev', 'avg', 'm s-1')
+      call history_add_field('vu_emf_Cu', 'penetrative_entrainment_northward_wind_due_to_shallow_convection', &
+                             'ilev', 'avg', 'm s-1')
+      call history_add_field('umf_Cu', 'atmosphere_convective_mass_flux_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('uemf_Cu', 'net_upward_mass_flux_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
 
       ! --- In-cumulus cloud properties at layer centers ---
-      call history_add_field('qcu_Cu',          'in_cloud_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection',  'lev', 'avg', 'kg kg-1')
-      call history_add_field('qlu_Cu',          'in_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1')
-      call history_add_field('qiu_Cu',          'in_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection',          'lev', 'avg', 'kg kg-1')
-      call history_add_field('cufrc_Cu',        'shallow_convective_cloud_area_fraction_from_shallow_convection',              'lev', 'avg', 'fraction')
-      call history_add_field('fer_Cu',          'fractional_lateral_entrainment_rate_due_to_shallow_convection',               'lev', 'avg', 'Pa-1')
-      call history_add_field('fdr_Cu',          'fractional_lateral_detrainment_rate_due_to_shallow_convection',               'lev', 'avg', 'Pa-1')
+      call history_add_field('qcu_Cu', &
+                             'in_cloud_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1')
+      call history_add_field('qlu_Cu', &
+                             'in_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1')
+      call history_add_field('qiu_Cu', 'in_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1')
+      call history_add_field('cufrc_Cu', 'shallow_convective_cloud_area_fraction_from_shallow_convection', &
+                             'lev', 'avg', 'fraction')
+      call history_add_field('fer_Cu', 'fractional_lateral_entrainment_rate_due_to_shallow_convection', &
+                             'lev', 'avg', 'Pa-1')
+      call history_add_field('fdr_Cu', 'fractional_lateral_detrainment_rate_due_to_shallow_convection', &
+                             'lev', 'avg', 'Pa-1')
 
       ! --- Precipitation and flux fields ---
       ! For Hack, PRECSH is output in convect_shallow_diagnostics_after_convective_evaporation
-      call history_add_field('PRECSH',          'shallow_convection_precipitation_rate',                                        horiz_only, 'avg', 'm s-1')
-      call history_add_field('UWFLXPRC',        'precipitation_flux_at_interface_due_to_uw_shallow_convection',                 'ilev', 'avg', 'kg m-2 s-1')
-      call history_add_field('UWFLXSNW',        'snow_flux_at_interface_due_to_uw_shallow_convection',                          'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('PRECSH', 'shallow_convection_precipitation_rate', &
+                             horiz_only, 'avg', 'm s-1')
+      call history_add_field('UWFLXPRC', 'precipitation_flux_at_interface_due_to_uw_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('UWFLXSNW', 'snow_flux_at_interface_due_to_uw_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
 
       ! --- Precipitation microphysics ---
-      call history_add_field('dwten_Cu',        'expelled_cloud_liquid_water_tendency_due_to_shallow_convection',               'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('diten_Cu',        'expelled_cloud_ice_tendency_due_to_shallow_convection',                        'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('qrten_Cu',        'tendency_of_rain_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('qsten_Cu',        'tendency_of_snow_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('flxrain_Cu',      'rain_flux_at_interface_due_to_shallow_convection',                             'ilev', 'avg', 'kg m-2 s-1')
-      call history_add_field('flxsnow_Cu',      'snow_flux_at_interface_due_to_shallow_convection',                             'ilev', 'avg', 'kg m-2 s-1')
-      call history_add_field('ntraprd_Cu',      'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection',        'lev', 'avg', 'kg kg-1 s-1')
-      call history_add_field('ntsnprd_Cu',      'tendency_of_frozen_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('dwten_Cu', 'expelled_cloud_liquid_water_tendency_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('diten_Cu', 'expelled_cloud_ice_tendency_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('qrten_Cu', 'tendency_of_rain_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('qsten_Cu', 'tendency_of_snow_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('flxrain_Cu', 'rain_flux_at_interface_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('flxsnow_Cu', 'snow_flux_at_interface_due_to_shallow_convection', &
+                             'ilev', 'avg', 'kg m-2 s-1')
+      call history_add_field('ntraprd_Cu', &
+                             'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
+      call history_add_field('ntsnprd_Cu', &
+                             'tendency_of_frozen_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+                             'lev', 'avg', 'kg kg-1 s-1')
 
       ! --- Buoyancy sorting diagnostics ---
-      call history_add_field('excessu_Cu',      'updraft_saturation_excess_due_to_shallow_convection',                         'lev', 'avg', '1')
-      call history_add_field('excess0_Cu',      'environmental_saturation_excess_due_to_shallow_convection',                   'lev', 'avg', '1')
-      call history_add_field('xc_Cu',           'critical_mixing_fraction_due_to_shallow_convection',                          'lev', 'avg', '1')
-      call history_add_field('aquad_Cu',        'buoyancy_sorting_quadratic_coefficient_a_due_to_shallow_convection',          'lev', 'avg', '1')
-      call history_add_field('bquad_Cu',        'buoyancy_sorting_quadratic_coefficient_b_due_to_shallow_convection',          'lev', 'avg', '1')
-      call history_add_field('cquad_Cu',        'buoyancy_sorting_quadratic_coefficient_c_due_to_shallow_convection',          'lev', 'avg', '1')
-      call history_add_field('bogbot_Cu',       'shallow_convective_cloud_buoyancy_at_base_interface',                         'lev', 'avg', '1')
-      call history_add_field('bogtop_Cu',       'shallow_convective_cloud_buoyancy_at_top_interface',                          'lev', 'avg', '1')
+      call history_add_field('excessu_Cu', 'updraft_saturation_excess_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('excess0_Cu', 'environmental_saturation_excess_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('xc_Cu', 'critical_mixing_fraction_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('aquad_Cu', 'buoyancy_sorting_quadratic_coefficient_a_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('bquad_Cu', 'buoyancy_sorting_quadratic_coefficient_b_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('cquad_Cu', 'buoyancy_sorting_quadratic_coefficient_c_due_to_shallow_convection', &
+                             'lev', 'avg', '1')
+      call history_add_field('bogbot_Cu', 'shallow_convective_cloud_buoyancy_at_base_interface', &
+                             'lev', 'avg', '1')
+      call history_add_field('bogtop_Cu', 'shallow_convective_cloud_buoyancy_at_top_interface', &
+                             'lev', 'avg', '1')
 
       ! --- Exit condition flags ---
-      call history_add_field('exit_UWCu_Cu',     'exit_flag_for_uwshcu_no_convection',                                         horiz_only, 'avg', '1')
-      call history_add_field('exit_conden_Cu',   'exit_flag_for_uwshcu_condensation_failure',                                  horiz_only, 'avg', '1')
-      call history_add_field('exit_klclpver_Cu', 'exit_flag_for_uwshcu_lcl_at_model_top',                                      horiz_only, 'avg', '1')
-      call history_add_field('exit_klfcpver_Cu', 'exit_flag_for_uwshcu_lfc_at_model_top',                                      horiz_only, 'avg', '1')
-      call history_add_field('exit_ufrc_Cu',     'exit_flag_for_uwshcu_updraft_fraction',                                      horiz_only, 'avg', '1')
-      call history_add_field('exit_wtw_Cu',      'exit_flag_for_uwshcu_vertical_velocity_squared',                             horiz_only, 'avg', '1')
-      call history_add_field('exit_drycore_Cu',  'exit_flag_for_uwshcu_dry_core',                                              horiz_only, 'avg', '1')
-      call history_add_field('exit_wu_Cu',       'exit_flag_for_uwshcu_excessive_vertical_velocity',                           horiz_only, 'avg', '1')
-      call history_add_field('exit_cufilter_Cu', 'exit_flag_for_uwshcu_cumulus_filter',                                        horiz_only, 'avg', '1')
-      call history_add_field('exit_kinv1_Cu',    'exit_flag_for_uwshcu_inversion_base_at_surface',                             horiz_only, 'avg', '1')
-      call history_add_field('exit_rei_Cu',      'exit_flag_for_uwshcu_mixing_rate',                                           horiz_only, 'avg', '1')
+      call history_add_field('exit_UWCu_Cu', 'exit_flag_for_uwshcu_no_convection', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_conden_Cu', 'exit_flag_for_uwshcu_condensation_failure', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_klclpver_Cu', 'exit_flag_for_uwshcu_lcl_at_model_top', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_klfcpver_Cu', 'exit_flag_for_uwshcu_lfc_at_model_top', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_ufrc_Cu', 'exit_flag_for_uwshcu_updraft_fraction', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_wtw_Cu', 'exit_flag_for_uwshcu_vertical_velocity_squared', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_drycore_Cu', 'exit_flag_for_uwshcu_dry_core', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_wu_Cu', 'exit_flag_for_uwshcu_excessive_vertical_velocity', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_cufilter_Cu', 'exit_flag_for_uwshcu_cumulus_filter', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_kinv1_Cu', 'exit_flag_for_uwshcu_inversion_base_at_surface', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('exit_rei_Cu', 'exit_flag_for_uwshcu_mixing_rate', &
+                             horiz_only, 'avg', '1')
 
       ! --- Limiter flags ---
-      call history_add_field('limit_shcu_Cu',    'limit_flag_for_uwshcu_forced_shallow_convection',                            horiz_only, 'avg', '1')
-      call history_add_field('limit_negcon_Cu',  'limit_flag_for_uwshcu_negative_condensate',                                  horiz_only, 'avg', '1')
-      call history_add_field('limit_ufrc_Cu',    'limit_flag_for_uwshcu_updraft_fraction',                                     horiz_only, 'avg', '1')
-      call history_add_field('limit_ppen_Cu',    'limit_flag_for_uwshcu_penetration_depth',                                    horiz_only, 'avg', '1')
-      call history_add_field('limit_emf_Cu',     'limit_flag_for_uwshcu_entrainment_mass_flux',                                horiz_only, 'avg', '1')
-      call history_add_field('limit_cinlcl_Cu',  'limit_flag_for_uwshcu_cin_to_lcl',                                           horiz_only, 'avg', '1')
-      call history_add_field('limit_cin_Cu',     'limit_flag_for_uwshcu_cin',                                                  horiz_only, 'avg', '1')
-      call history_add_field('limit_cbmf_Cu',    'limit_flag_for_uwshcu_cloud_base_mass_flux',                                 horiz_only, 'avg', '1')
-      call history_add_field('limit_rei_Cu',     'limit_flag_for_uwshcu_mixing_rate',                                          horiz_only, 'avg', '1')
-      call history_add_field('ind_delcin_Cu',    'indicator_for_uwshcu_explicit_cin_used',                                     horiz_only, 'avg', '1')
+      call history_add_field('limit_shcu_Cu', 'limit_flag_for_uwshcu_forced_shallow_convection', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_negcon_Cu', 'limit_flag_for_uwshcu_negative_condensate', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_ufrc_Cu', 'limit_flag_for_uwshcu_updraft_fraction', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_ppen_Cu', 'limit_flag_for_uwshcu_penetration_depth', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_emf_Cu', 'limit_flag_for_uwshcu_entrainment_mass_flux', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_cinlcl_Cu', 'limit_flag_for_uwshcu_cin_to_lcl', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_cin_Cu', 'limit_flag_for_uwshcu_cin', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_cbmf_Cu', 'limit_flag_for_uwshcu_cloud_base_mass_flux', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('limit_rei_Cu', 'limit_flag_for_uwshcu_mixing_rate', &
+                             horiz_only, 'avg', '1')
+      call history_add_field('ind_delcin_Cu', 'indicator_for_uwshcu_explicit_cin_used', &
+                             horiz_only, 'avg', '1')
 
    end subroutine uw_convect_shallow_diagnostics_init
 
@@ -200,9 +303,12 @@ contains
       ! Fluxes at interfaces
       real(kind_phys),    intent(in)  :: cmflq(:,:)           ! total water flux due to shallow convection [W m-2]
       real(kind_phys),    intent(in)  :: cmfsl(:,:)           ! liquid water static energy flux due to shallow convection [W m-2]
-      real(kind_phys),    intent(in)  :: cmfmc_sh(:,:)        ! convective mass flux due to shallow convection [kg m-2 s-1] (interfaces)
-      real(kind_phys),    intent(in)  :: uflx_diag(:,:)       ! zonal momentum flux due to shallow convection [kg m-1 s-2] (interfaces)
-      real(kind_phys),    intent(in)  :: vflx_diag(:,:)       ! meridional momentum flux due to shallow convection [kg m-1 s-2] (interfaces)
+      ! convective mass flux due to shallow convection [kg m-2 s-1] (interfaces)
+      real(kind_phys),    intent(in)  :: cmfmc_sh(:,:)
+      ! zonal momentum flux due to shallow convection [kg m-1 s-2] (interfaces)
+      real(kind_phys),    intent(in)  :: uflx_diag(:,:)
+      ! meridional momentum flux due to shallow convection [kg m-1 s-2] (interfaces)
+      real(kind_phys),    intent(in)  :: vflx_diag(:,:)
 
       ! Tendencies at layer centers
       real(kind_phys),    intent(in)  :: qtten_diag(:,:)      ! tendency of total water mixing ratio [kg kg-1 s-1]
@@ -247,7 +353,8 @@ contains
       real(kind_phys),    intent(in)  :: uu_diag(:,:)         ! updraft eastward wind [m s-1] (interfaces)
       real(kind_phys),    intent(in)  :: vu_diag(:,:)         ! updraft northward wind [m s-1] (interfaces)
       real(kind_phys),    intent(in)  :: qtu_emf_diag(:,:)    ! penetrative entrainment total water [kg kg-1] (interfaces)
-      real(kind_phys),    intent(in)  :: thlu_emf_diag(:,:)   ! penetrative entrainment liquid water potential temperature [K] (interfaces)
+      ! penetrative entrainment liquid water potential temperature [K] (interfaces)
+      real(kind_phys),    intent(in)  :: thlu_emf_diag(:,:)
       real(kind_phys),    intent(in)  :: uu_emf_diag(:,:)     ! penetrative entrainment eastward wind [m s-1] (interfaces)
       real(kind_phys),    intent(in)  :: vu_emf_diag(:,:)     ! penetrative entrainment northward wind [m s-1] (interfaces)
       real(kind_phys),    intent(in)  :: uemf_diag(:,:)       ! net upward mass flux [kg m-2 s-1] (interfaces)
