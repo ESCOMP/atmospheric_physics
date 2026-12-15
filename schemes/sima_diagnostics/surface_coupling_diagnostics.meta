@@ -93,6 +93,24 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in
+[ ts ]
+  standard_name = blackbody_temperature_at_surface_from_coupler
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ tref ]
+  standard_name = air_temperature_at_2m_from_coupler
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ qref ]
+  standard_name = water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_at_2m_from_coupler
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none

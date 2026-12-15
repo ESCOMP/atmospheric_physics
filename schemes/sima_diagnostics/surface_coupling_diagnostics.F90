@@ -1,5 +1,6 @@
 ! Surface coupling diagnostics:
-! precipitation rates (PRECC/PRECL/PRECT/PRECSC/PRECSL) and the surface fluxes received from the coupler (SHFLX/LHFLX/QFLX/TAUX/TAUY).
+! precipitation rates (PRECC/PRECL/PRECT/PRECSC/PRECSL), the surface fluxes received from the coupler (SHFLX/LHFLX/QFLX/TAUX/TAUY),
+! and the surface and reference height quantities received from the coupler (TS/TREFHT/QREFHT).
 !
 ! Precipitation uses the same per-process rates sent to the coupler by set_surface_coupling_vars
 ! to match what the surface components receive.
@@ -47,6 +48,12 @@ contains
     call history_add_field('TAUX',   'surface_eastward_wind_stress_from_coupler', horiz_only, 'avg', 'N m-2')
     call history_add_field('TAUY',   'surface_northward_wind_stress_from_coupler', horiz_only, 'avg', 'N m-2')
 
+    ! Surface temperature (radiative) and reference height (2 m) quantities received from the coupler
+    call history_add_field('TS',     'blackbody_temperature_at_surface_from_coupler', horiz_only, 'avg', 'K')
+    call history_add_field('TREFHT', 'air_temperature_at_2m_from_coupler', horiz_only, 'avg', 'K')
+    call history_add_field('QREFHT', 'water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_at_2m_from_coupler', &
+                           horiz_only, 'avg', 'kg kg-1')
+
     call ccpp_constituent_index('water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water', wv_idx, errflg, errmsg)
     if (errflg /= 0) then
       return
@@ -60,7 +67,7 @@ contains
 !> \section arg_table_surface_coupling_diagnostics_run  Argument Table
 !! \htmlinclude arg_table_surface_coupling_diagnostics_run.html
   subroutine surface_coupling_diagnostics_run(ncol, prec_dp, snow_dp, prec_sh, snow_sh, &
-      prec_str, snow_str, shf, lhf, cflx, wsx, wsy, errmsg, errflg)
+      prec_str, snow_str, shf, lhf, cflx, wsx, wsy, ts, tref, qref, errmsg, errflg)
     use ccpp_kinds,                only: kind_phys
     use cam_history,               only: history_out_field
     use ccpp_constituent_prop_mod, only: int_unassigned
@@ -77,6 +84,9 @@ contains
     real(kind_phys),   intent(in)  :: cflx(:,:)    ! Surface upward constituent fluxes [kg m-2 s-1]
     real(kind_phys),   intent(in)  :: wsx(:)       ! Surface eastward wind stress [N m-2]
     real(kind_phys),   intent(in)  :: wsy(:)       ! Surface northward wind stress [N m-2]
+    real(kind_phys),   intent(in)  :: ts(:)        ! Surface temperature (radiative) [K]
+    real(kind_phys),   intent(in)  :: tref(:)      ! Reference height (2 m) temperature [K]
+    real(kind_phys),   intent(in)  :: qref(:)      ! Reference height (2 m) water vapor mixing ratio [kg kg-1]
     character(len=*),  intent(out) :: errmsg
     integer,           intent(out) :: errflg
 
@@ -100,6 +110,9 @@ contains
     call history_out_field('LHFLX',  lhf)
     call history_out_field('TAUX',   wsx)
     call history_out_field('TAUY',   wsy)
+    call history_out_field('TS',     ts)
+    call history_out_field('TREFHT', tref)
+    call history_out_field('QREFHT', qref)
     if (wv_idx /= int_unassigned) then
       call history_out_field('QFLX', cflx(:, wv_idx))
     end if

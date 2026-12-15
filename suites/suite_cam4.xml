@@ -253,8 +253,10 @@
     <!-- RK6: save non-micro and non-macrophysical external advective forcings -->
     <scheme>rk_stratiform_save_qtlcwat</scheme>
 
-    <!-- State diagnostics -->
+    <!-- State diagnostics, and diagnostics derived from the state
+         (Z3/RELHUM/PSL; where CAM calls diag_phys_writeout) -->
     <scheme>sima_state_diagnostics</scheme>
+    <scheme>sima_derived_diagnostics</scheme>
 
     <!-- Cloud water inputs for radiation (in-cloud water paths) -->
     <scheme>convective_cloud_water</scheme>
