@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = surface_coupling_diagnostics
   type = scheme
+  dependencies = ../../to_be_ccppized/wv_saturation.F90
 
 [ccpp-arg-table]
   name  = surface_coupling_diagnostics_init
@@ -108,6 +109,36 @@
 [ qref ]
   standard_name = water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_at_2m_from_coupler
   units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ps ]
+  standard_name = surface_air_pressure
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ u10 ]
+  standard_name = wind_speed_at_10m_from_coupler
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ landfrac ]
+  standard_name = land_area_fraction_from_coupler
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ocnfrac ]
+  standard_name = ocean_area_fraction_from_coupler
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ icefrac ]
+  standard_name = sea_ice_area_fraction_from_coupler
+  units = fraction
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in

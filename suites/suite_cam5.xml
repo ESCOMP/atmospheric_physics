@@ -171,8 +171,10 @@
     <scheme>apply_heating_rate</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- State diagnostics -->
+    <!-- State diagnostics, and diagnostics derived from the state
+         (Z3/RELHUM/PSL; where CAM calls diag_phys_writeout) -->
     <scheme>sima_state_diagnostics</scheme>
+    <scheme>sima_derived_diagnostics</scheme>
 
     <!--
       Cloud water inputs for radiation
@@ -242,6 +244,7 @@
          of the "before_coupler" group. -->
     <scheme>calc_dry_air_ideal_gas_density</scheme>
     <scheme>set_surface_coupling_vars</scheme>
+    <scheme>surface_coupling_diagnostics</scheme>
 
   </group>
 

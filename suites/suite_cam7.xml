@@ -249,8 +249,10 @@
       Cloud diagnostics part 1: (not implemented)
     -->
 
-    <!-- State diagnostics -->
+    <!-- State diagnostics, and diagnostics derived from the state
+         (Z3/RELHUM/PSL; where CAM calls diag_phys_writeout) -->
     <scheme>sima_state_diagnostics</scheme>
+    <scheme>sima_derived_diagnostics</scheme>
 
     <!--
       Cloud diagnostics part 2:
