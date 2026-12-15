@@ -45,6 +45,11 @@ target_compile_options(phys_utils PRIVATE -ffree-line-length-none)
 target_include_directories(phys_utils PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(phys_utils PUBLIC ccpp_framework_stub)
 
+add_library(lightning ../../schemes/lightning/lightning_nox.F90)
+target_compile_options(lightning PRIVATE -ffree-line-length-none)
+target_include_directories(lightning PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(lightning PUBLIC ccpp_framework_stub)
+
 add_subdirectory(../../schemes/mmm mmm)
 
 if(ATMOSPHERIC_PHYSICS_ENABLE_TESTS OR ATMOSPHERIC_PHYSICS_ENABLE_CODE_COVERAGE)

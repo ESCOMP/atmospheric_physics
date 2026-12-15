@@ -1,0 +1,401 @@
+! pfUnit tests for Lightning NO parameterizations.
+
+! Verify Price, Penner & Prather (1997) flash-rate monotonicity and linear
+! land/ocean area weighting, and Price & Rind (1993) CG/IC bounds and regimes
+! (zero for shallow charging zones, positive in mid-range, constant plateau
+! for deep charging zones, and zero cloud-to-ground land rate over ocean).
+@test
+subroutine test_flash_rate_monotonicity_and_surface_weighting()
+    use funit
+    use ccpp_kinds,    only: kind_phys
+    use lightning_nox, only: lightning_nox_init, lightning_nox_run
+
+    integer,         parameter :: ncol = 7, pver = 6
+    integer,         parameter :: ngcols = 48600
+    real(kind_phys), parameter :: pi = 3.14159265358979323846_kind_phys
+    real(kind_phys), parameter :: rearth = 6.37122e6_kind_phys
+    real(kind_phys), parameter :: rga = 1.0_kind_phys / 9.80616_kind_phys
+
+    real(kind_phys) :: phis(ncol), zm(ncol, pver), zi(ncol, pver + 1), t(ncol, pver)
+    integer         :: cldtop(ncol), cldbot(ncol)
+    real(kind_phys) :: landfrac(ncol), ocnfrac(ncol), lat(ncol), wght(ncol)
+    real(kind_phys) :: prod_no(ncol, pver), flash_freq(ncol), cld2grnd(ncol)
+    real(kind_phys) :: cldhgt(ncol), dchgzone(ncol), cgic(ncol)
+    real(kind_phys) :: flash_energy(ncol), glob_prod_no_col(ncol)
+    real(kind_phys) :: mixed_expected
+    character(len=128) :: errmsg
+    integer :: errflg, k
+
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+    @assertEqual(0, errflg)
+    @assertEqual('', errmsg)
+
+    ! Uniform 2 km layers from 0 to 12 km; freezing level at k = 4 (zm = 5 km)
+    phis(:) = 0.0_kind_phys
+    do k = 1, pver + 1
+        zi(:, k) = real(pver + 1 - k, kind_phys) * 2000.0_kind_phys
+    end do
+    do k = 1, pver
+        zm(:, k) = 0.5_kind_phys * (zi(:, k) + zi(:, k + 1))
+    end do
+    t(:, 1:4) = 250.0_kind_phys
+    t(:, 5:6) = 285.0_kind_phys
+    lat(:) = 0.0_kind_phys
+    wght(:) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
+
+    ! Col 1: pure land, 12 km top (dchgz = 7 km, mid-range CG/IC regime)
+    cldtop(1) = 1
+    cldbot(1) = 6
+    landfrac(1) = 1.0_kind_phys
+    ocnfrac(1) = 0.0_kind_phys
+    ! Col 2: pure ocean, 12 km top
+    cldtop(2) = 1
+    cldbot(2) = 6
+    landfrac(2) = 0.0_kind_phys
+    ocnfrac(2) = 1.0_kind_phys
+    ! Col 3: mixed 60% land / 40% ocean, 12 km top
+    cldtop(3) = 1
+    cldbot(3) = 6
+    landfrac(3) = 0.6_kind_phys
+    ocnfrac(3) = 0.4_kind_phys
+    ! Col 4: pure land, shallower 10 km top (dchgz = 5 km < 5.5 km -> no CG)
+    cldtop(4) = 2
+    cldbot(4) = 6
+    landfrac(4) = 1.0_kind_phys
+    ocnfrac(4) = 0.0_kind_phys
+    ! Col 5: pure ocean, shallower 10 km top
+    cldtop(5) = 2
+    cldbot(5) = 6
+    landfrac(5) = 0.0_kind_phys
+    ocnfrac(5) = 1.0_kind_phys
+    ! Col 6: pure land, deep 20 km top (dchgz = 15 km > 14 km -> CG/IC plateau)
+    zi(6, 1) = 20000.0_kind_phys
+    zm(6, 1) = 15000.0_kind_phys
+    cldtop(6) = 1
+    cldbot(6) = 6
+    landfrac(6) = 1.0_kind_phys
+    ocnfrac(6) = 0.0_kind_phys
+    ! Col 7: pure land, deeper 23 km top (dchgz = 18 km > 14 km -> same plateau)
+    zi(7, 1) = 23000.0_kind_phys
+    zm(7, 1) = 16500.0_kind_phys
+    cldtop(7) = 1
+    cldbot(7) = 6
+    landfrac(7) = 1.0_kind_phys
+    ocnfrac(7) = 0.0_kind_phys
+
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_no, flash_freq, cld2grnd, cldhgt, &
+        dchgzone, cgic, flash_energy, glob_prod_no_col, errmsg, errflg)
+
+    @assertEqual(0, errflg)
+    @assertEqual('', errmsg)
+
+    ! Monotonicity with cloud top height over both land and ocean
+    @assertTrue(flash_freq(1) > flash_freq(4))
+    @assertTrue(flash_freq(6) > flash_freq(1))
+    @assertTrue(flash_freq(2) > flash_freq(5))
+
+    ! Mixed land/ocean flash rate is the convex combination of pure columns
+    mixed_expected = 0.6_kind_phys * flash_freq(1) + 0.4_kind_phys * flash_freq(2)
+    @assertEqual(mixed_expected, flash_freq(3), abs(mixed_expected) * 1.0e-13_kind_phys)
+    @assertEqual(0.6_kind_phys * cld2grnd(1), cld2grnd(3), abs(cld2grnd(1)) * 1.0e-13_kind_phys)
+
+    ! CG/IC bounds, land-only coupler export, and shallow/deep regimes
+    @assertTrue(all(cgic >= 0.0_kind_phys .and. cgic <= 1.0_kind_phys))
+    @assertTrue(cgic(1) > 0.0_kind_phys)
+    @assertTrue(cld2grnd(1) > 0.0_kind_phys)
+    @assertEqual(0.0_kind_phys, cld2grnd(2))
+    @assertEqual(0.0_kind_phys, cgic(4))
+    @assertEqual(0.0_kind_phys, cld2grnd(4))
+    @assertTrue(cgic(6) > 0.0_kind_phys)
+    @assertEqual(cgic(6), cgic(7))
+end subroutine test_flash_rate_monotonicity_and_surface_weighting
+
+! Verify that disabling NOx production (lght_no_prd_factor <= 0) zeroes all
+! NOx outputs while keeping flash-rate diagnostics identical to an active run.
+@test
+subroutine test_nox_disabled_preserves_flash_rates()
+    use funit
+    use ccpp_kinds,    only: kind_phys
+    use lightning_nox, only: calc_nox_prod, lightning_nox_init, lightning_nox_run
+
+    integer,         parameter :: ncol = 1, pver = 6
+    integer,         parameter :: ngcols = 48600
+    real(kind_phys), parameter :: pi = 3.14159265358979323846_kind_phys
+    real(kind_phys), parameter :: rearth = 6.37122e6_kind_phys
+    real(kind_phys), parameter :: rga = 1.0_kind_phys / 9.80616_kind_phys
+
+    real(kind_phys) :: phis(ncol), zm(ncol, pver), zi(ncol, pver + 1), t(ncol, pver)
+    integer         :: cldtop(ncol), cldbot(ncol)
+    real(kind_phys) :: landfrac(ncol), ocnfrac(ncol), lat(ncol), wght(ncol)
+    real(kind_phys) :: prod_on(ncol, pver), flash_on(ncol), cg_on(ncol)
+    real(kind_phys) :: cldhgt_on(ncol), dchg_on(ncol), cgic_on(ncol)
+    real(kind_phys) :: eng_on(ncol), glob_on(ncol)
+    real(kind_phys) :: prod_off(ncol, pver), flash_off(ncol), cg_off(ncol)
+    real(kind_phys) :: cldhgt_off(ncol), dchg_off(ncol), cgic_off(ncol)
+    real(kind_phys) :: eng_off(ncol), glob_off(ncol)
+    character(len=128) :: errmsg
+    integer :: errflg, k
+
+    phis(:) = 0.0_kind_phys
+    do k = 1, pver + 1
+        zi(:, k) = real(pver + 1 - k, kind_phys) * 2000.0_kind_phys
+    end do
+    do k = 1, pver
+        zm(:, k) = 0.5_kind_phys * (zi(:, k) + zi(:, k + 1))
+    end do
+    t(:, 1:4) = 250.0_kind_phys
+    t(:, 5:6) = 285.0_kind_phys
+    cldtop(1) = 1
+    cldbot(1) = 6
+    landfrac(1) = 1.0_kind_phys
+    ocnfrac(1) = 0.0_kind_phys
+    lat(1) = 0.0_kind_phys
+    wght(1) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
+
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+    @assertTrue(calc_nox_prod)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_on, flash_on, cg_on, cldhgt_on, &
+        dchg_on, cgic_on, eng_on, glob_on, errmsg, errflg)
+
+    call lightning_nox_init(.false., 6, 0.0_kind_phys, ngcols, pi, errmsg, errflg)
+    @assertEqual(0, errflg)
+    @assertFalse(calc_nox_prod)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_off, flash_off, cg_off, cldhgt_off, &
+        dchg_off, cgic_off, eng_off, glob_off, errmsg, errflg)
+
+    @assertEqual(0, errflg)
+    @assertEqual(flash_on, flash_off)
+    @assertEqual(cg_on, cg_off)
+    @assertEqual(cldhgt_on, cldhgt_off)
+    @assertEqual(dchg_on, dchg_off)
+    @assertEqual(cgic_on, cgic_off)
+    @assertEqual(0.0_kind_phys, eng_off(1))
+    @assertEqual(0.0_kind_phys, glob_off(1))
+    @assertEqual(0.0_kind_phys, maxval(abs(prod_off)))
+end subroutine test_nox_disabled_preserves_flash_rates
+
+! Verify vertical NOx redistribution on a non-uniform grid with layers straddling
+! profile bin boundaries: column NOx is conserved, zero NOx is placed above
+! cloud top, the three Pickering et al. (1998) regimes produce distinct
+! normalized profiles, and the midlatitude profile is symmetric in +/-lat.
+@test
+subroutine test_vertical_dist_conservation_and_regimes()
+    use funit
+    use ccpp_kinds,    only: kind_phys
+    use lightning_nox, only: lightning_nox_init, lightning_flash_rates, &
+                             lightning_no_vertical_dist
+
+    integer,         parameter :: ncol = 4, pver = 10
+    integer,         parameter :: ngcols = 48600
+    real(kind_phys), parameter :: pi = 3.14159265358979323846_kind_phys
+    real(kind_phys), parameter :: rearth = 6.37122e6_kind_phys
+    real(kind_phys), parameter :: m2cm = 100.0_kind_phys
+
+    ! Non-uniform interface heights [m], top-down, straddling 1 km vdist bins;
+    ! cloud top at k = 3 (12.6 km) leaves two clear layers above it.
+    real(kind_phys), parameter :: zi_profile(pver + 1) = [ &
+        18000.0_kind_phys, 15200.0_kind_phys, 12600.0_kind_phys, 10300.0_kind_phys, &
+         8100.0_kind_phys,  6250.0_kind_phys,  4400.0_kind_phys,  2750.0_kind_phys, &
+         1400.0_kind_phys,   550.0_kind_phys,     0.0_kind_phys ]
+
+    real(kind_phys) :: zmid(ncol, pver), zint(ncol, pver + 1), t(ncol, pver)
+    real(kind_phys) :: cldtop(ncol), cldbot(ncol)
+    real(kind_phys) :: landfrac(ncol), ocnfrac(ncol), lat(ncol), wght(ncol)
+    real(kind_phys) :: flash_freq(ncol), cld2grnd(ncol), cldhgt(ncol)
+    real(kind_phys) :: dchgzone(ncol), cgic(ncol), flash_energy(ncol)
+    real(kind_phys) :: prod_no_col(ncol), glob_prod_no_col(ncol)
+    real(kind_phys) :: prod_no(ncol, pver), dz_cm(pver)
+    real(kind_phys) :: norm_prof(ncol, pver), col_integral
+    character(len=128) :: errmsg
+    integer :: errflg, icol, k
+
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+    @assertEqual(0, errflg)
+
+    do k = 1, pver + 1
+        zint(:, k) = zi_profile(k)
+    end do
+    do k = 1, pver
+        zmid(:, k) = 0.5_kind_phys * (zint(:, k) + zint(:, k + 1))
+        dz_cm(k) = (zi_profile(k) - zi_profile(k + 1)) * m2cm
+    end do
+    t(:, 1:7) = 250.0_kind_phys
+    t(:, 8:10) = 285.0_kind_phys
+    cldtop(:) = 3.0_kind_phys
+    cldbot(:) = 10.0_kind_phys
+    wght(:) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
+
+    ! Col 1: midlatitude NH; Col 2: midlatitude SH (hemisphere symmetry)
+    lat(1) = 40.0_kind_phys * pi / 180.0_kind_phys
+    landfrac(1) = 1.0_kind_phys
+    ocnfrac(1) = 0.0_kind_phys
+    lat(2) = -40.0_kind_phys * pi / 180.0_kind_phys
+    landfrac(2) = 1.0_kind_phys
+    ocnfrac(2) = 0.0_kind_phys
+    ! Col 3: tropical marine
+    lat(3) = 10.0_kind_phys * pi / 180.0_kind_phys
+    landfrac(3) = 0.0_kind_phys
+    ocnfrac(3) = 1.0_kind_phys
+    ! Col 4: tropical continental
+    lat(4) = -10.0_kind_phys * pi / 180.0_kind_phys
+    landfrac(4) = 1.0_kind_phys
+    ocnfrac(4) = 0.0_kind_phys
+
+    call lightning_flash_rates(ncol, pver, rearth, t, zmid, zint, cldtop, cldbot, &
+        landfrac, ocnfrac, wght, flash_freq, cld2grnd, cldhgt, dchgzone, &
+        cgic, flash_energy, prod_no_col, glob_prod_no_col)
+    call lightning_no_vertical_dist(ncol, pver, cldtop, cldhgt, lat, landfrac, &
+        prod_no_col, zint, prod_no)
+
+    ! Non-negativity, zero NOx above cloud top, and exact column conservation
+    @assertTrue(all(prod_no >= 0.0_kind_phys))
+    @assertEqual(0.0_kind_phys, maxval(abs(prod_no(:, 1:2))))
+    do icol = 1, ncol
+        @assertTrue(prod_no_col(icol) > 0.0_kind_phys)
+        col_integral = sum(prod_no(icol, 3:pver) * dz_cm(3:pver))
+        @assertEqual(prod_no_col(icol), col_integral, prod_no_col(icol) * 1.0e-13_kind_phys)
+        norm_prof(icol, :) = prod_no(icol, :) * dz_cm(:) / prod_no_col(icol)
+    end do
+
+    ! Midlatitude NH and SH profiles match; the three regimes are distinct
+    @assertEqual(prod_no(1, :), prod_no(2, :))
+    @assertTrue(maxval(abs(norm_prof(1, :) - norm_prof(3, :))) > 1.0e-3_kind_phys)
+    @assertTrue(maxval(abs(norm_prof(1, :) - norm_prof(4, :))) > 1.0e-3_kind_phys)
+    @assertTrue(maxval(abs(norm_prof(3, :) - norm_prof(4, :))) > 1.0e-3_kind_phys)
+end subroutine test_vertical_dist_conservation_and_regimes
+
+! Verify that NOx production scales linearly with lght_no_prd_factor while
+! flash frequencies remain unaffected.
+@test
+subroutine test_scaling_factor_linearity()
+    use funit
+    use ccpp_kinds,    only: kind_phys
+    use lightning_nox, only: lightning_nox_init, lightning_nox_run
+
+    integer,         parameter :: ncol = 1, pver = 6
+    integer,         parameter :: ngcols = 48600
+    real(kind_phys), parameter :: pi = 3.14159265358979323846_kind_phys
+    real(kind_phys), parameter :: rearth = 6.37122e6_kind_phys
+    real(kind_phys), parameter :: rga = 1.0_kind_phys / 9.80616_kind_phys
+    real(kind_phys), parameter :: scale_fac = 1.8_kind_phys
+
+    real(kind_phys) :: phis(ncol), zm(ncol, pver), zi(ncol, pver + 1), t(ncol, pver)
+    integer         :: cldtop(ncol), cldbot(ncol)
+    real(kind_phys) :: landfrac(ncol), ocnfrac(ncol), lat(ncol), wght(ncol)
+    real(kind_phys) :: prod_no_1(ncol, pver), flash_1(ncol), cg_1(ncol)
+    real(kind_phys) :: prod_no_2(ncol, pver), flash_2(ncol), cg_2(ncol)
+    real(kind_phys) :: cldhgt(ncol), dchgzone(ncol), cgic(ncol)
+    real(kind_phys) :: flash_energy(ncol), glob_1(ncol), glob_2(ncol)
+    character(len=128) :: errmsg
+    integer :: errflg, k
+
+    phis(:) = 0.0_kind_phys
+    do k = 1, pver + 1
+        zi(:, k) = real(pver + 1 - k, kind_phys) * 2000.0_kind_phys
+    end do
+    do k = 1, pver
+        zm(:, k) = 0.5_kind_phys * (zi(:, k) + zi(:, k + 1))
+    end do
+    t(:, 1:4) = 250.0_kind_phys
+    t(:, 5:6) = 285.0_kind_phys
+    cldtop(1) = 1
+    cldbot(1) = 6
+    landfrac(1) = 1.0_kind_phys
+    ocnfrac(1) = 0.0_kind_phys
+    lat(1) = 0.0_kind_phys
+    wght(1) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
+
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_no_1, flash_1, cg_1, cldhgt, &
+        dchgzone, cgic, flash_energy, glob_1, errmsg, errflg)
+
+    call lightning_nox_init(.false., 6, scale_fac, ngcols, pi, errmsg, errflg)
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_no_2, flash_2, cg_2, cldhgt, &
+        dchgzone, cgic, flash_energy, glob_2, errmsg, errflg)
+
+    @assertEqual(flash_1, flash_2)
+    @assertEqual(cg_1, cg_2)
+    @assertEqual(scale_fac * glob_1, glob_2, abs(glob_2(1)) * 1.0e-13_kind_phys)
+    @assertEqual(scale_fac * prod_no_1, prod_no_2, maxval(abs(prod_no_2)) * 1.0e-13_kind_phys)
+end subroutine test_scaling_factor_linearity
+
+! Verify that inactive or warm-only (T > 273 K) convective columns produce zero
+! lightning and NOx, and that nonzero surface geopotential shifts cloud-top
+! height above sea level while preserving charging-zone depth.
+@test
+subroutine test_surface_geopotential_and_inactive_columns()
+    use funit
+    use ccpp_kinds,    only: kind_phys
+    use lightning_nox, only: lightning_nox_init, lightning_nox_run
+
+    integer,         parameter :: ncol = 5, pver = 6
+    integer,         parameter :: ngcols = 48600
+    real(kind_phys), parameter :: pi = 3.14159265358979323846_kind_phys
+    real(kind_phys), parameter :: rearth = 6.37122e6_kind_phys
+    real(kind_phys), parameter :: gravit = 9.80616_kind_phys
+    real(kind_phys), parameter :: rga = 1.0_kind_phys / gravit
+
+    real(kind_phys) :: phis(ncol), zm(ncol, pver), zi(ncol, pver + 1), t(ncol, pver)
+    integer         :: cldtop(ncol), cldbot(ncol)
+    real(kind_phys) :: landfrac(ncol), ocnfrac(ncol), lat(ncol), wght(ncol)
+    real(kind_phys) :: prod_no(ncol, pver), flash_freq(ncol), cld2grnd(ncol)
+    real(kind_phys) :: cldhgt(ncol), dchgzone(ncol), cgic(ncol)
+    real(kind_phys) :: flash_energy(ncol), glob_prod_no_col(ncol)
+    character(len=128) :: errmsg
+    integer :: errflg, k
+
+    call lightning_nox_init(.false., 6, 1.0_kind_phys, ngcols, pi, errmsg, errflg)
+
+    phis(:) = 0.0_kind_phys
+    do k = 1, pver + 1
+        zi(:, k) = real(pver + 1 - k, kind_phys) * 2000.0_kind_phys
+    end do
+    do k = 1, pver
+        zm(:, k) = 0.5_kind_phys * (zi(:, k) + zi(:, k + 1))
+    end do
+    t(:, 1:4) = 250.0_kind_phys
+    t(:, 5:6) = 285.0_kind_phys
+    landfrac(:) = 1.0_kind_phys
+    ocnfrac(:) = 0.0_kind_phys
+    lat(:) = 0.0_kind_phys
+    wght(:) = 4.0_kind_phys * pi / real(ngcols, kind_phys)
+
+    ! Col 1: no convection (cldtop == cldbot)
+    cldtop(1) = 6
+    cldbot(1) = 6
+    ! Col 2: invalid cloud top (cldtop == 0)
+    cldtop(2) = 0
+    cldbot(2) = 6
+    ! Col 3: warm cloud everywhere (T > 273 K -> no charging zone)
+    cldtop(3) = 1
+    cldbot(3) = 6
+    t(3, :) = 290.0_kind_phys
+    ! Col 4: sea-level reference column (phis = 0)
+    cldtop(4) = 1
+    cldbot(4) = 6
+    ! Col 5: same column shifted upward by 2 km surface elevation
+    cldtop(5) = 1
+    cldbot(5) = 6
+    phis(5) = 2000.0_kind_phys * gravit
+
+    call lightning_nox_run(ncol, pver, rga, rearth, phis, zm, zi, t, cldtop, cldbot, &
+        landfrac, ocnfrac, lat, wght, prod_no, flash_freq, cld2grnd, cldhgt, &
+        dchgzone, cgic, flash_energy, glob_prod_no_col, errmsg, errflg)
+
+    @assertEqual(0, errflg)
+
+    ! Inactive and warm-only columns must produce zero lightning and zero NOx
+    @assertEqual(0.0_kind_phys, maxval(abs(flash_freq(1:3))))
+    @assertEqual(0.0_kind_phys, maxval(abs(cld2grnd(1:3))))
+    @assertEqual(0.0_kind_phys, maxval(abs(prod_no(1:3, :))))
+
+    ! Elevated terrain raises cloud-top height by 2 km while preserving dchgzone
+    @assertEqual(cldhgt(4) + 2.0_kind_phys, cldhgt(5), 1.0e-12_kind_phys)
+    @assertEqual(dchgzone(4), dchgzone(5), 1.0e-12_kind_phys)
+    @assertTrue(flash_freq(5) > flash_freq(4))
+end subroutine test_surface_geopotential_and_inactive_columns

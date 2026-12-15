@@ -1,0 +1,108 @@
+[ccpp-table-properties]
+  name = lightning_nox_diagnostics
+  type = scheme
+  dependencies = ../lightning/lightning_nox.F90
+
+[ccpp-arg-table]
+  name = lightning_nox_diagnostics_init
+  type = scheme
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name = lightning_nox_diagnostics_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ mpicom ]
+  standard_name = mpi_communicator
+  units = index
+  type = integer
+  dimensions = ()
+  intent = in
+[ amIRoot ]
+  standard_name = flag_for_mpi_root
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ iulog ]
+  standard_name = log_output_unit
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ flash_freq ]
+  standard_name = lightning_flash_frequency
+  units = min-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ cldhgt ]
+  standard_name = convective_cloud_top_height_for_lightning
+  units = km
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ dchgzone ]
+  standard_name = depth_of_lightning_discharge_zone
+  units = km
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ cgic ]
+  standard_name = ratio_of_cloud_to_ground_to_intracloud_lightning_discharges
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ cld2grnd_flash_freq ]
+  standard_name = cloud_to_ground_lightning_flash_frequency_to_coupler
+  units = min-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ glob_prod_no_col ]
+  standard_name = column_integrated_nitric_oxide_production_rate_due_to_lightning
+  units = Tg yr-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ prod_no ]
+  standard_name = nitric_oxide_production_rate_due_to_lightning
+  units = molecules cm-3 s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension)
+  intent = in
+[ flash_energy ]
+  standard_name = lightning_flash_energy_dissipation_rate
+  units = J s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
