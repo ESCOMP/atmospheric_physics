@@ -21,20 +21,25 @@ contains
                    sadice, pumas_sadice, sadsnow, pumas_sadsnow, prect, pumas_prect, preci, pumas_preci,&
                    prec_evap, pumas_prec_evap, am_evap_st, pumas_am_evap_st, prec_prod, pumas_prec_prod,&
                    cmeice, pumas_cmeice, deffi, pumas_deffi, pgamrad, pumas_pgamrad, lamcrad,           &
-                   pumas_lamcrad, snowice_in_prec, pumas_snowice_in_prec, scaled_diam_snow,             &
-                   pumas_scaled_diam_snow, graupice_in_prec, pumas_graupice_in_prec,                    &
-                   numgraup_vol_in_prec, pumas_numgraup_vol_in_prec, scaled_diam_graup,                 &
+                   pumas_lamcrad, snowice, pumas_snowice, scaled_diam_snow,             &
+                   pumas_scaled_diam_snow, graupice, pumas_graupice,                    &
+                   numgraup_vol, pumas_numgraup_vol, scaled_diam_graup,                 &
                    pumas_scaled_diam_graup, lflx, pumas_lflx, iflx, pumas_iflx, gflx, pumas_gflx, rflx, &
-                   pumas_rflx, sflx, pumas_sflx, rainliq_in_prec, pumas_rainliq_in_prec, reff_rain,     &
+                   pumas_rflx, sflx, pumas_sflx, rainliq, pumas_rainliq, reff_rain,     &
                    pumas_reff_rain, reff_snow, pumas_reff_snow, reff_grau, pumas_reff_grau,             &
-                   numrain_vol_in_prec, pumas_numrain_vol_in_prec, numsnow_vol_in_prec,                 &
-                   pumas_numsnow_vol_in_prec, refl, pumas_refl, arefl, pumas_arefl, areflz, pumas_areflz,&
+                   numrain_vol, pumas_numrain_vol, numsnow_vol,                 &
+                   pumas_numsnow_vol, refl, pumas_refl, arefl, pumas_arefl, areflz, pumas_areflz,&
                    frefl, pumas_frefl, csrfl, pumas_csrfl, acsrfl, pumas_acsrfl, fcsrfl, pumas_fcsrfl,  &
                    refl10cm, pumas_refl10cm, reflz10cm, pumas_reflz10cm, rercld, pumas_rercld, ncai,    &
-                   pumas_ncai, ncal, pumas_ncal, rainliq, pumas_rainliq, snowice, pumas_snowice,        &
-                   numrain_vol, pumas_numrain_vol, numsnow_vol, pumas_numsnow_vol, diam_rain,           &
-                   pumas_diam_rain, diam_snow, pumas_diam_snow, graupice, pumas_graupice, numgraup_vol, &
-                   pumas_numgraup_vol, diam_graup, pumas_diam_graup, freq_graup, pumas_freq_graup,      &
+                   pumas_ncai, ncal, pumas_ncal,                                                        &
+                   rainliq_times_precip_frac, pumas_rainliq_times_precip_frac,                          &
+                   snowice_times_precip_frac, pumas_snowice_times_precip_frac,                          &
+                   numrain_vol_times_precip_frac, pumas_numrain_vol_times_precip_frac,                  &
+                   numsnow_vol_times_precip_frac, pumas_numsnow_vol_times_precip_frac,                  &
+                   diam_rain, pumas_diam_rain, diam_snow, pumas_diam_snow,                              &
+                   graupice_times_precip_frac, pumas_graupice_times_precip_frac,                        &
+                   numgraup_vol_times_precip_frac, pumas_numgraup_vol_times_precip_frac,                &
+                   diam_graup, pumas_diam_graup, freq_graup, pumas_freq_graup,                          &
                    freq_snow, pumas_freq_snow, freq_rain, pumas_freq_rain, frac_ice, pumas_frac_ice,    &
                    frac_cldliq_tend, pumas_frac_cldliq_tend, rain_evap, pumas_rain_evap,                &
                    do_cldice, do_cldliq, proc_rates, wsedl,                                             &
@@ -104,14 +109,14 @@ contains
     real(pumas_r8), intent(in) :: pumas_pgamrad(:, :)
     !microphysics cloud particle size distribution slope parameter (1)
     real(pumas_r8), intent(in) :: pumas_lamcrad(:, :)
-    !microphysics snow mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_snowice_in_prec(:, :)
+    !microphysics gridbox mean snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_snowice(:, :)
     !microphysics snow scaled diameter (m)
     real(pumas_r8), intent(in) :: pumas_scaled_diam_snow(:, :)
-    !microphysics graupel mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_graupice_in_prec(:, :)
-    !microphysics graupel number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), intent(in) :: pumas_numgraup_vol_in_prec(:, :)
+    !microphysics gridbox mean graupel water mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_graupice(:, :)
+    !microphysics gridbox mean graupel number concentration of new state (m-3)
+    real(pumas_r8), intent(in) :: pumas_numgraup_vol(:, :)
     !microphysics graupel scaled diameter (m)
     real(pumas_r8), intent(in) :: pumas_scaled_diam_graup(:, :)
     !microphysics cloud liquid sedimentation flux (kg m-2 s-1)
@@ -124,18 +129,18 @@ contains
     real(pumas_r8), intent(in) :: pumas_rflx(:, :)
     !microphysics snow sedimentation flux (kg m-2 s-1)
     real(pumas_r8), intent(in) :: pumas_sflx(:, :)
-    !microphysics rain mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_rainliq_in_prec(:, :)
+    !microphysics gridbox mean rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_rainliq(:, :)
     !microphysics effective radius of stratiform rain particle (um)
     real(pumas_r8), intent(in) :: pumas_reff_rain(:, :)
     !microphysics effective radius of stratiform snow particle (um)
     real(pumas_r8), intent(in) :: pumas_reff_snow(:, :)
     !microphysics effective radius of stratiform graupel particle (um)
     real(pumas_r8), intent(in) :: pumas_reff_grau(:, :)
-    !microphysics rain number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), intent(in) :: pumas_numrain_vol_in_prec(:, :)
-    !microphysics snow number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), intent(in) :: pumas_numsnow_vol_in_prec(:, :)
+    !microphysics gridbox mean rain number concentration of new state (m-3)
+    real(pumas_r8), intent(in) :: pumas_numrain_vol(:, :)
+    !microphysics gridbox mean snow number concentration of new state (m-3)
+    real(pumas_r8), intent(in) :: pumas_numsnow_vol(:, :)
     !microphysics analytic radar reflectivity at 94 GHz in precipitating fraction of gridcell (dBZ)
     real(pumas_r8), intent(in) :: pumas_refl(:, :)
     !microphysics analytic radar reflectivity at 94 GHz (dBZ)
@@ -160,22 +165,22 @@ contains
     real(pumas_r8), intent(in) :: pumas_ncai(:, :)
     !microphysics available cloud condensation nuclei number concentration of new state (m-3)
     real(pumas_r8), intent(in) :: pumas_ncal(:, :)
-    !microphysics rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_rainliq(:, :)
-    !microphysics snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_snowice(:, :)
-    !microphysics rain number concentration of new state (m-3)
-    real(pumas_r8), intent(in) :: pumas_numrain_vol(:, :)
-    !microphysics snow number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(pumas_r8), intent(in) :: pumas_numsnow_vol(:, :)
+    !microphysics product of gridbox mean rain mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_rainliq_times_precip_frac(:, :)
+    !microphysics product of gridbox mean snow mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_snowice_times_precip_frac(:, :)
+    !microphysics product of gridbox mean rain number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), intent(in) :: pumas_numrain_vol_times_precip_frac(:, :)
+    !microphysics product of gridbox mean snow number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), intent(in) :: pumas_numsnow_vol_times_precip_frac(:, :)
     !microphysics average diameter of stratiform rain particle (m)
     real(pumas_r8), intent(in) :: pumas_diam_rain(:, :)
     !microphysics average diameter of stratiform snow particle (m)
     real(pumas_r8), intent(in) :: pumas_diam_snow(:, :)
-    !microphysics graupel mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(pumas_r8), intent(in) :: pumas_graupice(:, :)
-    !microphysics graupel number concentration of new state (m-3)
-    real(pumas_r8), intent(in) :: pumas_numgraup_vol(:, :)
+    !microphysics product of gridbox mean graupel water mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(pumas_r8), intent(in) :: pumas_graupice_times_precip_frac(:, :)
+    !microphysics product of gridbox mean graupel number concentration and precipitating fraction of gridcell (m-3)
+    real(pumas_r8), intent(in) :: pumas_numgraup_vol_times_precip_frac(:, :)
     !microphysics average diameter of stratiform graupel particle (m)
     real(pumas_r8), intent(in) :: pumas_diam_graup(:, :)
     !microphysics fraction of gridcell with graupel (fraction)
@@ -245,14 +250,14 @@ contains
     real(kind_phys), intent(out) :: pgamrad(:, :)
     !cloud particle size distribution slope parameter (1)
     real(kind_phys), intent(out) :: lamcrad(:, :)
-    !snow mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(kind_phys), intent(out) :: snowice_in_prec(:, :)
+    !gridbox mean snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(kind_phys), intent(out) :: snowice(:, :)
     !snow scaled diameter (m)
     real(kind_phys), intent(out) :: scaled_diam_snow(:, :)
-    !graupel mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(kind_phys), intent(out) :: graupice_in_prec(:, :)
-    !graupel number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(kind_phys), intent(out) :: numgraup_vol_in_prec(:, :)
+    !gridbox mean graupel water mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(kind_phys), intent(out) :: graupice(:, :)
+    !gridbox mean graupel number concentration of new state (m-3)
+    real(kind_phys), intent(out) :: numgraup_vol(:, :)
     !graupel scaled diameter (m)
     real(kind_phys), intent(out) :: scaled_diam_graup(:, :)
     !cloud liquid sedimentation flux (kg m-2 s-1)
@@ -265,18 +270,18 @@ contains
     real(kind_phys), intent(out) :: rflx(:, :)
     !snow sedimentation flux (kg m-2 s-1)
     real(kind_phys), intent(out) :: sflx(:, :)
-    !rain mixing ratio wrt moist air and condensed water of new state in precipitating fraction of gridcell (kg kg-1)
-    real(kind_phys), intent(out) :: rainliq_in_prec(:, :)
+    !gridbox mean rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
+    real(kind_phys), intent(out) :: rainliq(:, :)
     !effective radius of stratiform rain particle (um)
     real(kind_phys), intent(out) :: reff_rain(:, :)
     !effective radius of stratiform snow particle (um)
     real(kind_phys), intent(out) :: reff_snow(:, :)
     !effective radius of stratiform graupel particle (um)
     real(kind_phys), intent(out) :: reff_grau(:, :)
-    !rain number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(kind_phys), intent(out) :: numrain_vol_in_prec(:, :)
-    !snow number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(kind_phys), intent(out) :: numsnow_vol_in_prec(:, :)
+    !gridbox mean rain number concentration of new state (m-3)
+    real(kind_phys), intent(out) :: numrain_vol(:, :)
+    !gridbox mean snow number concentration of new state (m-3)
+    real(kind_phys), intent(out) :: numsnow_vol(:, :)
     !analytic radar reflectivity at 94 GHz in precipitating fraction of gridcell (dBZ)
     real(kind_phys), intent(out) :: refl(:, :)
     !analytic radar reflectivity at 94 GHz (dBZ)
@@ -301,22 +306,22 @@ contains
     real(kind_phys), intent(out) :: ncai(:, :)
     !available cloud condensation nuclei number concentration of new state (m-3)
     real(kind_phys), intent(out) :: ncal(:, :)
-    !rain mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(kind_phys), intent(out) :: rainliq(:, :)
-    !snow mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(kind_phys), intent(out) :: snowice(:, :)
-    !rain number concentration of new state (m-3)
-    real(kind_phys), intent(out) :: numrain_vol(:, :)
-    !snow number concentration of new state in precipitating fraction of gridcell (m-3)
-    real(kind_phys), intent(out) :: numsnow_vol(:, :)
+    !product of gridbox mean rain mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(kind_phys), intent(out) :: rainliq_times_precip_frac(:, :)
+    !product of gridbox mean snow mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(kind_phys), intent(out) :: snowice_times_precip_frac(:, :)
+    !product of gridbox mean rain number concentration and precipitating fraction of gridcell (m-3)
+    real(kind_phys), intent(out) :: numrain_vol_times_precip_frac(:, :)
+    !product of gridbox mean snow number concentration and precipitating fraction of gridcell (m-3)
+    real(kind_phys), intent(out) :: numsnow_vol_times_precip_frac(:, :)
     !average diameter of stratiform rain particle (m)
     real(kind_phys), intent(out) :: diam_rain(:, :)
     !average diameter of stratiform snow particle (m)
     real(kind_phys), intent(out) :: diam_snow(:, :)
-    !graupel mixing ratio wrt moist air and condensed water of new state (kg kg-1)
-    real(kind_phys), intent(out) :: graupice(:, :)
-    !graupel number concentration of new state (m-3)
-    real(kind_phys), intent(out) :: numgraup_vol(:, :)
+    !product of gridbox mean graupel water mixing ratio and precipitating fraction of gridcell (kg kg-1)
+    real(kind_phys), intent(out) :: graupice_times_precip_frac(:, :)
+    !product of gridbox mean graupel number concentration and precipitating fraction of gridcell (m-3)
+    real(kind_phys), intent(out) :: numgraup_vol_times_precip_frac(:, :)
     !average diameter of stratiform graupel particle (m)
     real(kind_phys), intent(out) :: diam_graup(:, :)
     !fraction of gridcell with graupel (fraction)
@@ -406,22 +411,22 @@ contains
     deffi(:,trop_cloud_top_lev:)                = real(pumas_deffi(:ncol,:), kind_phys)
     pgamrad(:,trop_cloud_top_lev:)              = real(pumas_pgamrad(:ncol,:), kind_phys)
     lamcrad(:,trop_cloud_top_lev:)              = real(pumas_lamcrad(:ncol,:), kind_phys)
-    snowice_in_prec(:,trop_cloud_top_lev:)      = real(pumas_snowice_in_prec(:ncol,:), kind_phys)
+    snowice(:,trop_cloud_top_lev:)      = real(pumas_snowice(:ncol,:), kind_phys)
     scaled_diam_snow(:,trop_cloud_top_lev:)     = real(pumas_scaled_diam_snow(:ncol,:), kind_phys)*1.0e6_kind_phys
-    graupice_in_prec(:,trop_cloud_top_lev:)     = real(pumas_graupice_in_prec(:ncol,:), kind_phys)
-    numgraup_vol_in_prec(:,trop_cloud_top_lev:) = real(pumas_numgraup_vol_in_prec(:ncol,:), kind_phys)
+    graupice(:,trop_cloud_top_lev:)     = real(pumas_graupice(:ncol,:), kind_phys)
+    numgraup_vol(:,trop_cloud_top_lev:) = real(pumas_numgraup_vol(:ncol,:), kind_phys)
     scaled_diam_graup(:,trop_cloud_top_lev:)    = real(pumas_scaled_diam_graup(:ncol,:), kind_phys)
     lflx(:,trop_cloud_top_lev:)                 = real(pumas_lflx(:ncol,:), kind_phys)
     iflx(:,trop_cloud_top_lev:)                 = real(pumas_iflx(:ncol,:), kind_phys)
     gflx(:,trop_cloud_top_lev:)                 = real(pumas_gflx(:ncol,:), kind_phys)
     rflx(:,trop_cloud_top_lev:)                 = real(pumas_rflx(:ncol,:), kind_phys)
     sflx(:,trop_cloud_top_lev:)                 = real(pumas_sflx(:ncol,:), kind_phys)
-    rainliq_in_prec(:,trop_cloud_top_lev:)      = real(pumas_rainliq_in_prec(:ncol,:), kind_phys)
+    rainliq(:,trop_cloud_top_lev:)      = real(pumas_rainliq(:ncol,:), kind_phys)
     reff_rain(:,trop_cloud_top_lev:)            = real(pumas_reff_rain(:ncol,:), kind_phys)
     reff_snow(:,trop_cloud_top_lev:)            = real(pumas_reff_snow(:ncol,:), kind_phys)
     reff_grau(:,trop_cloud_top_lev:)            = real(pumas_reff_grau(:ncol,:), kind_phys)
-    numrain_vol_in_prec(:,trop_cloud_top_lev:)  = real(pumas_numrain_vol_in_prec(:ncol,:), kind_phys)
-    numsnow_vol_in_prec(:,trop_cloud_top_lev:)  = real(pumas_numsnow_vol_in_prec(:ncol,:), kind_phys)
+    numrain_vol(:,trop_cloud_top_lev:)  = real(pumas_numrain_vol(:ncol,:), kind_phys)
+    numsnow_vol(:,trop_cloud_top_lev:)  = real(pumas_numsnow_vol(:ncol,:), kind_phys)
     refl(:,trop_cloud_top_lev:)                 = real(pumas_refl(:ncol,:), kind_phys)
     arefl(:,trop_cloud_top_lev:)                = real(pumas_arefl(:ncol,:), kind_phys)
     areflz(:,trop_cloud_top_lev:)               = real(pumas_areflz(:ncol,:), kind_phys)
@@ -434,14 +439,14 @@ contains
     rercld(:,trop_cloud_top_lev:)               = real(pumas_rercld(:ncol,:), kind_phys)
     ncai(:,trop_cloud_top_lev:)                 = real(pumas_ncai(:ncol,:), kind_phys)
     ncal(:,trop_cloud_top_lev:)                 = real(pumas_ncal(:ncol,:), kind_phys)
-    rainliq(:,trop_cloud_top_lev:)              = real(pumas_rainliq(:ncol,:), kind_phys)
-    snowice(:,trop_cloud_top_lev:)              = real(pumas_snowice(:ncol,:), kind_phys)
-    numrain_vol(:,trop_cloud_top_lev:)          = real(pumas_numrain_vol(:ncol,:), kind_phys)
-    numsnow_vol(:,trop_cloud_top_lev:)          = real(pumas_numsnow_vol(:ncol,:), kind_phys)
+    rainliq_times_precip_frac(:,trop_cloud_top_lev:)              = real(pumas_rainliq_times_precip_frac(:ncol,:), kind_phys)
+    snowice_times_precip_frac(:,trop_cloud_top_lev:)              = real(pumas_snowice_times_precip_frac(:ncol,:), kind_phys)
+    numrain_vol_times_precip_frac(:,trop_cloud_top_lev:)          = real(pumas_numrain_vol_times_precip_frac(:ncol,:), kind_phys)
+    numsnow_vol_times_precip_frac(:,trop_cloud_top_lev:)          = real(pumas_numsnow_vol_times_precip_frac(:ncol,:), kind_phys)
     diam_rain(:,trop_cloud_top_lev:)            = real(pumas_diam_rain(:ncol,:), kind_phys)
     diam_snow(:,trop_cloud_top_lev:)            = real(pumas_diam_snow(:ncol,:), kind_phys)
-    graupice(:,trop_cloud_top_lev:)             = real(pumas_graupice(:ncol,:), kind_phys)
-    numgraup_vol(:,trop_cloud_top_lev:)         = real(pumas_numgraup_vol(:ncol,:), kind_phys)
+    graupice_times_precip_frac(:,trop_cloud_top_lev:)             = real(pumas_graupice_times_precip_frac(:ncol,:), kind_phys)
+    numgraup_vol_times_precip_frac(:,trop_cloud_top_lev:)         = real(pumas_numgraup_vol_times_precip_frac(:ncol,:), kind_phys)
     diam_graup(:,trop_cloud_top_lev:)           = real(pumas_diam_graup(:ncol,:), kind_phys)
     freq_graup(:,trop_cloud_top_lev:)           = real(pumas_freq_graup(:ncol,:), kind_phys)
     freq_snow(:,trop_cloud_top_lev:)            = real(pumas_freq_snow(:ncol,:), kind_phys)
@@ -477,22 +482,22 @@ contains
     deffi(:,:trop_cloud_top_lev-1)                = 0._kind_phys
     pgamrad(:,:trop_cloud_top_lev-1)              = 0._kind_phys
     lamcrad(:,:trop_cloud_top_lev-1)              = 0._kind_phys
-    snowice_in_prec(:,:trop_cloud_top_lev-1)      = 0._kind_phys
+    snowice(:,:trop_cloud_top_lev-1)      = 0._kind_phys
     scaled_diam_snow(:,:trop_cloud_top_lev-1)     = 0._kind_phys
-    graupice_in_prec(:,:trop_cloud_top_lev-1)     = 0._kind_phys
-    numgraup_vol_in_prec(:,:trop_cloud_top_lev-1) = 0._kind_phys
+    graupice(:,:trop_cloud_top_lev-1)     = 0._kind_phys
+    numgraup_vol(:,:trop_cloud_top_lev-1) = 0._kind_phys
     scaled_diam_graup(:,:trop_cloud_top_lev-1)    = 0._kind_phys
     lflx(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     iflx(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     gflx(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     rflx(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     sflx(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
-    rainliq_in_prec(:,:trop_cloud_top_lev-1)      = 0._kind_phys
+    rainliq(:,:trop_cloud_top_lev-1)      = 0._kind_phys
     reff_rain(:,:trop_cloud_top_lev-1)            = 0._kind_phys
     reff_snow(:,:trop_cloud_top_lev-1)            = 0._kind_phys
     reff_grau(:,:trop_cloud_top_lev-1)            = 0._kind_phys
-    numrain_vol_in_prec(:,:trop_cloud_top_lev-1)  = 0._kind_phys
-    numsnow_vol_in_prec(:,:trop_cloud_top_lev-1)  = 0._kind_phys
+    numrain_vol(:,:trop_cloud_top_lev-1)  = 0._kind_phys
+    numsnow_vol(:,:trop_cloud_top_lev-1)  = 0._kind_phys
     refl(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     arefl(:,:trop_cloud_top_lev-1)                = 0._kind_phys
     areflz(:,:trop_cloud_top_lev-1)               = 0._kind_phys
@@ -505,14 +510,14 @@ contains
     rercld(:,:trop_cloud_top_lev-1)               = 0._kind_phys
     ncai(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
     ncal(:,:trop_cloud_top_lev-1)                 = 0._kind_phys
-    rainliq(:,:trop_cloud_top_lev-1)              = 0._kind_phys
-    snowice(:,:trop_cloud_top_lev-1)              = 0._kind_phys
-    numrain_vol(:,:trop_cloud_top_lev-1)          = 0._kind_phys
-    numsnow_vol(:,:trop_cloud_top_lev-1)          = 0._kind_phys
+    rainliq_times_precip_frac(:,:trop_cloud_top_lev-1)              = 0._kind_phys
+    snowice_times_precip_frac(:,:trop_cloud_top_lev-1)              = 0._kind_phys
+    numrain_vol_times_precip_frac(:,:trop_cloud_top_lev-1)          = 0._kind_phys
+    numsnow_vol_times_precip_frac(:,:trop_cloud_top_lev-1)          = 0._kind_phys
     diam_rain(:,:trop_cloud_top_lev-1)            = 0._kind_phys
     diam_snow(:,:trop_cloud_top_lev-1)            = 0._kind_phys
-    graupice(:,:trop_cloud_top_lev-1)             = 0._kind_phys
-    numgraup_vol(:,:trop_cloud_top_lev-1)         = 0._kind_phys
+    graupice_times_precip_frac(:,:trop_cloud_top_lev-1)             = 0._kind_phys
+    numgraup_vol_times_precip_frac(:,:trop_cloud_top_lev-1)         = 0._kind_phys
     diam_graup(:,:trop_cloud_top_lev-1)           = 0._kind_phys
     freq_graup(:,:trop_cloud_top_lev-1)           = 0._kind_phys
     freq_snow(:,:trop_cloud_top_lev-1)            = 0._kind_phys
