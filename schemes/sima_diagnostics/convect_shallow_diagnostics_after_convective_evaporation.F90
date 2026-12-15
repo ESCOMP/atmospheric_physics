@@ -75,7 +75,7 @@ contains
     call history_add_field('EVAPQCM', &
          'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_'// &
          'due_to_convective_evaporation_due_to_shallow_convection', &
-         'lev', 'avg', 'K s-1')
+         'lev', 'avg', 'kg kg-1 s-1')
 
     ! For Hack only, the below quantities are modified after zm_conv_evap
     ! and are thus output in convect_shallow_diagnostics_after_convective_evaporation_run.
