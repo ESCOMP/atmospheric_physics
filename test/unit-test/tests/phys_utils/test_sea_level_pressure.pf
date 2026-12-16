@@ -1,0 +1,46 @@
+@test
+subroutine sea_level_pressure_at_sea_level()
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit  = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair    = 287.04_kind_phys
+    real(kind_phys), parameter :: pbot(1) = [100000._kind_phys]
+    real(kind_phys), parameter :: phis(1) = [0._kind_phys]
+    real(kind_phys), parameter :: ps(1)   = [101325._kind_phys]
+    real(kind_phys), parameter :: tbot(1) = [288._kind_phys]
+    real(kind_phys)            :: psl(1)
+
+    call calc_sea_level_pressure(1, gravit, rair, pbot, phis, ps, tbot, psl)
+
+    @assertEqual(ps(1), psl(1))
+end subroutine sea_level_pressure_at_sea_level
+
+@test
+subroutine sea_level_pressure_elevation_branches()
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair   = 287.04_kind_phys
+    ! Columns exercise: normal lapse, eq 14.1 (Tstar <= 290.5 < TT0),
+    ! eq 14.2 (Tstar > 290.5, TT0 > 290.5), and eq 14.3 (Tstar < 255 K).
+    real(kind_phys), parameter :: pbot(4) = [84000._kind_phys, 84000._kind_phys, 84000._kind_phys, 65000._kind_phys]
+    real(kind_phys), parameter :: phis(4) = [1500._kind_phys,  1500._kind_phys,  1500._kind_phys,  3500._kind_phys] * gravit
+    real(kind_phys), parameter :: ps(4)   = [85000._kind_phys, 85000._kind_phys, 85000._kind_phys, 66000._kind_phys]
+    real(kind_phys), parameter :: tbot(4) = [275._kind_phys,   285._kind_phys,   300._kind_phys,   240._kind_phys]
+    real(kind_phys)            :: psl(4)
+
+    call calc_sea_level_pressure(4, gravit, rair, pbot, phis, ps, tbot, psl)
+
+    @assertEqual(1.020398172830294e+05_kind_phys, psl(1), 1.e-9_kind_phys)
+    @assertEqual(1.015491841936381e+05_kind_phys, psl(2), 1.e-9_kind_phys)
+    @assertEqual(1.010903894922910e+05_kind_phys, psl(3), 1.e-9_kind_phys)
+    @assertEqual(1.047208090896673e+05_kind_phys, psl(4), 1.e-9_kind_phys)
+end subroutine sea_level_pressure_elevation_branches

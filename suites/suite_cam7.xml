@@ -136,6 +136,9 @@
   <!-- **********Physics after the coupler************  -->
   <group name="physics_after_coupler">
 
+    <!-- Surface diagnostics received from the coupler (CAM diag_surf) -->
+    <scheme>surface_coupling_import_diagnostics</scheme>
+
     <!--
       CLUBB emissions (not implemented)
     -->
@@ -249,8 +252,7 @@
       Cloud diagnostics part 1: (not implemented)
     -->
 
-    <!-- State diagnostics, and diagnostics derived from the state
-         (Z3/RELHUM/PSL; where CAM calls diag_phys_writeout) -->
+    <!-- State and derived diagnostics -->
     <scheme>sima_state_diagnostics</scheme>
     <scheme>sima_derived_diagnostics</scheme>
 

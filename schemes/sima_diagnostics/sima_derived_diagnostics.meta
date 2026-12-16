@@ -2,7 +2,7 @@
   name = sima_derived_diagnostics
   type = scheme
   dependencies = ../../to_be_ccppized/wv_saturation.F90
-  dependencies = ../utilities/sea_level_pressure.F90
+  dependencies = ../../phys_utils/sea_level_pressure.F90
 
 [ccpp-arg-table]
   name  = sima_derived_diagnostics_init
@@ -10,7 +10,7 @@
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none
-  type = character | kind = len=512
+  type = character | kind = len=*
   dimensions = ()
   intent = out
 [ errflg ]
@@ -87,7 +87,7 @@
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none
-  type = character | kind = len=512
+  type = character | kind = len=*
   dimensions = ()
   intent = out
 [ errflg ]

@@ -253,8 +253,7 @@
     <!-- RK6: save non-micro and non-macrophysical external advective forcings -->
     <scheme>rk_stratiform_save_qtlcwat</scheme>
 
-    <!-- State diagnostics, and diagnostics derived from the state
-         (Z3/RELHUM/PSL; where CAM calls diag_phys_writeout) -->
+    <!-- State and derived diagnostics -->
     <scheme>sima_state_diagnostics</scheme>
     <scheme>sima_derived_diagnostics</scheme>
 
@@ -337,11 +336,14 @@
          of the "before_coupler" group. -->
     <scheme>calc_dry_air_ideal_gas_density</scheme>
     <scheme>set_surface_coupling_vars</scheme>
-    <scheme>surface_coupling_diagnostics</scheme>
+    <scheme>surface_coupling_precip_diagnostics</scheme>
 
   </group>
 
   <group name="physics_after_coupler">
+
+    <!-- Surface diagnostics received from the coupler (CAM diag_surf) -->
+    <scheme>surface_coupling_import_diagnostics</scheme>
 
     <!--
       Chemistry and aerosols

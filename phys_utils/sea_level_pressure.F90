@@ -1,5 +1,3 @@
-! Sea level pressure reduction, shared by the surface coupling export
-! (set_surface_coupling_vars) and history diagnostics (sima_derived_diagnostics).
 module sea_level_pressure
 
   implicit none
@@ -9,14 +7,14 @@ module sea_level_pressure
 
 contains
 
-subroutine calc_sea_level_pressure(ncol, gravit, rair, pbot, phis, ps, tbot, psl)
+pure subroutine calc_sea_level_pressure(ncol, gravit, rair, pbot, phis, ps, tbot, psl)
 
 !-----------------------------------------------------------------------
 !
 ! Compute sea level pressure.
 !
 ! Uses ECMWF formulation Algorithm: See section 3.1.b in NCAR NT-396 "Vertical
-! Interpolation and Truncation of Model-Coordinate Data
+! Interpolation and Truncation of Model-Coordinate Data"
 !
 !-----------------------------------------------------------------------
 
@@ -24,7 +22,7 @@ subroutine calc_sea_level_pressure(ncol, gravit, rair, pbot, phis, ps, tbot, psl
   use ccpp_kinds, only: kind_phys
 
   !-----------------------------Arguments---------------------------------
-  integer , intent(in) :: ncol             ! longitude dimension
+  integer, intent(in) :: ncol               ! longitude dimension
 
   real(kind_phys), intent(in) :: gravit     ! Gravitational acceleration [m s-2]
   real(kind_phys), intent(in) :: rair       ! gas constant for dry air [J kg-1 K-1]
