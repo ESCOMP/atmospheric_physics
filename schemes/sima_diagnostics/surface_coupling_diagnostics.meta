@@ -1,7 +1,6 @@
 [ccpp-table-properties]
   name = surface_coupling_precip_diagnostics
   type = scheme
-  dependencies = ../../to_be_ccppized/wv_saturation.F90
 
 [ccpp-arg-table]
   name  = surface_coupling_precip_diagnostics_init

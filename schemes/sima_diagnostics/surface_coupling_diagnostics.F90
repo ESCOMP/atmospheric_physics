@@ -28,10 +28,15 @@ contains
     errmsg = ''
     errflg = 0
 
+    ! Convective precipitation rate (liq + ice)
     call history_add_field('PRECC',  'lwe_convective_precipitation_rate_at_surface', horiz_only, 'avg', 'm s-1')
+    ! Large-scale (stable) precipitation rate (liq + ice)
     call history_add_field('PRECL',  'lwe_large_scale_precipitation_rate_at_surface', horiz_only, 'avg', 'm s-1')
+    ! Total (convective and large-scale) precipitation rate (liq + ice)
     call history_add_field('PRECT',  'total_precipitation_rate_at_surface', horiz_only, 'avg', 'm s-1')
+    ! Convective snow rate (water equivalent)
     call history_add_field('PRECSC', 'lwe_convective_snowfall_rate_at_surface', horiz_only, 'avg', 'm s-1')
+    ! Large-scale (stable) snow rate (water equivalent)
     call history_add_field('PRECSL', 'lwe_snow_and_cloud_ice_precipitation_rate_at_surface_due_to_microphysics', &
                            horiz_only, 'avg', 'm s-1')
 
@@ -96,8 +101,6 @@ contains
     call history_add_field('TREFHT',   'air_temperature_at_2m_from_coupler', horiz_only, 'avg', 'K')
     call history_add_field('QREFHT',   'water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_at_2m_from_coupler', &
                            horiz_only, 'avg', 'kg kg-1')
-    call history_add_field('TREFHTMN', 'air_temperature_at_2m_from_coupler', horiz_only, 'min', 'K')
-    call history_add_field('TREFHTMX', 'air_temperature_at_2m_from_coupler', horiz_only, 'max', 'K')
     call history_add_field('U10',      'wind_speed_at_10m_from_coupler', horiz_only, 'avg', 'm s-1')
     call history_add_field('RHREFHT',  'relative_humidity_at_2m', horiz_only, 'avg', 'percent')
 
@@ -155,8 +158,6 @@ contains
     call history_out_field('TS',       ts)
     call history_out_field('TREFHT',   tref)
     call history_out_field('QREFHT',   qref)
-    call history_out_field('TREFHTMN', tref)
-    call history_out_field('TREFHTMX', tref)
     call history_out_field('U10',      u10)
 
     if (is_history_field_active('RHREFHT')) then

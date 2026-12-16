@@ -23,7 +23,7 @@ contains
 
     call history_add_field('Z3',     'geopotential_height (w.r.t mean sea level)', 'lev', 'avg', 'm')
     call history_add_field('RELHUM', 'relative_humidity', 'lev', 'avg', 'percent')
-    call history_add_field('PSL',    'air_pressure_at_sea_level', horiz_only, 'avg', 'Pa')
+    call history_add_field('PSL',    'air_pressure_at_mean_sea_level', horiz_only, 'avg', 'Pa')
 
   end subroutine sima_derived_diagnostics_init
 
@@ -76,8 +76,7 @@ contains
     end if
 
     if (is_history_field_active('PSL')) then
-      call calc_sea_level_pressure(ncol, gravit, rair, pmid(:, pver), phis, &
-                                   ps, t(:, pver), psl)
+      psl(:) = calc_sea_level_pressure(gravit, rair, pmid(:, pver), phis, ps, t(:, pver))
       call history_out_field('PSL', psl)
     end if
 

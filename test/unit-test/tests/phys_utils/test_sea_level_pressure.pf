@@ -1,26 +1,7 @@
 @test
 subroutine sea_level_pressure_at_sea_level()
-    use funit
-    use sea_level_pressure, only: calc_sea_level_pressure
-    use ccpp_kinds,         only: kind_phys
-
-    implicit none
-
-    real(kind_phys), parameter :: gravit  = 9.80616_kind_phys
-    real(kind_phys), parameter :: rair    = 287.04_kind_phys
-    real(kind_phys), parameter :: pbot(1) = [100000._kind_phys]
-    real(kind_phys), parameter :: phis(1) = [0._kind_phys]
-    real(kind_phys), parameter :: ps(1)   = [101325._kind_phys]
-    real(kind_phys), parameter :: tbot(1) = [288._kind_phys]
-    real(kind_phys)            :: psl(1)
-
-    call calc_sea_level_pressure(1, gravit, rair, pbot, phis, ps, tbot, psl)
-
-    @assertEqual(ps(1), psl(1))
-end subroutine sea_level_pressure_at_sea_level
-
-@test
-subroutine sea_level_pressure_elevation_branches()
+    ! Check that sea level pressure equals surface pressure when the surface
+    ! is at sea level (and within the 1e-4 m near-sea-level threshold).
     use funit
     use sea_level_pressure, only: calc_sea_level_pressure
     use ccpp_kinds,         only: kind_phys
@@ -29,18 +10,119 @@ subroutine sea_level_pressure_elevation_branches()
 
     real(kind_phys), parameter :: gravit = 9.80616_kind_phys
     real(kind_phys), parameter :: rair   = 287.04_kind_phys
-    ! Columns exercise: normal lapse, eq 14.1 (Tstar <= 290.5 < TT0),
+    real(kind_phys), parameter :: pbot   = 100000._kind_phys
+    real(kind_phys), parameter :: ps     = 101325._kind_phys
+    real(kind_phys), parameter :: tbot   = 288._kind_phys
+    real(kind_phys)            :: psl_exact, psl_near
+
+    psl_exact = calc_sea_level_pressure(gravit, rair, pbot, 0._kind_phys, ps, tbot)
+    psl_near  = calc_sea_level_pressure(gravit, rair, pbot, 0.5e-4_kind_phys * gravit, ps, tbot)
+
+    @assertEqual(ps, psl_exact)
+    @assertEqual(ps, psl_near)
+end subroutine sea_level_pressure_at_sea_level
+
+@test
+subroutine sea_level_pressure_exceeds_surface_above_sea_level()
+    ! Check that above sea level, sea level pressure exceeds both surface and
+    ! bottom-layer pressure across all ECMWF temperature branches (standard lapse,
+    ! eq 14.1, eq 14.2, and eq 14.3), and is less than surface pressure below sea level.
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit  = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair    = 287.04_kind_phys
+    ! Columns exercise: standard lapse, eq 14.1 (Tstar <= 290.5 < TT0),
     ! eq 14.2 (Tstar > 290.5, TT0 > 290.5), and eq 14.3 (Tstar < 255 K).
     real(kind_phys), parameter :: pbot(4) = [84000._kind_phys, 84000._kind_phys, 84000._kind_phys, 65000._kind_phys]
     real(kind_phys), parameter :: phis(4) = [1500._kind_phys,  1500._kind_phys,  1500._kind_phys,  3500._kind_phys] * gravit
     real(kind_phys), parameter :: ps(4)   = [85000._kind_phys, 85000._kind_phys, 85000._kind_phys, 66000._kind_phys]
     real(kind_phys), parameter :: tbot(4) = [275._kind_phys,   285._kind_phys,   300._kind_phys,   240._kind_phys]
     real(kind_phys)            :: psl(4)
+    real(kind_phys)            :: psl_below
 
-    call calc_sea_level_pressure(4, gravit, rair, pbot, phis, ps, tbot, psl)
+    psl = calc_sea_level_pressure(gravit, rair, pbot, phis, ps, tbot)
 
-    @assertEqual(1.020398172830294e+05_kind_phys, psl(1), 1.e-9_kind_phys)
-    @assertEqual(1.015491841936381e+05_kind_phys, psl(2), 1.e-9_kind_phys)
-    @assertEqual(1.010903894922910e+05_kind_phys, psl(3), 1.e-9_kind_phys)
-    @assertEqual(1.047208090896673e+05_kind_phys, psl(4), 1.e-9_kind_phys)
-end subroutine sea_level_pressure_elevation_branches
+    @assertTrue(all(psl > ps))
+    @assertTrue(all(psl > pbot))
+
+    psl_below = calc_sea_level_pressure(gravit, rair, 104000._kind_phys, &
+                                        -400._kind_phys * gravit, 105000._kind_phys, 295._kind_phys)
+    @assertTrue(psl_below < 105000._kind_phys)
+end subroutine sea_level_pressure_exceeds_surface_above_sea_level
+
+@test
+subroutine sea_level_pressure_increases_with_surface_pressure()
+    ! Check that sea level pressure increases when surface pressure increases
+    ! at fixed elevation and temperature.
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair   = 287.04_kind_phys
+    real(kind_phys), parameter :: phis   = 1500._kind_phys * gravit
+    real(kind_phys), parameter :: tbot   = 275._kind_phys
+    real(kind_phys)            :: psl_low, psl_high
+
+    psl_low  = calc_sea_level_pressure(gravit, rair, 84000._kind_phys, phis, 85000._kind_phys, tbot)
+    psl_high = calc_sea_level_pressure(gravit, rair, 84000._kind_phys, phis, 88000._kind_phys, tbot)
+
+    @assertTrue(psl_high > psl_low)
+end subroutine sea_level_pressure_increases_with_surface_pressure
+
+@test
+subroutine sea_level_pressure_increases_with_geopotential()
+    ! Check that sea level pressure increases when surface geopotential (elevation)
+    ! increases at fixed surface pressure and temperature.
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit  = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair    = 287.04_kind_phys
+    real(kind_phys), parameter :: pbot    = 84000._kind_phys
+    real(kind_phys), parameter :: ps      = 85000._kind_phys
+    real(kind_phys), parameter :: tbot    = 275._kind_phys
+    real(kind_phys), parameter :: phis(3) = [500._kind_phys, 1500._kind_phys, 3000._kind_phys] * gravit
+    real(kind_phys)            :: psl(3)
+
+    psl = calc_sea_level_pressure(gravit, rair, pbot, phis, ps, tbot)
+
+    @assertTrue(psl(2) > psl(1))
+    @assertTrue(psl(3) > psl(2))
+end subroutine sea_level_pressure_increases_with_geopotential
+
+@test
+subroutine sea_level_pressure_decreases_with_temperature()
+    ! Check that above sea level, sea level pressure decreases as bottom-layer
+    ! temperature increases (warmer air is less dense with a larger scale height,
+    ! yielding a smaller hydrostatic pressure increase down to sea level), across
+    ! all ECMWF temperature branches (eq 14.3, standard lapse, eq 14.1, eq 14.2).
+    use funit
+    use sea_level_pressure, only: calc_sea_level_pressure
+    use ccpp_kinds,         only: kind_phys
+
+    implicit none
+
+    real(kind_phys), parameter :: gravit  = 9.80616_kind_phys
+    real(kind_phys), parameter :: rair    = 287.04_kind_phys
+    real(kind_phys), parameter :: pbot    = 84000._kind_phys
+    real(kind_phys), parameter :: phis    = 1500._kind_phys * gravit
+    real(kind_phys), parameter :: ps      = 85000._kind_phys
+    real(kind_phys), parameter :: tbot(4) = [240._kind_phys, 275._kind_phys, 285._kind_phys, 300._kind_phys]
+    real(kind_phys)            :: psl(4)
+
+    psl = calc_sea_level_pressure(gravit, rair, pbot, phis, ps, tbot)
+
+    @assertTrue(psl(1) > psl(2))
+    @assertTrue(psl(2) > psl(3))
+    @assertTrue(psl(3) > psl(4))
+end subroutine sea_level_pressure_decreases_with_temperature

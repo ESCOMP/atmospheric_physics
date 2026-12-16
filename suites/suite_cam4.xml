@@ -342,7 +342,7 @@
 
   <group name="physics_after_coupler">
 
-    <!-- Surface diagnostics received from the coupler (CAM diag_surf) -->
+    <!-- Surface diagnostics received from the coupler -->
     <scheme>surface_coupling_import_diagnostics</scheme>
 
     <!--
