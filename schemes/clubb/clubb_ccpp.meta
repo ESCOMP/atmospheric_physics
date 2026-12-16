@@ -1977,6 +1977,13 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = out
+[ meltpt_temp ]
+  standard_name = temperature_above_which_detrained_convective_condensate_is_liquid_for_clubb
+  long_name = temperature above which detrained convective condensate is all liquid (CAM clubb_intr: meltpt_temp)
+  units = K
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = out
 [ cnst_type ]
   standard_name = ccpp_constituent_mixing_ratio_type
   long_name = constituent mixing ratio type ('wet' or 'dry')

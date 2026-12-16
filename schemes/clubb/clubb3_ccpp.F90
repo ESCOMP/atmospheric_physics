@@ -97,16 +97,30 @@ contains
     character(len=*), intent(out) :: errmsg
     integer, intent(out) :: errflg
 
+    real(kind_phys) :: state_q_dry(ncol, pver, pcnst) ! constituents, wet ones converted to dry
+    integer :: m
+
+    ! CAM calls clubb3_run with its CLUBB state copy, whose wet constituents are
+    ! dry mixing ratios (set_wet_to_dry). The suite has applied the clubb1/clubb2
+    ! tendencies (converted to the wet basis) to the state, so converting the
+    ! state back to dry gives the same values.
+    state_q_dry(:,:,:) = state_q(:ncol,:,:)
+    do m = 1, pcnst
+      if (cnst_type(m) == 'wet') then
+        state_q_dry(:,:,m) = state_q(:ncol,:,m) * state_pdel(:ncol,:) / state_pdeldry(:ncol,:)
+      end if
+    end do
+
     call clubb3_run( &
          ncol=ncol, pver=pver, pverp=pverp, pcnst=pcnst, top_lev=top_lev, ixq=ixq,  &
          ixcldice=ixcldice, ixcldliq=ixcldliq, ixnumice=ixnumice, rhminis_const=rhminis_const,  &
          rhmaxis_const=rhmaxis_const, rhmini_const=rhmini_const, rhmaxi_const=rhmaxi_const,  &
          rhminl_const=rhminl_const, rhminl_adj_land_const=rhminl_adj_land_const,  &
          rhminh_const=rhminh_const, dp1=dp1, dp2=dp2, zvir=zvir, rair=rair, cpair=cpair,  &
-         gravit=gravit, karman=karman, state_t=state_t, state_q=state_q, state_pmid=state_pmid,  &
+         gravit=gravit, karman=karman, state_t=state_t, state_q=state_q_dry, state_pmid=state_pmid,  &
          state_pdel=state_pdel, state_pdeldry=state_pdeldry, state_zm=state_zm, state_zi=state_zi,  &
          state_u=state_u, state_v=state_v, state_exner=state_exner, landfrac=landfrac,  &
-         snowhland=snowhland, wsx=wsx, wsy=wsy, shf=shf, cflx=cflx, ptend_q=ptend_q,  &
+         snowhland=snowhland, wsx=wsx, wsy=wsy, shf=shf, cflx=cflx(:, ixq:ixq), ptend_q=ptend_q,  &
          rcm=rcm(:, top_lev:pver), cloud_frac=cloud_frac(:, top_lev:pver), cmfmc=cmfmc,  &
          single_column=single_column, scm_cambfb_mode=scm_cambfb_mode, lq=lq, cnst_type=cnst_type,  &
          scm_clubb_iop_name=scm_clubb_iop_name, subcol_scheme=subcol_scheme,  &

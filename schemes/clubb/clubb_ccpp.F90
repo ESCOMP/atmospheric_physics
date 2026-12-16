@@ -17,7 +17,7 @@ module clubb_ccpp
        sclr_idx_type, grid, pdf_parameter, implicit_coefs_terms, nparams, &
        set_default_clubb_config_flags_api, initialize_clubb_config_flags_type_api, &
        init_pdf_params_api, init_pdf_implicit_coefs_terms_api, &
-       iiPDF_new, iiPDF_new_hybrid, w_tol_sqd, rt_tol, thl_tol
+       iiPDF_new, iiPDF_new_hybrid
   use clubb,            only: clubb_setup_init, clubb1_run
   use ccpp_scheme_utils, only: ccpp_constituent_index
   use ccpp_constituent_prop_mod, only: ccpp_constituent_prop_ptr_t, int_unassigned
@@ -52,6 +52,13 @@ module clubb_ccpp
   type(pdf_parameter)        :: pdf_params
   type(pdf_parameter)        :: pdf_params_zm
   type(implicit_coefs_terms) :: pdf_implicit_coefs_terms
+
+  ! True until the first call of clubb_ccpp_run in this run. CAM keeps
+  ! pdf_params_zm in memory between steps and reloads it from the pdf_zm_*
+  ! physics-buffer fields only on a restart. CAM-SIMA reads those fields from
+  ! the initial, restart or snapshot file, so reload them on the first call of
+  ! any run. (On a cold start they are zero, as init_pdf_params_api sets them.)
+  logical :: first_run_call = .true.
 
   ! ---------------------------------------------------------------------------
   ! CLUBB+MF state. In CAM these are physics-buffer fields, added only when
@@ -942,8 +949,8 @@ contains
                             vpwp_clubb_gw_pbuf, thlp2_clubb_gw_pbuf, wpthlp_clubb_gw_pbuf, clubbtop_pbuf, &
                             prec_dp_pbuf, snow_dp_pbuf, rprddp, mf_cloudfrac_output, mf_qc_output, area, &
                             const_props, cldliq_adv, cldice_adv, numliq_adv, numice_adv, ixnumliq, &
-                            ixnumice, det_s, det_ice, cnst_type, subcol_scheme, scheme_name, errmsg, &
-                            errflg)
+                            ixnumice, det_s, det_ice, meltpt_temp, cnst_type, subcol_scheme, scheme_name, &
+                            errmsg, errflg)
 
     integer, intent(in) :: ncol
     integer, intent(in) :: iam
@@ -1081,6 +1088,7 @@ contains
     integer, intent(out) :: ixnumice
     real(kind_phys), intent(out) :: det_s(:)
     real(kind_phys), intent(out) :: det_ice(:)
+    real(kind_phys), intent(out) :: meltpt_temp
     character(len=3), intent(out) :: cnst_type(:)
     character(len=16), intent(out) :: subcol_scheme
     character(len=64), intent(out) :: scheme_name
@@ -1213,6 +1221,8 @@ contains
     logical :: const_is_dry
     integer :: i, k, m
     integer :: clubbtop_int(ncol)   ! integer copy of clubbtop_pbuf (registry stores it as real)
+    logical :: restore_pdf_params_zm ! reload pdf_params_zm from the pdf_zm_* fields
+    real(kind_phys) :: state_q_dry(ncol, pver, pcnst) ! constituents, wet ones converted to dry
 
     errmsg = ''
     errflg = 0
@@ -1227,6 +1237,10 @@ contains
     end if
 
     scheme_name = 'clubb'
+
+    ! Temperature above which clubb2 detrains convective condensate as all liquid
+    ! (CAM clubb_intr parameter meltpt_temp; not the freezing point of water)
+    meltpt_temp = 268.15_kind_phys
 
     ! Constants that clubb3 also needs
     single_column      = single_column_c
@@ -1267,6 +1281,16 @@ contains
         cnst_type(m) = 'dry'
       else
         cnst_type(m) = 'wet'
+      end if
+    end do
+
+    ! CAM's clubb_tend_cam calls clubb1_run with a copy of the state in which
+    ! the wet-type constituents are converted to dry mixing ratios
+    ! (set_wet_to_dry(state_loc, convert_cnst_type='wet')). Do the same here.
+    state_q_dry(:,:,:) = state_q(:ncol,:,:)
+    do m = 1, pcnst
+      if (cnst_type(m) == 'wet') then
+        state_q_dry(:,:,m) = state_q(:ncol,:,m) * state_pdel(:ncol,:) / state_pdeldry(:ncol,:)
       end if
     end do
 
@@ -1414,76 +1438,31 @@ contains
       end if
     end if
 
-    ! First-step values of the CLUBB moments (CAM: clubb_ini_cam). The registry
-    ! variables start at zero; like CAM, set them here on the first step,
-    ! overriding any values read from the initial-conditions file.
-    if (first_step .and. macmic_it == 1) then
-      wp2_pbuf(:ncol,:) = w_tol_sqd
-      wp3_pbuf(:ncol,:) = 0._kind_phys
-      wpthlp_pbuf(:ncol,:) = 0._kind_phys
-      wprtp_pbuf(:ncol,:) = 0._kind_phys
-      rtpthlp_pbuf(:ncol,:) = 0._kind_phys
-      rtp2_pbuf(:ncol,:) = rt_tol**2
-      thlp2_pbuf(:ncol,:) = thl_tol**2
-      rtp3_pbuf(:ncol,:) = 0._kind_phys
-      thlp3_pbuf(:ncol,:) = 0._kind_phys
-      up2_pbuf(:ncol,:) = w_tol_sqd
-      vp2_pbuf(:ncol,:) = w_tol_sqd
-      up3_pbuf(:ncol,:) = 0._kind_phys
-      vp3_pbuf(:ncol,:) = 0._kind_phys
-      upwp_pbuf(:ncol,:) = 0._kind_phys
-      vpwp_pbuf(:ncol,:) = 0._kind_phys
-      wpthvp_pbuf(:ncol,:) = 0._kind_phys
-      wp2thvp_pbuf(:ncol,:) = 0._kind_phys
-      wp2up_pbuf(:ncol,:) = 0._kind_phys
-      rtpthvp_pbuf(:ncol,:) = 0._kind_phys
-      thlpthvp_pbuf(:ncol,:) = 0._kind_phys
-      pdf_zm_w_1_pbuf(:ncol,:) = 0._kind_phys
-      pdf_zm_w_2_pbuf(:ncol,:) = 0._kind_phys
-      pdf_zm_varnce_w_1_pbuf(:ncol,:) = 0._kind_phys
-      pdf_zm_varnce_w_2_pbuf(:ncol,:) = 0._kind_phys
-      pdf_zm_mixt_frac_pbuf(:ncol,:) = 0._kind_phys
-      wp2rtp_pbuf(:ncol,:) = 0._kind_phys
-      wp2thlp_pbuf(:ncol,:) = 0._kind_phys
-      uprcp_pbuf(:ncol,:) = 0._kind_phys
-      vprcp_pbuf(:ncol,:) = 0._kind_phys
-      rc_coef_zm_pbuf(:ncol,:) = 0._kind_phys
-      wp4_pbuf(:ncol,:) = 0._kind_phys
-      wpup2_pbuf(:ncol,:) = 0._kind_phys
-      wpvp2_pbuf(:ncol,:) = 0._kind_phys
-      wp2up2_pbuf(:ncol,:) = 0._kind_phys
-      wp2vp2_pbuf(:ncol,:) = 0._kind_phys
-      ice_supersat_frac_pbuf(:ncol,:) = 0._kind_phys
-      rtp2_mc_zt_pbuf(:ncol,:) = 0._kind_phys
-      thlp2_mc_zt_pbuf(:ncol,:) = 0._kind_phys
-      wprtp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
-      wpthlp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
-      rtpthlp_mc_zt_pbuf(:ncol,:) = 0._kind_phys
-    end if
-
     clubbtop_int(:) = nint(clubbtop_pbuf(:ncol))
+    restore_pdf_params_zm = first_restart_step .or. first_run_call
+    first_run_call = .false.
 
     call clubb1_run( &
          ncol=ncol, iam=iam, nstep=nstep, lat=lat, lon=lon, hdtime=hdtime, pver=pver, pverp=pverp,  &
          pcnst=pcnst, clubb_timestep=clubb_timestep, nzt_clubb=nzt_clubb, nzm_clubb=nzm_clubb,  &
          sclr_dim=sclr_dim, edsclr_dim=edsclr_dim, hydromet_dim=hydromet_dim,  &
          stats_metadata=stats_metadata, hm_metadata=hm_metadata, clubb_do_adv=clubb_do_adv,  &
-         first_step=first_step, first_restart_step=first_restart_step, single_column=single_column,  &
-         scm_cambfb_mode=scm_cambfb_mode, scm_clubb_iop_name=scm_clubb_iop_name,  &
-         shr_const_karman=shr_const_karman, shr_const_pi=shr_const_pi, shr_const_g=shr_const_g,  &
-         omega_const=omega_const, theta0=theta0, macmic_it=macmic_it, top_lev=top_lev,  &
-         rtpthlp_const=rtpthlp_const, wpthlp_const=wpthlp_const, wprtp_const=wprtp_const,  &
-         sclr_tol=sclr_tol, ts_nudge=ts_nudge, rtm_min=rtm_min,  &
-         rtm_nudge_max_altitude=rtm_nudge_max_altitude, wp3_const=wp3_const,  &
+         first_step=first_step, first_restart_step=restore_pdf_params_zm,  &
+         single_column=single_column, scm_cambfb_mode=scm_cambfb_mode,  &
+         scm_clubb_iop_name=scm_clubb_iop_name, shr_const_karman=shr_const_karman,  &
+         shr_const_pi=shr_const_pi, shr_const_g=shr_const_g, omega_const=omega_const, theta0=theta0,  &
+         macmic_it=macmic_it, top_lev=top_lev, rtpthlp_const=rtpthlp_const,  &
+         wpthlp_const=wpthlp_const, wprtp_const=wprtp_const, sclr_tol=sclr_tol, ts_nudge=ts_nudge,  &
+         rtm_min=rtm_min, rtm_nudge_max_altitude=rtm_nudge_max_altitude, wp3_const=wp3_const,  &
          cld_macmic_num_steps=cld_macmic_num_steps, clubb_params_single_col=clubb_params_single_col,  &
          cpair=cpair, cpairv=cpairv, rair=rair, inv_p0_clubb=inv_p0_clubb, rairv=rairv, zvir=zvir,  &
          latvap=latvap, latice=latice, h2otrip=h2otrip, rga=rga, gravit=shr_const_g,  &
          clubb_rnevap_effic=clubb_rnevap_effic, do_cldcool=do_cldcool, do_rainturb=do_rainturb,  &
          l_implemented=l_implemented, grid_type=grid_type, lq=clubb_lq, deep_scheme=deep_scheme,  &
-         state_q=state_q, state_t=state_t, state_pmid=state_pmid, state_zm=state_zm,  &
+         state_q=state_q_dry, state_t=state_t, state_pmid=state_pmid, state_zm=state_zm,  &
          state_phis=state_phis, state_pdel=state_pdel, state_pdeldry=state_pdeldry,  &
          state_exner=state_exner, state_pint=state_pint, state_zi=state_zi, state_omega=state_omega,  &
-         wsx=wsx, wsy=wsy, cflx=cflx, shf=shf, landfrac=landfrac, ts=ts, tpert=tpert,  &
+         wsx=wsx, wsy=wsy, cflx=cflx(:, ixq:ixq), shf=shf, landfrac=landfrac, ts=ts, tpert=tpert,  &
          sclr_idx=sclr_idx, clubb_l_ascending_grid=clubb_l_ascending_grid,  &
          clubb_do_energyfix=clubb_do_energyfix, ixq=ixq, ixcldliq=ixcldliq, ixcldice=ixcldice,  &
          ixrtpthlp=ixrtpthlp, ixwpthlp=ixwpthlp, ixwprtp=ixwprtp, ixwp3=ixwp3, ixwp2=ixwp2,  &

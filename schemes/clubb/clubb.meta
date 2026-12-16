@@ -73,8 +73,8 @@
   dimensions = ()
   intent = in
 [ meltpt_temp ]
-  standard_name = freezing_point_of_water
-  long_name = melting point of water
+  standard_name = temperature_above_which_detrained_convective_condensate_is_liquid_for_clubb
+  long_name = temperature above which detrained convective condensate is all liquid (CAM clubb_intr: meltpt_temp)
   units = K
   type = real | kind = kind_phys
   dimensions = ()
