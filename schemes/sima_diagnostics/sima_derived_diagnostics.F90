@@ -21,7 +21,7 @@ contains
     errmsg = ''
     errflg = 0
 
-    call history_add_field('Z3',     'geopotential_height_wrt_sea_level', 'lev', 'avg', 'm')
+    call history_add_field('Z3',     'geopotential_height (w.r.t mean sea level)', 'lev', 'avg', 'm')
     call history_add_field('RELHUM', 'relative_humidity', 'lev', 'avg', 'percent')
     call history_add_field('PSL',    'air_pressure_at_sea_level', horiz_only, 'avg', 'Pa')
 

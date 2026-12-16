@@ -1,7 +1,7 @@
 ! Surface coupling diagnostics:
 ! - surface_coupling_precip_diagnostics: surface precipitation rates exported to the coupler.
 ! - surface_coupling_import_diagnostics: surface fluxes, near-surface state, and area fractions
-!   received from the coupler (place at the start of physics_after_coupler, as in CAM diag_surf).
+!   received from the coupler (place at the start of the physics_after_coupler group).
 module surface_coupling_diagnostics
   implicit none
   private

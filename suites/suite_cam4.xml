@@ -253,7 +253,7 @@
     <!-- RK6: save non-micro and non-macrophysical external advective forcings -->
     <scheme>rk_stratiform_save_qtlcwat</scheme>
 
-    <!-- State and derived diagnostics -->
+    <!-- State and state-derived diagnostics -->
     <scheme>sima_state_diagnostics</scheme>
     <scheme>sima_derived_diagnostics</scheme>
 

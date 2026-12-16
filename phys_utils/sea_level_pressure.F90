@@ -15,6 +15,7 @@ pure subroutine calc_sea_level_pressure(ncol, gravit, rair, pbot, phis, ps, tbot
 !
 ! Uses ECMWF formulation Algorithm: See section 3.1.b in NCAR NT-396 "Vertical
 ! Interpolation and Truncation of Model-Coordinate Data"
+! DOI: 10.5065/D6HX19NH
 !
 !-----------------------------------------------------------------------
 
