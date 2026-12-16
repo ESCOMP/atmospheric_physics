@@ -10,8 +10,6 @@ module rrtmgp_sw_cloud_optics
 ! CAM and RRTMGP arrays.   
 !--------------------------------------------------------------------------------
 
-use radiation_utils, only: rrtmg_to_rrtmgp_swbands
-
 implicit none
 private
 save
@@ -37,6 +35,7 @@ subroutine rrtmgp_sw_cloud_optics_run(dosw, ncol, pver, ktopcam, ktoprad,  nswgp
    use rrtmgp_cloud_optics_setup, only: ext_sw_ice, asm_sw_ice, ssa_sw_ice
    use rrtmgp_cloud_optics_setup, only: liq_cld_optics, ice_cld_optics
    use ccpp_kinds,                only: kind_phys
+   use radiation_utils,           only: rrtmg_to_rrtmgp_swbands
 
    ! Compute combined cloud optical properties.
 
@@ -203,8 +202,7 @@ subroutine rrtmgp_sw_cloud_optics_run(dosw, ncol, pver, ktopcam, ktoprad,  nswgp
 
    ! add in graupel
    if (do_graupel) then
-      ! grau_tau is still in dataset (RRTMG) band order here, so the large-tau
-      ! warning inside needs the diagnostic band index mapped from solver order.
+      ! grau_tau is still in RRTMG dataset order here; map idx_sw_diag for the tau > 100 warning.
       call get_grau_optics_sw(ncol, pver, nswbands, tiny_in, g_d_eff, ext_sw_ice, asm_sw_ice, ssa_sw_ice, &
                               iulog, icgrauwpth, degrau, rrtmg_to_rrtmgp_swbands(idx_sw_diag), &
                               grau_tau, grau_tau_w, grau_tau_w_g, sw_tau_w_f)
@@ -502,7 +500,7 @@ end subroutine gam_liquid_sw
 subroutine slingo_liq_optics_sw(ncol, pver, nswbands, cldn, rel, iclwpth, liq_tau, liq_tau_w, liq_tau_w_g, liq_tau_w_f, errmsg, errflg)
    ! Slingo (1989) (https://doi.org/10.1175/1520-0469(1989)046<1419:AGPFTS>2.0.CO;2) shortwave liquid cloud optics,
    ! using the in-cloud liquid water path.
-   use radiation_utils, only: get_sw_spectral_boundaries_ccpp
+   use radiation_utils, only: get_sw_spectral_boundaries_ccpp, rrtmg_to_rrtmgp_swbands
    use ccpp_kinds,      only: kind_phys
 
    integer, intent(in)  :: ncol
@@ -635,7 +633,7 @@ end subroutine slingo_liq_optics_sw
 subroutine ec_ice_optics_sw(ncol, pver, nswbands, cldn, rei, iciwpth, ice_tau, ice_tau_w, ice_tau_w_g, ice_tau_w_f, errmsg, errflg)
    ! Ebert and Curry (1992) (https://doi.org/10.1029/91JD02472) shortwave ice cloud optics,
    ! using the in-cloud ice water path.
-   use radiation_utils, only: get_sw_spectral_boundaries_ccpp
+   use radiation_utils, only: get_sw_spectral_boundaries_ccpp, rrtmg_to_rrtmgp_swbands
    use ccpp_kinds,      only: kind_phys
 
    integer, intent(in)  :: ncol

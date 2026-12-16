@@ -166,7 +166,7 @@ contains
     integer,            intent(in)  :: nlwbands        ! number of LW bands [count]
     integer,            intent(in)  :: top_lev         ! top level for aerosol model [index]
     real(kind_phys),    intent(in)  :: rga
-    integer,            intent(in)  :: idx_sw_diag     ! index of SW diagnostic band, in RRTMGP solver band order [index]
+    integer,            intent(in)  :: idx_sw_diag     ! SW diagnostic band index (RRTMGP solver order) [index]
     integer,            intent(in)  :: num_bulk_aer    ! number of bulk aerosol constituents in climate list [count]
     real(kind_phys),    intent(in)  :: relh(:, :)      ! relative humidity [fraction]
     real(kind_phys),    intent(in)  :: pdeldry(:, :)   ! dry air pressure thickness [Pa]
@@ -256,16 +256,12 @@ contains
     real(kind_phys) :: scath2o_d, absh2o_d, sumscat_d, sumabs_d, sumhygro_d
     real(kind_phys) :: dopaer_d, palb_d, aodc_d
 
-    ! SW diagnostic band index in the dataset (RRTMG) band order
-    integer :: idx_sw_diag_dataset
+    integer :: idx_sw_diag_dataset  ! SW diagnostic band index in RRTMG dataset order
 
     errmsg = ''
     errflg = 0
 
-    ! idx_sw_diag is in RRTMGP solver band order, but every SW optics array in
-    ! this scheme (specrefindex, crefwsw, tau_bin/ssa_bin, aer_tau) is in the
-    ! RRTMG band order of the optics datasets; the reorder to solver order only
-    ! happens downstream in rrtmgp_sw_aerosols.  Map the index before any lookup.
+    ! Optics arrays here stay in RRTMG dataset order (reordered later in rrtmgp_sw_aerosols).
     idx_sw_diag_dataset = rrtmg_to_rrtmgp_swbands(idx_sw_diag)
 
     ! Initialize outputs

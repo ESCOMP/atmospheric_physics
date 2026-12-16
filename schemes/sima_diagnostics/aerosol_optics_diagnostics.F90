@@ -178,9 +178,9 @@ contains
       real(kind_phys), intent(in) :: aer_tau(:,:,:)        ! SW extinction OD (ncol,pver,nswbands)
       real(kind_phys), intent(in) :: aer_tau_w(:,:,:)      ! SW ssa*tau (ncol,pver,nswbands)
       real(kind_phys), intent(in) :: aer_lw_abs(:,:,:)     ! LW absorption OD (ncol,pver,nlwbands)
-      integer,         intent(in) :: idx_sw_diag           ! Index of SW diagnostic (vis) band, in RRTMGP solver band order
-      integer,         intent(in) :: idx_uv_diag           ! Index of UV band, in RRTMGP solver band order
-      integer,         intent(in) :: idx_nir_diag          ! Index of near-IR band, in RRTMGP solver band order
+      integer,         intent(in) :: idx_sw_diag           ! SW diagnostic (vis) band index (RRTMGP solver order)
+      integer,         intent(in) :: idx_uv_diag           ! UV band index (RRTMGP solver order)
+      integer,         intent(in) :: idx_nir_diag          ! Near-IR band index (RRTMGP solver order)
       integer,         intent(in) :: idx_lw_diag           ! Index of LW diagnostic band
       real(kind_phys), intent(in) :: pdeldry(:,:)          ! Dry air pressure thickness (ncol,pver) [Pa]
       real(kind_phys), intent(in) :: pmid(:,:)             ! Air pressure (ncol,pver) [Pa]
@@ -257,17 +257,14 @@ contains
       real(kind_phys) :: burdendust_l(ncol), burdenso4_l(ncol), burdenbc_l(ncol)
       real(kind_phys) :: burdenpom_l(ncol), burdensoa_l(ncol), burdenseasalt_l(ncol)
 
-      ! SW band indices in the dataset (RRTMG) band order
+      ! SW band indices in RRTMG dataset order
       integer :: idx_sw_dataset, idx_uv_dataset, idx_nir_dataset
 
       errmsg = ''
       errflg = 0
 
-      ! The SW band indices arrive in RRTMGP solver band order, but aer_tau and
-      ! aer_tau_w are in the RRTMG band order of the optics datasets (the reorder
-      ! to solver order only happens in local copies inside rrtmgp_sw_aerosols),
-      ! so map the indices before any lookup.  The LW band order is the same in
-      ! both, so idx_lw_diag is used as is.
+      ! aer_tau/aer_tau_w stay in RRTMG dataset order (reordered locally in rrtmgp_sw_aerosols);
+      ! LW band order matches, so idx_lw_diag needs no mapping.
       idx_sw_dataset  = rrtmg_to_rrtmgp_swbands(idx_sw_diag)
       idx_uv_dataset  = rrtmg_to_rrtmgp_swbands(idx_uv_diag)
       idx_nir_dataset = rrtmg_to_rrtmgp_swbands(idx_nir_diag)

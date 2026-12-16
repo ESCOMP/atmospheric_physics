@@ -4,8 +4,7 @@
 !> This module sets the RRTMGP aerosol shortwave optical properties
 module rrtmgp_sw_aerosols
 
-  use ccpp_kinds,      only: kind_phys
-  use radiation_utils, only: rrtmg_to_rrtmgp_swbands
+  use ccpp_kinds, only: kind_phys
 
   implicit none
   private
@@ -25,6 +24,7 @@ contains
      aer_sw, errmsg, errflg)
 
     use ccpp_optical_props, only: ty_optical_props_2str_ccpp
+    use radiation_utils,    only: rrtmg_to_rrtmgp_swbands
 
     ! Inputs
     logical,          intent(in)    :: doswrad                    !< do shortwave calculation
