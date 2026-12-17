@@ -157,6 +157,12 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in
+[ max_solar_zenith_angle ]
+  standard_name = maximum_solar_zenith_angle_for_tuvx_photolysis
+  units = degrees
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
 [ earth_sun_distance ]
   standard_name = earth_sun_distance
   units = AU

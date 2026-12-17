@@ -17,7 +17,6 @@ module musica_ccpp_tuvx
   public :: tuvx_register, tuvx_count_photolysis_rate_constants, tuvx_init, &
             tuvx_run, tuvx_final
 
-  real(kind_phys), parameter :: MAX_SOLAR_ZENITH_ANGLE = 110.0_kind_phys ! degrees
   real(kind_phys), parameter :: MIN_SOLAR_ZENITH_ANGLE = 0.0_kind_phys  ! degrees
 
   type(tuvx_t),            pointer :: tuvx => null()
@@ -569,6 +568,7 @@ contains
                       cloud_area_fraction,                          &
                       air_pressure_thickness,                       &
                       solar_zenith_angle,                           &
+                      max_solar_zenith_angle,                       &
                       earth_sun_distance,                           &
                       photolysis_rates,                             &
                       errmsg, errcode)
@@ -597,6 +597,7 @@ contains
     real(kind_phys),    intent(in)    :: cloud_area_fraction(:,:)                          ! fraction (column, layer)
     real(kind_phys),    intent(in)    :: air_pressure_thickness(:,:)                       ! Pa (column, layer)
     real(kind_phys),    intent(in)    :: solar_zenith_angle(:)                             ! radians (column)
+    real(kind_phys),    intent(in)    :: max_solar_zenith_angle                            ! degrees
     real(kind_phys),    intent(in)    :: earth_sun_distance                                ! AU
     real(kind_phys),    intent(inout) :: photolysis_rates(:,:,:)               ! s-1 (column, layer, TUV-x rate ordering)
     character(len=512), intent(out)   :: errmsg
@@ -626,7 +627,7 @@ contains
 
       ! check if solar zenith angle is within the range to calculate photolysis rate constants
       solar_zenith_angle_degrees = solar_zenith_angle(i_col) * 180.0_kind_phys / PI
-      if (solar_zenith_angle_degrees > MAX_SOLAR_ZENITH_ANGLE .or. &
+      if (solar_zenith_angle_degrees > max_solar_zenith_angle .or. &
           solar_zenith_angle_degrees < MIN_SOLAR_ZENITH_ANGLE) then
         rate_constants_edges(:,:) = 0.0_kind_phys
       else

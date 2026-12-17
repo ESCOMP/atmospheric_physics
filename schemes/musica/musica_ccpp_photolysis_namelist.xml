@@ -43,4 +43,18 @@
       <value>'CLDLIQ','air','O2','O3'</value>
     </values>
   </entry>
+  <entry id="tuvx_max_solar_zenith_angle">
+    <type>real</type>
+    <category>musica_ccpp</category>
+    <group>musica_ccpp_photolysis</group>
+    <standard_name>maximum_solar_zenith_angle_for_tuvx_photolysis</standard_name>
+    <units>degrees</units>
+    <desc>
+     Solar zenith angle beyond which TUV-x is not run and every
+     photolysis rate constant of the column is zero.
+    </desc>
+    <values>
+      <value>110.0</value>
+    </values>
+  </entry>
 </entry_id_pg>
