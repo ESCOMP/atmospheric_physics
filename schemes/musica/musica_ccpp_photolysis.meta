@@ -110,13 +110,13 @@
   dimensions = (horizontal_loop_extent)
   intent = in
 [ surface_temperature ]
-  standard_name = blackbody_temperature_at_surface
+  standard_name = blackbody_temperature_at_surface_from_coupler
   type = real | kind = kind_phys
   units = K
   dimensions = (horizontal_loop_extent)
   intent = in
 [ surface_albedo ]
-  standard_name = surface_albedo_due_to_UV_and_VIS_direct
+  standard_name = surface_albedo_due_to_uv_and_vis_direct_from_coupler
   type = real | kind = kind_phys
   units = fraction
   dimensions = (horizontal_loop_extent)

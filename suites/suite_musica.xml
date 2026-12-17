@@ -3,6 +3,11 @@
 <suite name="musica" version="1.0">
   <group name="physics_after_coupler">
     <scheme>calc_dry_air_ideal_gas_density</scheme>
+    <!-- Photolysis wavelength grid and the solar flux on it, read by
+         musica_ccpp_photolysis. Keep solar_irradiance_data first: the flux
+         scheme rebins its spectrum every timestep. -->
+    <scheme>solar_irradiance_data</scheme>
+    <scheme>photolysis_extraterrestrial_flux</scheme>
     <!-- musica_ccpp handles the MICM register/init/final phases.
          musica_ccpp_photolysis is a standalone TUV-x scheme publishing
          rates in TUV-x's own ordering; musica_ccpp_tuvx_micm_map owns

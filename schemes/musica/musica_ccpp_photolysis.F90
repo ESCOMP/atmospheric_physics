@@ -119,9 +119,10 @@ contains
   !> \section arg_table_musica_ccpp_photolysis_run Argument Table
   !! \htmlinclude musica_ccpp_photolysis_run.html
   !!
-  !! The standard name for the variable 'surface_temperature' is
-  !! 'blackbody_temperature_at_surface' as this is the standard name
-  !! used for 'cam_in%ts,' which represents the same quantity.
+  !! Surface temperature and surface albedo are the coupler-provided
+  !! surface fields ('cam_in%ts' and 'cam_in%asdir' in CAM).
+  !! The wavelength grid and the extraterrestrial flux on it come from the
+  !! photolysis_extraterrestrial_flux scheme, listed earlier in the suite.
   subroutine musica_ccpp_photolysis_run(temperature, dry_air_density, constituents,          &
                                         geopotential_height_wrt_surface_at_midpoint,         &
                                         geopotential_height_wrt_surface_at_interface,        &
