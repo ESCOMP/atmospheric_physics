@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+
+<?xml-stylesheet type="text/xsl" href="namelist_definition.xsl"?>
+
+<entry_id_pg version="2.0">
+
+<!-- Namelist options for the TUV-x photolysis scheme
+     (musica_ccpp_photolysis). See musica_ccpp_namelist.xml for the
+     documentation of the entry format. -->
+
+  <entry id="filename_of_tuvx_configuration">
+    <type>char*512</type>
+    <category>musica_ccpp</category>
+    <group>musica_ccpp_photolysis</group>
+    <standard_name>filename_of_tuvx_configuration</standard_name>
+    <units>none</units>
+    <desc>
+     A configuration file for the TUV-x photolysis rate calculator.
+     Set to "none" to disable TUV-x.
+    </desc>
+    <values>
+      <value>${RUNDIR}/musica_configurations/terminator/tuvx/config.json</value>
+    </values>
+  </entry>
+  <entry id="tuvx_dynamic_constituents">
+    <type>char*32(4)</type>
+    <category>musica_ccpp</category>
+    <group>musica_ccpp_photolysis</group>
+    <standard_name>list_of_tuvx_dynamic_constituents</standard_name>
+    <units>none</units>
+    <desc>
+     The constituents TUV-x registers itself because nothing else in the
+     suite provides them. Recognized tokens (case-insensitive): 'CLDLIQ'
+     (cloud liquid water for cloud optics), 'air', 'O2', 'O3'. Leave a
+     species off the list when the suite already provides it as a
+     constituent (from the host, MICM, or a chemistry mechanism), so no
+     duplicate constituent is registered; a species MICM registers is
+     skipped automatically. A dynamically registered gas species keeps
+     its registration default value: 1.0 kg/kg for 'air', the fixed 0.21
+     mol/mol as a dry mass mixing ratio for 'O2'.
+    </desc>
+    <values>
+      <value>'CLDLIQ','air','O2','O3'</value>
+    </values>
+  </entry>
+</entry_id_pg>

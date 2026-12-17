@@ -102,30 +102,8 @@
       <value>${RUNDIR}/musica_configurations/terminator/micm/config.json</value>
     </values>
   </entry>
-  <entry id="filename_of_tuvx_configuration">
-    <type>char*512</type>
-    <category>musica_ccpp</category>
-    <group>musica_ccpp</group>
-    <standard_name>filename_of_tuvx_configuration</standard_name>
-    <units>none</units>
-    <desc>
-     A configuration file for the TUV-x photolysis rate calculator
-    </desc>
-    <values>
-      <value>${RUNDIR}/musica_configurations/terminator/tuvx/config.json</value>
-    </values>
-  </entry>
-  <entry id="filename_of_tuvx_micm_mapping_configuration">
-    <type>char*512</type>
-    <category>musica_ccpp</category>
-    <group>musica_ccpp</group>
-    <standard_name>filename_of_tuvx_micm_mapping_configuration</standard_name>
-    <units>none</units>
-    <desc>
-     A configuration file for the mapping of TUV-x photolysis rates to MICM custom rate parameters
-    </desc>
-    <values>
-      <value>${RUNDIR}/musica_configurations/terminator/tuvx_micm_mapping.json</value>
-    </values>
-  </entry>
+  <!-- The TUV-x configuration entries live with their schemes:
+       musica_ccpp_photolysis_namelist.xml (filename_of_tuvx_configuration,
+       tuvx_dynamic_constituents) and musica_ccpp_tuvx_micm_map_namelist.xml
+       (filename_of_tuvx_micm_mapping_configuration). -->
 </entry_id_pg>

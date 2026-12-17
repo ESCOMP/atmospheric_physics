@@ -1,15 +1,120 @@
 ! Copyright (C) 2024-2026 University Corporation for Atmospheric Research
 ! SPDX-License-Identifier: Apache-2.0
 
-!> Photolysis rate constant calculation using TUV-x for MUSICA chemistry
+!> Photolysis rate constant calculation using TUV-x.
+!!
+!! A standalone CCPP scheme: it has no dependency on any particular
+!! chemistry solver. The run phase publishes the photolysis rate constants
+!! in TUV-x's own ordering (one rate per reaction entry of the TUV-x
+!! configuration file); a consumer-side mapper scheme (musica_ccpp_tuvx_micm_map
+!! for MICM, or a chemistry-mechanism mapper) maps them by reaction name
+!! onto the solver's rate array.
 module musica_ccpp_photolysis
 
   implicit none
   private
 
-  public :: musica_ccpp_photolysis_run
+  public :: musica_ccpp_photolysis_register, musica_ccpp_photolysis_init, &
+            musica_ccpp_photolysis_run, musica_ccpp_photolysis_final
 
 contains
+
+  !> \section arg_table_musica_ccpp_photolysis_register Argument Table
+  !! \htmlinclude musica_ccpp_photolysis_register.html
+  !!
+  !! When MICM is part of the suite, musica_ccpp must be listed before this
+  !! scheme so the MICM species set exists when the TUV-x species are
+  !! configured against it.
+  subroutine musica_ccpp_photolysis_register(constituent_props, &
+      number_of_tuvx_photolysis_rate_constants, errmsg, errcode)
+    use ccpp_constituent_prop_mod,     only: ccpp_constituent_properties_t
+    use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration, &
+                                               tuvx_dynamic_constituents
+    use musica_ccpp_species,           only: musica_species_t, register_tuvx_species
+    use musica_ccpp_tuvx,              only: tuvx_register, &
+                                             tuvx_count_photolysis_rate_constants, &
+                                             number_of_photolysis_rate_constants
+    use musica_ccpp_tuvx_load_species, only: check_tuvx_species_initialization
+    use musica_ccpp_util,              only: set_do_tuvx
+
+    type(ccpp_constituent_properties_t), allocatable, intent(out) :: constituent_props(:)
+    integer,                                          intent(out) :: number_of_tuvx_photolysis_rate_constants
+    character(len=512),                               intent(out) :: errmsg
+    integer,                                          intent(out) :: errcode
+
+    ! local variables
+    type(musica_species_t), allocatable :: tuvx_species(:)
+
+    errmsg = ''
+    errcode = 0
+
+    if (trim(filename_of_tuvx_configuration) == "none") then
+      call set_do_tuvx(.false.)
+      number_of_tuvx_photolysis_rate_constants = 0
+      allocate( constituent_props(0) )
+      return
+    end if
+    call set_do_tuvx(.true.)
+
+    call tuvx_count_photolysis_rate_constants(errmsg, errcode)
+    if (errcode /= 0) return
+    number_of_tuvx_photolysis_rate_constants = number_of_photolysis_rate_constants
+
+    call tuvx_register(tuvx_dynamic_constituents, tuvx_species, constituent_props, &
+                       errmsg, errcode)
+    if (errcode /= 0) return
+
+    call register_tuvx_species(tuvx_species)
+    call check_tuvx_species_initialization(errmsg, errcode)
+    if (errcode /= 0) return
+
+  end subroutine musica_ccpp_photolysis_register
+
+  !> \section arg_table_musica_ccpp_photolysis_init Argument Table
+  !! \htmlinclude musica_ccpp_photolysis_init.html
+  subroutine musica_ccpp_photolysis_init(vertical_layer_dimension, &
+      vertical_interface_dimension, photolysis_wavelength_grid_interfaces, &
+      errmsg, errcode)
+    use ccpp_kinds,          only: kind_phys
+    use musica_ccpp_species, only: initialize_tuvx_species_indices, &
+                                   check_tuvx_initialization
+    use musica_ccpp_tuvx,    only: tuvx_init
+    use musica_ccpp_util,    only: do_tuvx, m_to_nm
+
+    integer,            intent(in)  :: vertical_layer_dimension                 ! (count)
+    integer,            intent(in)  :: vertical_interface_dimension             ! (count)
+    real(kind_phys),    intent(in)  :: photolysis_wavelength_grid_interfaces(:) ! m
+    character(len=512), intent(out) :: errmsg
+    integer,            intent(out) :: errcode
+
+    ! local variables
+    real(kind_phys), dimension(size(photolysis_wavelength_grid_interfaces)) &
+                                    :: photolysis_wavelength_grid_interfaces_nm ! nm
+
+    errmsg = ''
+    errcode = 0
+
+    if (.not. do_tuvx) return
+
+    if (size(photolysis_wavelength_grid_interfaces) < 2) then
+      errmsg = "MUSICA: Internal error: invalid photolysis_wavelength_grid_interfaces size."
+      errcode = 1
+      return
+    end if
+    photolysis_wavelength_grid_interfaces_nm(:) = &
+        photolysis_wavelength_grid_interfaces(:) * m_to_nm
+
+    call tuvx_init(vertical_layer_dimension, vertical_interface_dimension, &
+                   photolysis_wavelength_grid_interfaces_nm, errmsg, errcode)
+    if (errcode /= 0) return
+
+    call initialize_tuvx_species_indices(errmsg, errcode)
+    if (errcode /= 0) return
+
+    call check_tuvx_initialization(errmsg, errcode)
+    if (errcode /= 0) return
+
+  end subroutine musica_ccpp_photolysis_init
 
   !> \section arg_table_musica_ccpp_photolysis_run Argument Table
   !! \htmlinclude musica_ccpp_photolysis_run.html
@@ -25,7 +130,7 @@ contains
                                         standard_gravitational_acceleration,                 &
                                         cloud_area_fraction, air_pressure_thickness,         &
                                         solar_zenith_angle, earth_sun_distance,              &
-                                        rate_parameters, errmsg, errcode)
+                                        photolysis_rate_constants, errmsg, errcode)
     use ccpp_kinds,          only: kind_phys
     use musica_ccpp_tuvx,    only: tuvx_run
     use musica_ccpp_util,    only: do_tuvx
@@ -40,13 +145,13 @@ contains
     real(kind_phys),         intent(in)  :: surface_geopotential(:)                           ! m2 s-2 (column)
     real(kind_phys),         intent(in)  :: surface_temperature(:)                            ! K (column)
     real(kind_phys),         intent(in)  :: surface_albedo(:)                                 ! fraction (column)
-    real(kind_phys),         intent(in)  :: extraterrestrial_flux(:)                          ! photons cm-2 s-1 nm-1 (wavelength interface)
+    real(kind_phys),         intent(in)  :: extraterrestrial_flux(:)              ! photons cm-2 s-1 nm-1 (wavelength interface)
     real(kind_phys),         intent(in)  :: standard_gravitational_acceleration               ! m s-2
     real(kind_phys),         intent(in)  :: cloud_area_fraction(:,:)                          ! fraction (column, layer)
     real(kind_phys),         intent(in)  :: air_pressure_thickness(:,:)                       ! Pa (column, layer)
     real(kind_phys),         intent(in)  :: solar_zenith_angle(:)                             ! radians (column)
     real(kind_phys),         intent(in)  :: earth_sun_distance                                ! AU
-    real(kind_phys),         intent(out) :: rate_parameters(:,:,:)                            ! various units (column, layer, parameter)
+    real(kind_phys),         intent(out) :: photolysis_rate_constants(:,:,:)      ! s-1 (column, layer, TUV-x rate ordering)
     character(len=*),        intent(out) :: errmsg
     integer,                 intent(out) :: errcode
 
@@ -58,14 +163,8 @@ contains
     errmsg = ''
     errcode = 0
 
-    ! Zero all rate parameters at initialization.
-    ! TUV-x only writes the mapped photolysis slots, so unmapped slots
-    ! (USER./EMIS./LOSS./SURF. reactions)
-    ! would otherwise be uninitialized memory.
-    !
-    ! Schemes ordered between this scheme and
-    ! musica_ccpp_chemistry may fill non-photolysis slots.
-    rate_parameters(:,:,:) = 0.0_kind_phys
+    ! Columns beyond the solar zenith angle cutoff keep zero rates
+    photolysis_rate_constants(:,:,:) = 0.0_kind_phys
 
     if (.not. do_tuvx) return
 
@@ -85,10 +184,26 @@ contains
                   air_pressure_thickness,                       &
                   solar_zenith_angle,                           &
                   earth_sun_distance,                           &
-                  rate_parameters,                              &
+                  photolysis_rate_constants,                    &
                   errmsg, errcode)
     if (errcode /= 0) return
 
   end subroutine musica_ccpp_photolysis_run
+
+  !> \section arg_table_musica_ccpp_photolysis_final Argument Table
+  !! \htmlinclude musica_ccpp_photolysis_final.html
+  subroutine musica_ccpp_photolysis_final(errmsg, errcode)
+    use musica_ccpp_species, only: cleanup_tuvx_species
+    use musica_ccpp_tuvx,    only: tuvx_final
+
+    character(len=512), intent(out) :: errmsg
+    integer,            intent(out) :: errcode
+
+    call cleanup_tuvx_species()
+
+    call tuvx_final(errmsg, errcode)
+    if (errcode /= 0) return
+
+  end subroutine musica_ccpp_photolysis_final
 
 end module musica_ccpp_photolysis

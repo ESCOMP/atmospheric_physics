@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+
+<?xml-stylesheet type="text/xsl" href="namelist_definition.xsl"?>
+
+<entry_id_pg version="2.0">
+
+<!-- Namelist options for the TUV-x to MICM rate-parameter mapping scheme
+     (musica_ccpp_tuvx_micm_map). See musica_ccpp_namelist.xml for the
+     documentation of the entry format. -->
+
+  <entry id="filename_of_tuvx_micm_mapping_configuration">
+    <type>char*512</type>
+    <category>musica_ccpp</category>
+    <group>musica_ccpp_tuvx_micm_map</group>
+    <standard_name>filename_of_tuvx_micm_mapping_configuration</standard_name>
+    <units>none</units>
+    <desc>
+     A configuration file for the mapping of TUV-x photolysis rates to MICM custom rate parameters
+    </desc>
+    <values>
+      <value>${RUNDIR}/musica_configurations/terminator/tuvx_micm_mapping.json</value>
+    </values>
+  </entry>
+</entry_id_pg>
