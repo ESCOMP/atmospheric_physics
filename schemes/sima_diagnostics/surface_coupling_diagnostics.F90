@@ -34,9 +34,9 @@ contains
     call history_add_field('PRECL',  'lwe_large_scale_precipitation_rate_at_surface', horiz_only, 'avg', 'm s-1')
     ! Total (convective and large-scale) precipitation rate (liq + ice)
     call history_add_field('PRECT',  'total_precipitation_rate_at_surface', horiz_only, 'avg', 'm s-1')
-    ! Convective snow rate (water equivalent)
+    ! Convective snow rate (liquid water equivalent)
     call history_add_field('PRECSC', 'lwe_convective_snowfall_rate_at_surface', horiz_only, 'avg', 'm s-1')
-    ! Large-scale (stable) snow rate (water equivalent)
+    ! Large-scale (stable) snow rate (liquid water equivalent)
     call history_add_field('PRECSL', 'lwe_snow_and_cloud_ice_precipitation_rate_at_surface_due_to_microphysics', &
                            horiz_only, 'avg', 'm s-1')
 
