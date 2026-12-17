@@ -142,8 +142,14 @@ contains
     call profile%set_layer_densities( densities, error)
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
-    call profile%calculate_exo_layer_density( &
-          tuvx_species_set(index_species)%scale_height, error )
+    ! Column above the top of the grid: the density at the top edge times
+    ! the scale height. It is set directly rather than through the
+    ! library's scale-height routine, whose units convention has changed
+    ! between MUSICA versions (it scaled the top layer's column, not the
+    ! top edge density, which overestimated this column a hundredfold).
+    call profile%set_exo_layer_density( &
+          interfaces(num_vertical_levels+2) * km_to_cm &
+          * tuvx_species_set(index_species)%scale_height, error )
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
   end subroutine set_gas_species_values
