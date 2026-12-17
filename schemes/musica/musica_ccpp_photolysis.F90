@@ -72,27 +72,33 @@ contains
 
   !> \section arg_table_musica_ccpp_photolysis_init Argument Table
   !! \htmlinclude musica_ccpp_photolysis_init.html
+  !!
+  !! The reaction names are published alongside the rates so a consumer can
+  !! build its name-based mapping without depending on this scheme's modules.
   subroutine musica_ccpp_photolysis_init(vertical_layer_dimension, &
       vertical_interface_dimension, photolysis_wavelength_grid_interfaces, &
-      errmsg, errcode)
+      photolysis_rate_constant_names, errmsg, errcode)
     use ccpp_kinds,          only: kind_phys
     use musica_ccpp_species, only: initialize_tuvx_species_indices, &
                                    check_tuvx_initialization
-    use musica_ccpp_tuvx,    only: tuvx_init
+    use musica_ccpp_tuvx,    only: tuvx_init, photolysis_rate_constants_ordering
     use musica_ccpp_util,    only: do_tuvx, m_to_nm
 
     integer,            intent(in)  :: vertical_layer_dimension                 ! (count)
     integer,            intent(in)  :: vertical_interface_dimension             ! (count)
     real(kind_phys),    intent(in)  :: photolysis_wavelength_grid_interfaces(:) ! m
+    character(len=*),   intent(out) :: photolysis_rate_constant_names(:)        ! TUV-x rate ordering
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
 
     ! local variables
     real(kind_phys), dimension(size(photolysis_wavelength_grid_interfaces)) &
                                     :: photolysis_wavelength_grid_interfaces_nm ! nm
+    integer                         :: i_rate
 
     errmsg = ''
     errcode = 0
+    photolysis_rate_constant_names(:) = ''
 
     if (.not. do_tuvx) return
 
@@ -107,6 +113,20 @@ contains
     call tuvx_init(vertical_layer_dimension, vertical_interface_dimension, &
                    photolysis_wavelength_grid_interfaces_nm, errmsg, errcode)
     if (errcode /= 0) return
+
+    ! A truncated name could collide with another reaction or fail to match
+    ! in a consumer's mapping, so reject it rather than shorten it.
+    do i_rate = 1, size(photolysis_rate_constant_names)
+      if (len(photolysis_rate_constants_ordering%name(i_rate)) > &
+          len(photolysis_rate_constant_names)) then
+        errmsg = "[MUSICA Error] TUV-x photolysis reaction name '" // &
+                 photolysis_rate_constants_ordering%name(i_rate) // "' is too long."
+        errcode = 1
+        return
+      end if
+      photolysis_rate_constant_names(i_rate) = &
+          photolysis_rate_constants_ordering%name(i_rate)
+    end do
 
     call initialize_tuvx_species_indices(errmsg, errcode)
     if (errcode /= 0) return
