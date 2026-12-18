@@ -74,13 +74,13 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
 
      real(kind_phys), dimension(:),        intent(out) :: t_sfc                ! Surface temperature (K)
      real(kind_phys), dimension(:), allocatable, intent(out) :: coszrs_day     ! Cosine of solar zenith angle for daylight columns (radians)
-     type(ty_gas_concs_ccpp),              intent(out) :: gas_concs_lw         ! Gas concentrations object for longwave radiation
-     type(ty_optical_props_1scl_ccpp),     intent(out) :: atm_optics_lw        ! Atmosphere optical properties object for longwave radiation
-     type(ty_optical_props_1scl_ccpp),     intent(out) :: aer_lw               ! Aerosol optical properties object for longwave radiation
-     type(ty_source_func_lw_ccpp),         intent(out) :: sources_lw           ! Longwave sources object for longwave radiation
-     type(ty_gas_concs_ccpp),              intent(out) :: gas_concs_sw         ! Gas concentrations object for shortwave radiation
-     type(ty_optical_props_2str_ccpp),     intent(out) :: atm_optics_sw        ! Atmosphere optical properties object for shortwave radiation
-     type(ty_optical_props_2str_ccpp),     intent(out) :: aer_sw               ! Aerosol optical properties object for shortwave radiation
+     type(ty_gas_concs_ccpp),              intent(inout) :: gas_concs_lw         ! Gas concentrations object for longwave radiation
+     type(ty_optical_props_1scl_ccpp),     intent(inout) :: atm_optics_lw        ! Atmosphere optical properties object for longwave radiation
+     type(ty_optical_props_1scl_ccpp),     intent(inout) :: aer_lw               ! Aerosol optical properties object for longwave radiation
+     type(ty_source_func_lw_ccpp),         intent(inout) :: sources_lw           ! Longwave sources object for longwave radiation
+     type(ty_gas_concs_ccpp),              intent(inout) :: gas_concs_sw         ! Gas concentrations object for shortwave radiation
+     type(ty_optical_props_2str_ccpp),     intent(inout) :: atm_optics_sw        ! Atmosphere optical properties object for shortwave radiation
+     type(ty_optical_props_2str_ccpp),     intent(inout) :: aer_sw               ! Aerosol optical properties object for shortwave radiation
      character(len=*),                     intent(out) :: errmsg
      integer,                              intent(out) :: errflg
 

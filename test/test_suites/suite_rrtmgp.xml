@@ -7,6 +7,8 @@
     <scheme>prescribe_radiative_gas_concentrations</scheme>
     <scheme>ozone_constituent_stub</scheme>
     <scheme>cfc_constituent_stub</scheme>
+    <!-- Declare RRTMGP DDT variables (needed for GPU runs) -->
+    <scheme>rrtmgp_objects_init</scheme>
     <scheme>rrtmgp_pre</scheme>
     <scheme>rrtmgp_cloud_optics_setup</scheme>
     <scheme>tropopause_find</scheme>

@@ -60,7 +60,7 @@ contains
     class(ty_gas_optics_rrtmgp_ccpp),  intent(in) :: kdist_lw         ! Longwave gas optics object
 
     ! Outputs
-    type(ty_optical_props_1scl_ccpp),  intent(out) :: cloud_lw        ! Longwave cloud optics object
+    type(ty_optical_props_1scl_ccpp),  intent(inout) :: cloud_lw        ! Longwave cloud optics object
     real(kind_phys), dimension(:,:,:), intent(out) :: cld_lw_abs      ! Cloud absorption optics depth (LW)
     real(kind_phys), dimension(:,:,:), intent(out) :: snow_lw_abs     ! Snow absorption optics depth (LW)
     real(kind_phys), dimension(:,:,:), intent(out) :: grau_lw_abs     ! Graupel absorption optics depth (LW)

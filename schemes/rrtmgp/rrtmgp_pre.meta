@@ -17,7 +17,7 @@
   units = none
   type = ty_gas_concs_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ gaslist ]
   standard_name = list_of_active_gases_for_RRTMGP
   units = none

@@ -262,6 +262,10 @@
     <scheme>cloud_water_paths_diagnostics</scheme>
 
     <!-- Radiation -->
+
+    <!-- Declare RRTMGP DDT variables (needed for GPU runs) -->
+    <scheme>rrtmgp_objects_init</scheme>
+
     <!-- Run rrtmgp pre-interstitial first to get night column information
          for aerosol_optics_diagnostics. -->
     <scheme>rrtmgp_pre</scheme>
