@@ -118,8 +118,8 @@ subroutine set_surface_coupling_vars_run(ncol, pver, ncnst, gravit, rair, phis, 
    end do
 
    ! Calculate Sea Level Pressure (PSL):
-   sea_lev_pres(:ncol) = calc_sea_level_pressure(gravit, rair, air_pres_bot(:ncol), phis(:ncol), &
-                                                 surf_pres(:ncol), air_temp_bot(:ncol))
+   sea_lev_pres = calc_sea_level_pressure(gravit, rair, air_pres_bot, phis, &
+                                                 surf_pres, air_temp_bot)
 
    ! Set surface constituent values:
    do m = 1, ncnst
