@@ -135,6 +135,21 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      end if
 
      if (.not. dosw .and. .not. dolw) then
+        ! No radiation this timestep: set the intent(out) arrays so they are
+        ! not left undefined.  Downstream schemes skip them when dosw/dolw
+        ! are false, so these values are not used.
+        t_sfc      = 0._kind_phys
+        emis_sfc   = 0._kind_phys
+        cldfprime  = 0._kind_phys
+        t_rad      = 0._kind_phys
+        pmid_rad   = 0._kind_phys
+        pint_rad   = 0._kind_phys
+        t_day      = 0._kind_phys
+        pmid_day   = 0._kind_phys
+        pint_day   = 0._kind_phys
+        coszrs_day = 0._kind_phys
+        alb_dir    = 0._kind_phys
+        alb_dif    = 0._kind_phys
         return
      end if
 
