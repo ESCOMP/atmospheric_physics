@@ -61,9 +61,9 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      type(ty_gas_optics_rrtmgp_ccpp),      intent(in) :: kdist_lw              ! Longwave gas optics object
      character(len=*), dimension(:),       intent(in) :: gaslist_lc            ! Radiatively active gases
      ! Outputs
-     real(kind_phys), dimension(:,:), allocatable, intent(out) :: t_rad        ! Air temperature with radiation indexing (K)
-     real(kind_phys), dimension(:,:), allocatable, intent(out) :: pmid_rad     ! Midpoint pressure with radiation indexing (Pa)
-     real(kind_phys), dimension(:,:), allocatable, intent(out) :: pint_rad     ! Interface pressure with radiation indexing (Pa)
+     real(kind_phys), dimension(:,:),      intent(out) :: t_rad                ! Air temperature with radiation indexing (K)
+     real(kind_phys), dimension(:,:),      intent(out) :: pmid_rad             ! Midpoint pressure with radiation indexing (Pa)
+     real(kind_phys), dimension(:,:),      intent(out) :: pint_rad             ! Interface pressure with radiation indexing (Pa)
      real(kind_phys), dimension(:,:), allocatable, intent(out) :: t_day        ! Air temperature of daylight columns (K)
      real(kind_phys), dimension(:,:), allocatable, intent(out) :: pint_day     ! Interface pressure of daylight columns (Pa)
      real(kind_phys), dimension(:,:), allocatable, intent(out) :: pmid_day     ! Midpoint pressure of daylight columns (Pa)
@@ -97,24 +97,6 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      errmsg = ''
      errflg = 0
 
-     allocate(t_rad(ncol, nlay), stat=istat, errmsg=alloc_errmsg)
-     if (istat /= 0) then
-        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: t_rad(ncol, nlay); message - ', trim(alloc_errmsg)
-        errflg = 1
-        return
-     end if
-     allocate(pmid_rad(ncol, nlay), stat=istat, errmsg=alloc_errmsg)
-     if (istat /= 0) then
-        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pmid_rad(ncol, nlay); message - ', trim(alloc_errmsg)
-        errflg = 1
-        return
-     end if
-     allocate(pint_rad(ncol, nlayp), stat=istat, errmsg=alloc_errmsg)
-     if (istat /= 0) then
-        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pint_rad(ncol, nlayp); message - ', trim(alloc_errmsg)
-        errflg = 1
-        return
-     end if
      allocate(t_day(nday, nlay), stat=istat, errmsg=alloc_errmsg)
      if (istat /= 0) then
         write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: t_day(nday, nlay); message - ', trim(alloc_errmsg)

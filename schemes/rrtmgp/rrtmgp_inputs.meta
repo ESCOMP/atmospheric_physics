@@ -227,28 +227,25 @@
   type = real | kind = kind_phys
   dimensions = (number_of_bands_for_longwave_radiation,horizontal_loop_extent)
   intent = out
-# allocatable: sized by run/init-phase dimensions, so this scheme allocates them (the suite cannot size them at init).
 [ t_rad ]
   standard_name = air_temperature_for_RRTMGP
   units = K
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, number_of_vertical_layers_in_RRTMGP)
-  allocatable = True
   intent = out
 [ pmid_rad ]
   standard_name = air_pressure_for_RRTMGP
   units = Pa
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, number_of_vertical_layers_in_RRTMGP)
-  allocatable = True
   intent = out
 [ pint_rad ]
   standard_name = air_pressure_at_interface_for_RRTMGP
   units = Pa
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, number_of_vertical_interfaces_in_RRTMGP)
-  allocatable = True
   intent = out
+# allocatable: sized by a run-phase dimension, so this scheme allocates it (the suite cannot size it at init).
 [ t_day ]
   standard_name = air_temperature_for_daytime_columns_for_RRTMGP
   units = K
