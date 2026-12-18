@@ -1,7 +1,6 @@
 [ccpp-table-properties]
   name = aerosol_optics
   type = scheme
-  dependencies = ../rrtmgp/utils/radiation_utils.F90
 
 [ccpp-arg-table]
   name  = aerosol_optics_init
@@ -82,8 +81,8 @@
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ idx_sw_diag ]
-  standard_name = index_of_shortwave_band
+[ idx_sw_diag_dataset ]
+  standard_name = index_of_shortwave_band_in_optics_dataset
   units = index
   type = integer
   dimensions = ()

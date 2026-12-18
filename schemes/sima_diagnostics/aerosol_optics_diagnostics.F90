@@ -142,7 +142,7 @@ contains
       N_DIAG, active_calls, &
       constituents, &
       aer_tau, aer_tau_w, aer_lw_abs, &
-      idx_sw_diag, idx_uv_diag, idx_nir_diag, idx_lw_diag, &
+      idx_sw_diag_dataset, idx_uv_diag_dataset, idx_nir_diag_dataset, idx_lw_diag, &
       pdeldry, pmid, t, rga, rair, &
       nnite, idxnite, troplev, &
       dustaod, sulfaod, bcaod, pomaod, soaaod, ssltaod, aodabsbc, &
@@ -156,9 +156,6 @@ contains
 
       ! host-dependent diagnostic output subroutine for radiatively active aerosol:
       use aerosol_mmr_host,    only: rad_aer_diag_out
-
-      ! solver-to-dataset shortwave band order map:
-      use radiation_utils,     only: rrtmg_to_rrtmgp_swbands
 
       !-----------------------------------------------------------------
       ! Input arguments
@@ -178,9 +175,9 @@ contains
       real(kind_phys), intent(in) :: aer_tau(:,:,:)        ! SW extinction OD (ncol,pver,nswbands)
       real(kind_phys), intent(in) :: aer_tau_w(:,:,:)      ! SW ssa*tau (ncol,pver,nswbands)
       real(kind_phys), intent(in) :: aer_lw_abs(:,:,:)     ! LW absorption OD (ncol,pver,nlwbands)
-      integer,         intent(in) :: idx_sw_diag           ! SW diagnostic (vis) band index (RRTMGP solver order)
-      integer,         intent(in) :: idx_uv_diag           ! UV band index (RRTMGP solver order)
-      integer,         intent(in) :: idx_nir_diag          ! Near-IR band index (RRTMGP solver order)
+      integer,         intent(in) :: idx_sw_diag_dataset   ! SW diagnostic (vis) band index (optics dataset order)
+      integer,         intent(in) :: idx_uv_diag_dataset   ! UV band index (optics dataset order)
+      integer,         intent(in) :: idx_nir_diag_dataset  ! Near-IR band index (optics dataset order)
       integer,         intent(in) :: idx_lw_diag           ! Index of LW diagnostic band
       real(kind_phys), intent(in) :: pdeldry(:,:)          ! Dry air pressure thickness (ncol,pver) [Pa]
       real(kind_phys), intent(in) :: pmid(:,:)             ! Air pressure (ncol,pver) [Pa]
@@ -257,17 +254,8 @@ contains
       real(kind_phys) :: burdendust_l(ncol), burdenso4_l(ncol), burdenbc_l(ncol)
       real(kind_phys) :: burdenpom_l(ncol), burdensoa_l(ncol), burdenseasalt_l(ncol)
 
-      ! SW band indices in RRTMG dataset order
-      integer :: idx_sw_dataset, idx_uv_dataset, idx_nir_dataset
-
       errmsg = ''
       errflg = 0
-
-      ! aer_tau/aer_tau_w stay in RRTMG dataset order (reordered locally in rrtmgp_sw_aerosols);
-      ! LW band order matches, so idx_lw_diag needs no mapping.
-      idx_sw_dataset  = rrtmg_to_rrtmgp_swbands(idx_sw_diag)
-      idx_uv_dataset  = rrtmg_to_rrtmgp_swbands(idx_uv_diag)
-      idx_nir_dataset = rrtmg_to_rrtmgp_swbands(idx_nir_diag)
 
       !-----------------------------------------------------------------
       ! Derived quantities
@@ -283,9 +271,9 @@ contains
       ssavis_l(:ncol) = ssavis(:ncol)
 
       do icol = 1, ncol
-        aoduv(icol)     = sum(aer_tau(icol, :, idx_uv_dataset))
-        aodnir(icol)    = sum(aer_tau(icol, :, idx_nir_dataset))
-        aodabs(icol)    = sum(aer_tau(icol, :, idx_sw_dataset) - aer_tau_w(icol, :, idx_sw_dataset))
+        aoduv(icol)     = sum(aer_tau(icol, :, idx_uv_diag_dataset))
+        aodnir(icol)    = sum(aer_tau(icol, :, idx_nir_diag_dataset))
+        aodabs(icol)    = sum(aer_tau(icol, :, idx_sw_diag_dataset) - aer_tau_w(icol, :, idx_sw_diag_dataset))
         aodtot(icol)    = sum(aer_tau(icol, :, :))
       end do
 
@@ -293,18 +281,18 @@ contains
       ! Stratospheric column AODs (levels above tropopause)
       !-----------------------------------------------------------------
       do icol = 1, ncol
-        aodvisst(icol) = sum(aer_tau(icol, 1:troplev(icol), idx_sw_dataset))
-        aoduvst(icol)  = sum(aer_tau(icol, 1:troplev(icol), idx_uv_dataset))
-        aodnirst(icol) = sum(aer_tau(icol, 1:troplev(icol), idx_nir_dataset))
+        aodvisst(icol) = sum(aer_tau(icol, 1:troplev(icol), idx_sw_diag_dataset))
+        aoduvst(icol)  = sum(aer_tau(icol, 1:troplev(icol), idx_uv_diag_dataset))
+        aodnirst(icol) = sum(aer_tau(icol, 1:troplev(icol), idx_nir_diag_dataset))
       end do
 
       !-----------------------------------------------------------------
       ! Per-level extinction [m-1] and absorption [m-1]
       !-----------------------------------------------------------------
-      extinct(:ncol, :)    = aer_tau(:ncol, :, idx_sw_dataset) * air_density(:ncol, :) / mass(:ncol, :)
-      extinctuv(:ncol, :)  = aer_tau(:ncol, :, idx_uv_dataset) * air_density(:ncol, :) / mass(:ncol, :)
-      extinctnir(:ncol, :) = aer_tau(:ncol, :, idx_nir_dataset) * air_density(:ncol, :) / mass(:ncol, :)
-      absorb(:ncol, :)     = (aer_tau(:ncol, :, idx_sw_dataset) - aer_tau_w(:ncol, :, idx_sw_dataset)) &
+      extinct(:ncol, :)    = aer_tau(:ncol, :, idx_sw_diag_dataset) * air_density(:ncol, :) / mass(:ncol, :)
+      extinctuv(:ncol, :)  = aer_tau(:ncol, :, idx_uv_diag_dataset) * air_density(:ncol, :) / mass(:ncol, :)
+      extinctnir(:ncol, :) = aer_tau(:ncol, :, idx_nir_diag_dataset) * air_density(:ncol, :) / mass(:ncol, :)
+      absorb(:ncol, :)     = (aer_tau(:ncol, :, idx_sw_diag_dataset) - aer_tau_w(:ncol, :, idx_sw_diag_dataset)) &
                              * air_density(:ncol, :) / mass(:ncol, :)
 
       !-----------------------------------------------------------------

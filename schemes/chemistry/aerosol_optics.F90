@@ -130,7 +130,7 @@ contains
     nswbands, nlwbands, &
     top_lev, &
     rga, &
-    idx_sw_diag, &
+    idx_sw_diag_dataset, &
     num_bulk_aer, &
     relh, pdeldry, t, pmid, h2ommr, cldn, constituents, &
     aer_tau, aer_tau_w, aer_tau_w_g, aer_lw_abs, &
@@ -146,9 +146,6 @@ contains
 
     ! portable optics core:
     use aerosol_optics_core,       only: aerosol_optics_sw_bin, aerosol_optics_lw_bin
-
-    ! solver-to-dataset shortwave band order map:
-    use radiation_utils,           only: rrtmg_to_rrtmgp_swbands
 
     ! host-model dependency for aerosol objects:
     use phys_prop,                 only: nrh ! # of relative humidity bins for table lookup
@@ -166,7 +163,7 @@ contains
     integer,            intent(in)  :: nlwbands        ! number of LW bands [count]
     integer,            intent(in)  :: top_lev         ! top level for aerosol model [index]
     real(kind_phys),    intent(in)  :: rga
-    integer,            intent(in)  :: idx_sw_diag     ! SW diagnostic band index (RRTMGP solver order) [index]
+    integer,            intent(in)  :: idx_sw_diag_dataset ! SW diagnostic band index (optics dataset order) [index]
     integer,            intent(in)  :: num_bulk_aer    ! number of bulk aerosol constituents in climate list [count]
     real(kind_phys),    intent(in)  :: relh(:, :)      ! relative humidity [fraction]
     real(kind_phys),    intent(in)  :: pdeldry(:, :)   ! dry air pressure thickness [Pa]
@@ -256,13 +253,8 @@ contains
     real(kind_phys) :: scath2o_d, absh2o_d, sumscat_d, sumabs_d, sumhygro_d
     real(kind_phys) :: dopaer_d, palb_d, aodc_d
 
-    integer :: idx_sw_diag_dataset  ! SW diagnostic band index in RRTMG dataset order
-
     errmsg = ''
     errflg = 0
-
-    ! Optics arrays here stay in RRTMG dataset order (reordered later in rrtmgp_sw_aerosols).
-    idx_sw_diag_dataset = rrtmg_to_rrtmgp_swbands(idx_sw_diag)
 
     ! Initialize outputs
     aer_tau     = 0._kind_phys
