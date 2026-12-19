@@ -1,0 +1,277 @@
+# CCPP metadata for clubb_mf.F90
+# FIRST DRAFT (AI-assisted): standard names not found in atmospheric_physics or
+# CAM-SIMA's registry.xml were coined and must be reviewed before use.
+
+[ccpp-table-properties]
+  name = clubb_mf
+  type = scheme
+
+[ccpp-arg-table]
+  name = clubb_mf_init
+  type = scheme
+[ clubb_mf_Lopt_in ]
+  standard_name = tunable_parameter_lopt_for_clubb_mass_flux_scheme
+  long_name = option for plume length scale L0 (0,1,2,3,6,7,8)
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_a0_in ]
+  standard_name = tunable_parameter_a0_for_clubb_mass_flux_scheme
+  long_name = plume surface area fraction
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_b0_in ]
+  standard_name = tunable_parameter_b0_for_clubb_mass_flux_scheme
+  long_name = plume vertical velocity coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_L0_in ]
+  standard_name = tunable_parameter_l0_for_clubb_mass_flux_scheme
+  long_name = fixed plume length scale
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_ent0_in ]
+  standard_name = tunable_parameter_ent0_for_clubb_mass_flux_scheme
+  long_name = entrainment coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_alphturb_in ]
+  standard_name = tunable_parameter_alphturb_for_clubb_mass_flux_scheme
+  long_name = turbulence entrainment coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_nup_in ]
+  standard_name = tunable_parameter_nup_for_clubb_mass_flux_scheme
+  long_name = number of plumes
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_max_L0_in ]
+  standard_name = tunable_parameter_max_l0_for_clubb_mass_flux_scheme
+  long_name = maximum plume length scale
+  units = m
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_fdd_in ]
+  standard_name = tunable_parameter_fdd_for_clubb_mass_flux_scheme
+  long_name = downdraft fraction
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_ddalph_in ]
+  standard_name = tunable_parameter_ddalph_for_clubb_mass_flux_scheme
+  long_name = cold pool alpha coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_ddbeta_in ]
+  standard_name = tunable_parameter_ddbeta_for_clubb_mass_flux_scheme
+  long_name = cold pool beta coefficient
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_pwfac_in ]
+  standard_name = tunable_parameter_pwfac_for_clubb_mass_flux_scheme
+  long_name = plume width factor
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_ddexp_in ]
+  standard_name = tunable_parameter_ddexp_for_clubb_mass_flux_scheme
+  long_name = downdraft exponent
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_up_ndt_in ]
+  standard_name = tunable_parameter_up_ndt_for_clubb_mass_flux_scheme
+  long_name = number of timesteps in plume-top running mean
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_cp_ndt_in ]
+  standard_name = tunable_parameter_cp_ndt_for_clubb_mass_flux_scheme
+  long_name = number of timesteps in cold-pool running mean
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_kseed_in ]
+  standard_name = tunable_parameter_kseed_for_clubb_mass_flux_scheme
+  long_name = random number generator seed
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = in
+[ clubb_mf_pwmin_in ]
+  standard_name = tunable_parameter_pwmin_for_clubb_mass_flux_scheme
+  long_name = minimum plume width
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_pwmax_in ]
+  standard_name = tunable_parameter_pwmax_for_clubb_mass_flux_scheme
+  long_name = maximum plume width
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ clubb_mf_cldfrac_fac_in ]
+  standard_name = tunable_parameter_cldfrac_fac_for_clubb_mass_flux_scheme
+  long_name = cloud fraction scaling factor
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_in ]
+  standard_name = flag_for_clubb_mass_flux_scheme
+  long_name = flag for CLUBB mass flux (derived from deep_scheme)
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_diag_in ]
+  standard_name = flag_for_clubb_mass_flux_diag
+  long_name = flag for CLUBB-MF diagnostics
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_precip_in ]
+  standard_name = flag_for_clubb_mass_flux_precip
+  long_name = flag for CLUBB-MF precipitation
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_rad_in ]
+  standard_name = flag_for_clubb_mass_flux_rad
+  long_name = flag for CLUBB-MF cloud in radiation
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_coldpool_in ]
+  standard_name = flag_for_clubb_mass_flux_coldpool
+  long_name = flag for CLUBB-MF cold pools
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_coldpool_init_in ]
+  standard_name = flag_for_clubb_mass_flux_coldpool_init
+  long_name = flag for CLUBB-MF cold pool initialization
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_coldpool_perplume_in ]
+  standard_name = flag_for_clubb_mass_flux_coldpool_perplume
+  long_name = flag for CLUBB-MF per-plume cold pools
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_lscale_perplume_in ]
+  standard_name = flag_for_clubb_mass_flux_lscale_perplume
+  long_name = flag for CLUBB-MF per-plume length scale
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_ustar_in ]
+  standard_name = flag_for_clubb_mass_flux_ustar
+  long_name = flag for CLUBB-MF ustar scaling
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_mixd_in ]
+  standard_name = flag_for_clubb_mass_flux_mixd
+  long_name = flag for CLUBB-MF mixed downdrafts
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_rhtke_in ]
+  standard_name = flag_for_clubb_mass_flux_rhtke
+  long_name = flag for CLUBB-MF RH-dependent TKE entrainment
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_cmt_in ]
+  standard_name = flag_for_clubb_mass_flux_cmt
+  long_name = flag for CLUBB-MF convective momentum transport
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_addtke_in ]
+  standard_name = flag_for_clubb_mass_flux_addtke
+  long_name = flag for CLUBB-MF TKE addition
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_aloft_in ]
+  standard_name = flag_for_clubb_mass_flux_aloft
+  long_name = flag for CLUBB-MF plumes aloft
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_aspd_in ]
+  standard_name = flag_for_clubb_mass_flux_aspd
+  long_name = flag for CLUBB-MF ASPD
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_pblcull_in ]
+  standard_name = flag_for_clubb_mass_flux_pblcull
+  long_name = flag for CLUBB-MF PBL culling
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ do_clubb_mf_invswitch_in ]
+  standard_name = flag_for_clubb_mass_flux_invswitch
+  long_name = flag for CLUBB-MF strong-inversion shutoff
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out

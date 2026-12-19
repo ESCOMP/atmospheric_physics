@@ -82,6 +82,8 @@ module clubb_mf
 
   contains
 
+!> \section arg_table_clubb_mf_init Argument Table
+!! \htmlinclude arg_table_clubb_mf_init.html
   subroutine clubb_mf_init( &
        clubb_mf_Lopt_in, clubb_mf_a0_in, clubb_mf_b0_in, clubb_mf_L0_in,            &
        clubb_mf_ent0_in, clubb_mf_alphturb_in, clubb_mf_nup_in, clubb_mf_max_L0_in, &
