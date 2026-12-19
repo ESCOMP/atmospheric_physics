@@ -130,7 +130,7 @@ contains
     nswbands, nlwbands, &
     top_lev, &
     rga, &
-    idx_sw_diag, &
+    idx_sw_diag_dataset, &
     num_bulk_aer, &
     relh, pdeldry, t, pmid, h2ommr, cldn, constituents, &
     aer_tau, aer_tau_w, aer_tau_w_g, aer_lw_abs, &
@@ -163,7 +163,7 @@ contains
     integer,            intent(in)  :: nlwbands        ! number of LW bands [count]
     integer,            intent(in)  :: top_lev         ! top level for aerosol model [index]
     real(kind_phys),    intent(in)  :: rga
-    integer,            intent(in)  :: idx_sw_diag     ! index of SW diagnostic band [index]
+    integer,            intent(in)  :: idx_sw_diag_dataset ! SW diagnostic band index (optics dataset order) [index]
     integer,            intent(in)  :: num_bulk_aer    ! number of bulk aerosol constituents in climate list [count]
     real(kind_phys),    intent(in)  :: relh(:, :)      ! relative humidity [fraction]
     real(kind_phys),    intent(in)  :: pdeldry(:, :)   ! dry air pressure thickness [Pa]
@@ -340,7 +340,7 @@ contains
         !-------------------------------------------------
         call aerosol_optics_sw_bin(aeroprops, aerostate, ibin, &
                                    ncol, pver, top_lev, nswbands, nlwbands, nrh, &
-                                   idx_sw_diag, &
+                                   idx_sw_diag_dataset, &
                                    relh, sulfwtpct, t, pmid, h2ommr, cldn, &
                                    mass, crefwsw, crefwlw, &
                                    geo_rad, &
@@ -393,43 +393,43 @@ contains
               case('dust')
                 burdendust(icol) = burdendust(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatdust_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  absdust_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatdust_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  absdust_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygrodust_d(icol) = vol_d(icol)*hygro_aer_d
               case('black-c')
                 burdenbc(icol) = burdenbc(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatbc_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  absbc_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatbc_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  absbc_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygrobc_d(icol) = vol_d(icol)*hygro_aer_d
               case('sulfate')
                 burdenso4(icol) = burdenso4(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatsulf_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  abssulf_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatsulf_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  abssulf_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygrosulf_d(icol) = vol_d(icol)*hygro_aer_d
               case('p-organic')
                 burdenpom(icol) = burdenpom(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatpom_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  abspom_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatpom_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  abspom_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygropom_d(icol) = vol_d(icol)*hygro_aer_d
               case('s-organic')
                 burdensoa(icol) = burdensoa(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatsoa_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  abssoa_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatsoa_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  abssoa_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygrosoa_d(icol) = vol_d(icol)*hygro_aer_d
               case('seasalt')
                 burdenseasalt(icol) = burdenseasalt(icol) + specmmr_d(icol, ilev)*mass(icol, ilev)
                 if (associated(specrefindex_d)) then
-                  scatsslt_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag)%re
-                  abssslt_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag)%im
+                  scatsslt_d(icol) = vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%re
+                  abssslt_d(icol)  = -vol_d(icol)*specrefindex_d(idx_sw_diag_dataset)%im
                 end if
                 hygrosslt_d(icol) = vol_d(icol)*hygro_aer_d
               end select
@@ -446,8 +446,8 @@ contains
           ! (hplin, 5/18/26)
           do icol = 1, ncol
             if (wetvol_d(icol, ilev) > 1.e-40_kind_phys .and. vol_d(icol) > 0._kind_phys) then
-              scath2o_d  = watervol_d(icol, ilev)*crefwsw(idx_sw_diag)%re
-              absh2o_d   = -watervol_d(icol, ilev)*crefwsw(idx_sw_diag)%im
+              scath2o_d  = watervol_d(icol, ilev)*crefwsw(idx_sw_diag_dataset)%re
+              absh2o_d   = -watervol_d(icol, ilev)*crefwsw(idx_sw_diag_dataset)%im
               sumscat_d  = scatsulf_d(icol) + scatpom_d(icol) + scatsoa_d(icol) + scatbc_d(icol) + &
                            scatdust_d(icol) + scatsslt_d(icol) + scath2o_d
               sumabs_d   = abssulf_d(icol) + abspom_d(icol) + abssoa_d(icol) + absbc_d(icol) + &
@@ -476,8 +476,8 @@ contains
                 abssslt_d(icol)  = (abssslt_d(icol) + absh2o_d*hygrosslt_d(icol)/sumhygro_d)/sumabs_d
               end if
 
-              dopaer_d = tau_bin(icol, ilev, idx_sw_diag)
-              palb_d   = ssa_bin(icol, ilev, idx_sw_diag)
+              dopaer_d = tau_bin(icol, ilev, idx_sw_diag_dataset)
+              palb_d   = ssa_bin(icol, ilev, idx_sw_diag_dataset)
 
               ! Accumulate per-species AODs
               aodabsbc(icol) = aodabsbc(icol) + absbc_d(icol)*dopaer_d*(1.0_kind_phys - palb_d)
@@ -512,7 +512,7 @@ contains
           if (bam_cnt <= num_bulk_aer) then
             ! TODO: Use hist_fld_active to gate this when available in CAM-SIMA
             do icol = 1, ncol
-              odv_col_aod(icol, bam_cnt) = sum(tau_bin(icol, top_lev:pver, idx_sw_diag))
+              odv_col_aod(icol, bam_cnt) = sum(tau_bin(icol, top_lev:pver, idx_sw_diag_dataset))
             end do
           end if
         end if
@@ -545,9 +545,9 @@ contains
     ! Compute column-level SSA and AOD at vis from total aer_tau/aer_tau_w
     ! When the visible AOD is too small ssavis stays at ssavis_default value set above
     do icol = 1, ncol
-      aodvis(icol) = sum(aer_tau(icol, :, idx_sw_diag))
+      aodvis(icol) = sum(aer_tau(icol, :, idx_sw_diag_dataset))
       if (aodvis(icol) > aodvis_min) then
-        ssavis(icol) = sum(aer_tau_w(icol, :, idx_sw_diag)) / aodvis(icol)
+        ssavis(icol) = sum(aer_tau_w(icol, :, idx_sw_diag_dataset)) / aodvis(icol)
       end if
     end do
 
