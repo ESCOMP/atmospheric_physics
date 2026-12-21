@@ -1535,6 +1535,27 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
   fa = entropy(a, p, qt,cpliq,cpwv,rh2o) - s
   fb = entropy(b, p, qt,cpliq,cpwv,rh2o) - s
 
+  ! Expand [a,b] in 10 K steps until the root is bracketed (fa <=0 <= fb).
+  bracket: do i = 1, LOOPMAX
+     if (fa <= 0.0_kind_phys .and. fb >= 0.0_kind_phys) exit bracket
+     if (fa > 0.0_kind_phys) then
+        a = a - 10.0_kind_phys
+        fa = entropy(a, p, qt,cpliq,cpwv,rh2o) - s
+     end if
+     if (fb < 0.0_kind_phys) then
+        b = b + 10.0_kind_phys
+        fb = entropy(b, p, qt,cpliq,cpwv,rh2o) - s
+     end if
+  end do bracket
+
+  if(.not. (fa <= 0.0_kind_phys .and. fb >= 0.0_kind_phys)) then
+      errflg = 1
+      write(errmsg, '(a, 3(a, es12.5), 2(a, f8.2, a, es12.5))') &
+          'ZM ientropy: entropy bracket failure: ', &
+          ' s=', s, ' p=', p, ' qt=', qt,           &
+          ' a=', a, ' fa=', fa, ' b=', b, ' fb=', fb
+      return
+  end if
   c=b
   fc=fb
   tol=0.001_kind_phys
@@ -1596,7 +1617,7 @@ SUBROUTINE ientropy (rcall,icol,s,p,qt,T,qst,Tfg,cpliq,cpwv,rh2o,this_lat,this_l
   T = b
   call qsat_hPa(T, p, est, qst)
 
-  if (.not. converged) then
+  if (.not. converged .and. errflg == 0) then
       write(errmsg,100) '  ZM_CONV: IENTROPY. Details: call#,icol= ',rcall,icol, &
            ' lat: ',this_lat,' lon: ',this_lon, &
            ' P(mb)= ', p, ' Tfg(K)= ', Tfg, ' qt(g/kg) = ', 1000._kind_phys*qt, &

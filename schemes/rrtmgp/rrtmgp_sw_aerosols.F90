@@ -11,10 +11,6 @@ module rrtmgp_sw_aerosols
 
   public rrtmgp_sw_aerosols_run
 
-  ! Mapping from RRTMG shortwave bands to RRTMGP
-  integer, parameter, dimension(14) :: rrtmg_to_rrtmgp_swbands = &
-     [ 14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
-
   real(kind_phys), parameter :: tiny = 1.0e-80_kind_phys
 
 contains
@@ -28,6 +24,7 @@ contains
      aer_sw, errmsg, errflg)
 
     use ccpp_optical_props, only: ty_optical_props_2str_ccpp
+    use radiation_utils,    only: rrtmg_to_rrtmgp_swbands
 
     ! Inputs
     logical,          intent(in)    :: doswrad                    !< do shortwave calculation
