@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<suite name="clubb" version="1.0">
+  <group name="physics_before_coupler">
+    <scheme>initialize_constituents</scheme>
+    <scheme>to_be_ccppized_temporary</scheme>
+
+    <!-- Set top level for cloud physics (top_lev); clubb_ccpp_init uses it
+         to size the CLUBB grid (nzt_clubb = pver + 1 - top_lev) -->
+    <scheme>set_cloud_fraction_top</scheme>
+
+    <!-- Cloud-fraction namelist parameters (init phase only, as in suite_cam7);
+         clubb3 uses the rhmin/rhmax tunables -->
+    <scheme>cloud_fraction_options</scheme>
+    <scheme>compute_cloud_fraction_two_moment</scheme>
+
+    <!-- Tropopause level (clubb3 uses the chemical tropopause index), as in suite_cam7 -->
+    <scheme>tropopause_find</scheme>
+
+    <!-- Holtslag-Boville init (init phases only, as in suite_cam7): clubb3 calls
+         hb_pbl_dependent_coefficients_run for PBL height, which needs npbl
+         from holtslag_boville_diff_init -->
+    <scheme>holtslag_boville_diff_options</scheme>
+    <scheme>hb_diff_set_vertical_diffusion_top</scheme>
+    <scheme>holtslag_boville_diff</scheme>
+
+    <!-- CLUBB+MF setup (init phase only); must precede clubb_ccpp -->
+    <scheme>clubb_mf</scheme>
+
+    <!-- as CAM7 physpkg: with ZM the only convection scheme, the all-convection
+         mass flux and detrainment passed to CLUBB are the deep (ZM) values -->
+    <scheme>set_total_conv_fluxes_to_deep</scheme>
+
+    <!-- Core CLUBB (macrophysics / turbulence). clubb_ccpp owns CLUBB-internal
+         state and wraps clubb_setup_init (init) and clubb1_run (run). -->
+    <scheme>clubb_ccpp</scheme>
+    <!-- CLUBB computes constituent tendencies from dry mixing ratios (CAM: set_wet_to_dry);
+         convert those of wet constituents to the moist air basis before applying them -->
+    <scheme>convert_wet_constituent_tendencies_to_moist_air_basis</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>apply_tendency_of_eastward_wind</scheme>
+    <scheme>apply_tendency_of_northward_wind</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+    <!-- as CAM's physics_update: recompute dry static energy from the new T and geopotential -->
+    <scheme>update_dry_static_energy</scheme>
+
+    <!-- Detrainment of convective liquid/ice -->
+    <scheme>clubb2</scheme>
+    <!-- CLUBB computes constituent tendencies from dry mixing ratios (CAM: set_wet_to_dry);
+         convert those of wet constituents to the moist air basis before applying them -->
+    <scheme>convert_wet_constituent_tendencies_to_moist_air_basis</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+    <!-- as CAM's physics_update: recompute dry static energy from the new T and geopotential -->
+    <scheme>update_dry_static_energy</scheme>
+
+    <!-- Cloud fraction / PBL diagnostics -->
+    <scheme>clubb3_ccpp</scheme>
+
+    <scheme>sima_state_diagnostics</scheme>
+  </group>
+</suite>
