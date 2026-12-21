@@ -69,20 +69,20 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_bands_for_longwave_radiation)
   intent = in
-[ idx_sw_diag ]
-  standard_name = index_of_shortwave_band
+[ idx_sw_diag_dataset ]
+  standard_name = index_of_shortwave_band_in_optics_dataset
   units = index
   type = integer
   dimensions = ()
   intent = in
-[ idx_uv_diag ]
-  standard_name = index_of_UV_band
+[ idx_uv_diag_dataset ]
+  standard_name = index_of_UV_band_in_optics_dataset
   units = index
   type = integer
   dimensions = ()
   intent = in
-[ idx_nir_diag ]
-  standard_name = index_of_near_IR_band
+[ idx_nir_diag_dataset ]
+  standard_name = index_of_near_IR_band_in_optics_dataset
   units = index
   type = integer
   dimensions = ()
