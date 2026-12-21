@@ -17,7 +17,7 @@ module rrtmgp_objects_init
 
    public :: rrtmgp_objects_init_init
 
-CONTAINS
+contains
 
 !> \section arg_table_rrtmgp_objects_init_init Argument Table
 !! \htmlinclude rrtmgp_objects_init_init.html

@@ -279,7 +279,7 @@ contains
         rho(i) = pmid(i,index_surface)/(rairv(i,index_surface) * stateT(i,index_surface) *(1._kind_phys+zvirv(i,index_surface)*qv(i,index_surface)))  ! air density at the lowest level rho = p/(Rd Tv)
 
         tmp                = (stateT(i,index_surface)+C*wind(i)*Tsurf(i)*dtime/za(i))/(1._kind_phys+C*wind(i)*dtime/za(i)) ! new T
-        dtdt_vdiff(i,index_surface) = (tmp-stateT(i,index_surface))/dtime                                    ! T tendency due to surface flux
+        dtdt_vdiff(i,index_surface) = (tmp-stateT(i,index_surface))/dtime                           ! T tendency due to surface flux
         shflx(i)           = rho(i) * cpairv(i,index_surface) * C*wind(i)*(Tsurf(i)-stateT(i,index_surface)) ! sensible heat flux (W/m2)
         TCopy(i,index_surface)          = tmp                                                      ! update T
 
