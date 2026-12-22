@@ -63,8 +63,6 @@ CONTAINS
 
       ! Local variables
       integer :: lev_idx
-      integer :: ierr
-      character(len=256) :: alloc_errmsg
 
       errmsg = ''
       errflg = 0
@@ -76,12 +74,8 @@ CONTAINS
          errmsg = "micro_pumas_diagnostics_init: unable to find history coordinate 'lev'"
          return
       end if
-      allocate(trop_cld_levs(pver-top_lev+1), stat=ierr, errmsg=alloc_errmsg)
-      if (ierr /= 0) then
-         errflg = 1
-         errmsg = 'micro_pumas_diagnostics_init: error allocating trop_cld_levs with error: '//trim(alloc_errmsg)
-         return
-      end if
+      allocate(trop_cld_levs(pver-top_lev+1), stat=errflg, errmsg=errmsg)
+      if (errflg /= 0) return
       trop_cld_levs(:) = hist_coords(lev_idx)%real_values(top_lev:pver)
       call add_vert_coord('trop_cld_lev', pver-top_lev+1,                            &
            'troposphere hybrid level at midpoints (1000*(A+B))', 'hPa', trop_cld_levs, &
