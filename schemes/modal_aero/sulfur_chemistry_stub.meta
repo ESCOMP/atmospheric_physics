@@ -1,0 +1,50 @@
+[ccpp-table-properties]
+  name = sulfur_chemistry_stub
+  type = scheme
+  dependencies = ../../to_be_ccppized/ccpp_chem_utils.F90
+  dependencies = ../chemistry/chem_vmr_workspace.F90
+
+[ccpp-arg-table]
+  name = sulfur_chemistry_stub_register
+  type = scheme
+[ constituent_props ]
+  standard_name = dynamic_constituents_for_sulfur_chemistry_stub
+  units = none
+  dimensions = (:)
+  allocatable = True
+  type = ccpp_constituent_properties_t
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name = sulfur_chemistry_stub_init
+  type = scheme
+[ vmr_slot_kind ]
+  standard_name = chemistry_molar_mixing_ratio_role_of_ccpp_constituents
+  units = 1
+  type = integer
+  dimensions = (number_of_ccpp_constituents)
+  intent = inout
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
