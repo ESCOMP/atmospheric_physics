@@ -3,8 +3,11 @@
 program run_test_musica_ccpp
 
   use musica_ccpp
-  use musica_ccpp_chemistry,  only: musica_ccpp_chemistry_run
-  use musica_ccpp_photolysis, only: musica_ccpp_photolysis_run
+  use musica_ccpp_chemistry,     only: musica_ccpp_chemistry_run
+  use musica_ccpp_photolysis,    only: musica_ccpp_photolysis_register, musica_ccpp_photolysis_init, &
+                                       musica_ccpp_photolysis_run, musica_ccpp_photolysis_final
+  use musica_ccpp_tuvx_micm_map, only: musica_ccpp_tuvx_micm_map_init, musica_ccpp_tuvx_micm_map_run, &
+                                       musica_ccpp_tuvx_micm_map_final
   use musica_test_data, only: get_wavelength_edges, get_extrarterrestrial_fluxes
   use ccpp_kinds,       only: kind_phys
 
@@ -21,6 +24,11 @@ program run_test_musica_ccpp
   real(kind_phys), parameter :: GAS_CONSTANT = 8.31446261815324_kind_phys ! J K-1 mol-1
   real(kind_phys), parameter :: MOLAR_MASS_DRY_AIR = 0.0289644_kind_phys  ! kg mol-1
   real(kind_phys), parameter :: MOLAR_MASS_DRY_AIR__G_MOL = MOLAR_MASS_DRY_AIR * 1.0e3_kind_phys ! g mol-1
+
+  ! Length the framework gives the published TUV-x reaction names
+  integer, parameter :: RATE_NAME_LENGTH = 64
+  ! TUV-x skips columns beyond this solar zenith angle (the namelist default)
+  real(kind_phys), parameter :: MAX_SOLAR_ZENITH_ANGLE = 110.0_kind_phys ! degrees
 
   integer, parameter :: STDOUT = 6
 
@@ -74,9 +82,10 @@ contains
     use ccpp_scheme_utils,             only: ccpp_constituent_index
     use musica_test_constituents,      only: register_test_constituents, cleanup_test_constituents
     use musica_ccpp_namelist,          only: filename_of_micm_configuration, &
-                                             filename_of_tuvx_configuration, &
-                                             filename_of_tuvx_micm_mapping_configuration, &
                                              micm_solver_type
+    use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration
+    use musica_ccpp_tuvx_micm_map_namelist, &
+                                       only: filename_of_tuvx_micm_mapping_configuration
     use musica_ccpp_tuvx_load_species, only: index_dry_air, index_O2, index_O3
 
     implicit none
@@ -115,8 +124,13 @@ contains
     real(kind_phys)                                                  :: earth_sun_distance                           ! AU
     type(ccpp_constituent_prop_ptr_t),   allocatable                 :: constituent_props_ptr(:)
     type(ccpp_constituent_properties_t), allocatable, target         :: constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable                 :: micm_constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable                 :: tuvx_constituent_props(:)
     integer                                                          :: number_of_micm_rate_parameters
+    integer                                                          :: number_of_tuvx_photolysis_rate_constants
     real(kind_phys), allocatable                                     :: rate_parameters(:,:,:) ! various units
+    real(kind_phys), allocatable                                     :: photolysis_rate_constants(:,:,:) ! s-1
+    character(len=RATE_NAME_LENGTH), allocatable                     :: photolysis_rate_constant_names(:)
     real(kind_phys)                                                  :: molar_mass, base_conc, default_mixing_ratio
     character(len=512)                                               :: species_name, units
     character(len=:), allocatable                                    :: micm_species_name
@@ -157,12 +171,25 @@ contains
     ! solver selection
     micm_solver_type = 'Rosenbrock'
 
-    call musica_ccpp_register(constituent_props, number_of_micm_rate_parameters, &
+    ! The register phases run in suite order: MICM, then TUV-x, which
+    ! registers only the species MICM does not already provide
+    call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    call musica_ccpp_photolysis_register(tuvx_constituent_props, &
+                                         number_of_tuvx_photolysis_rate_constants, &
+                                         errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    constituent_props = [ micm_constituent_props, tuvx_constituent_props ]
+    ASSERT(size(micm_constituent_props) == NUM_SPECIES)
+    ASSERT(size(tuvx_constituent_props) == NUM_TUVX_CONSTITUENTS+NUM_TUVX_ONLY_GAS_SPECIES)
+    ASSERT(number_of_tuvx_photolysis_rate_constants > 0)
     ASSERT(allocated(constituent_props))
     ASSERT(size(constituent_props) == NUM_SPECIES+NUM_TUVX_CONSTITUENTS+NUM_TUVX_ONLY_GAS_SPECIES)
     do i = 1, size(constituent_props)
@@ -183,7 +210,8 @@ contains
                 (to_lower(trim(species_name)) == "n2" .and. molar_mass == 0.0280134_kind_phys .and. default_mixing_ratio == 0.74015_kind_phys .and. is_advected) .or. &
                 (to_lower(trim(species_name)) == "cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water" .and. &
                  molar_mass == 0.018_kind_phys .and. is_advected) .or. &
-                (to_lower(trim(species_name)) == "air" .and. molar_mass == 0.0289644_kind_phys .and. default_mixing_ratio == 0.0_kind_phys .and. .not. is_advected)
+                (to_lower(trim(species_name)) == "air" .and. molar_mass == 0.0289644_kind_phys .and. &
+                 default_mixing_ratio == 1.0_kind_phys .and. .not. is_advected)
       ASSERT(tmp_bool)
       call constituent_props(i)%units(units, errcode, errmsg)
       if (errcode /= 0) then
@@ -203,8 +231,32 @@ contains
       stop 3
     endif
 
-    call musica_ccpp_init(NUM_COLUMNS, NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
-                          constituent_props_ptr, MOLAR_MASS_DRY_AIR__G_MOL, errmsg, errcode)
+    call musica_ccpp_init(NUM_COLUMNS, NUM_LAYERS, constituent_props_ptr, &
+                          MOLAR_MASS_DRY_AIR__G_MOL, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+
+    ! The framework allocates the TUV-x outputs from the register-phase
+    ! count; the test mirrors that here
+    allocate(photolysis_rate_constant_names(number_of_tuvx_photolysis_rate_constants))
+    allocate(photolysis_rate_constants(NUM_COLUMNS, NUM_LAYERS, number_of_tuvx_photolysis_rate_constants))
+    call musica_ccpp_photolysis_init(NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
+                                     photolysis_rate_constant_names, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ! Every rate is published under the unique name of its TUV-x reaction
+    do i = 1, size(photolysis_rate_constant_names)
+      ASSERT(len_trim(photolysis_rate_constant_names(i)) > 0)
+      do j = 1, i - 1
+        ASSERT(photolysis_rate_constant_names(i) /= photolysis_rate_constant_names(j))
+      end do
+    end do
+
+    call musica_ccpp_tuvx_micm_map_init(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
@@ -280,11 +332,27 @@ contains
                           extraterrestrial_radiation_flux,                             &
                           standard_gravitational_acceleration, cloud_area_fraction,    &
                           air_pressure_thickness, solar_zenith_angle,                  &
-                          earth_sun_distance, rate_parameters, errmsg, errcode )
+                          MAX_SOLAR_ZENITH_ANGLE, earth_sun_distance,                  &
+                          photolysis_rate_constants, errmsg, errcode )
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ! The first column is sunlit; the second is beyond the solar zenith
+    ! angle cutoff, where the rates stay zero
+    ASSERT(all(photolysis_rate_constants(1,:,:) >= 0.0_kind_phys))
+    ASSERT(any(photolysis_rate_constants(1,:,:) > 0.0_kind_phys))
+    ASSERT(all(photolysis_rate_constants(2,:,:) == 0.0_kind_phys))
+
+    call musica_ccpp_tuvx_micm_map_run( photolysis_rate_constants, rate_parameters, &
+                                        errmsg, errcode )
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    ! The mapping fills photolysis slots only where TUV-x computed rates
+    ASSERT(any(rate_parameters(1,:,:) > 0.0_kind_phys))
+    ASSERT(all(rate_parameters(2,:,:) == 0.0_kind_phys))
     call musica_ccpp_chemistry_run( time_step, temperature, pressure, dry_air_density, &
                           rate_parameters, constituents, STDOUT, errmsg, errcode )
     deallocate(rate_parameters)
@@ -296,8 +364,20 @@ contains
     write(*,*) "[MUSICA INFO] Solved Concentrations"
     write(*,fmt="(4(3x,e13.6))") constituents
 
-    call musica_ccpp_final(errmsg, errcode)
+    deallocate(photolysis_rate_constants)
+    deallocate(photolysis_rate_constant_names)
 
+    call musica_ccpp_tuvx_micm_map_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_photolysis_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_final(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
@@ -345,9 +425,10 @@ contains
     use ccpp_scheme_utils,             only: ccpp_constituent_index
     use musica_test_constituents,      only: register_test_constituents, cleanup_test_constituents
     use musica_ccpp_namelist,          only: filename_of_micm_configuration, &
-                                             filename_of_tuvx_configuration, &
-                                             filename_of_tuvx_micm_mapping_configuration, &
                                              micm_solver_type
+    use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration
+    use musica_ccpp_tuvx_micm_map_namelist, &
+                                       only: filename_of_tuvx_micm_mapping_configuration
     use musica_ccpp_tuvx_load_species, only: index_dry_air, index_O2, index_O3
 
     implicit none
@@ -386,8 +467,13 @@ contains
     real(kind_phys)                                                :: earth_sun_distance                           ! AU
     type(ccpp_constituent_prop_ptr_t),   allocatable               :: constituent_props_ptr(:)
     type(ccpp_constituent_properties_t), allocatable, target       :: constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable               :: micm_constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable               :: tuvx_constituent_props(:)
     integer                                                        :: number_of_micm_rate_parameters
+    integer                                                        :: number_of_tuvx_photolysis_rate_constants
     real(kind_phys), allocatable                                   :: rate_parameters(:,:,:) ! various units
+    real(kind_phys), allocatable                                   :: photolysis_rate_constants(:,:,:) ! s-1
+    character(len=RATE_NAME_LENGTH), allocatable                   :: photolysis_rate_constant_names(:)
     real(kind_phys)                                                :: molar_mass, base_conc
     character(len=512)                                             :: species_name, units
     character(len=:), allocatable                                  :: micm_species_name
@@ -426,12 +512,25 @@ contains
     ! set explicitly: see note in test_chapman
     micm_solver_type = 'Rosenbrock'
 
-    call musica_ccpp_register(constituent_props, number_of_micm_rate_parameters, &
+    ! The register phases run in suite order: MICM, then TUV-x, which
+    ! registers only the species MICM does not already provide
+    call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    call musica_ccpp_photolysis_register(tuvx_constituent_props, &
+                                         number_of_tuvx_photolysis_rate_constants, &
+                                         errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    constituent_props = [ micm_constituent_props, tuvx_constituent_props ]
+    ASSERT(size(micm_constituent_props) == NUM_SPECIES)
+    ASSERT(size(tuvx_constituent_props) == NUM_TUVX_CONSTITUENTS+NUM_TUVX_ONLY_GAS_SPECIES)
+    ASSERT(number_of_tuvx_photolysis_rate_constants > 0)
     ASSERT(allocated(constituent_props))
     ASSERT(size(constituent_props) == NUM_SPECIES+NUM_TUVX_CONSTITUENTS+NUM_TUVX_ONLY_GAS_SPECIES)
     do i = 1, size(constituent_props)
@@ -469,8 +568,32 @@ contains
       stop 3
     endif
 
-    call musica_ccpp_init(NUM_COLUMNS, NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
-                          constituent_props_ptr, MOLAR_MASS_DRY_AIR__G_MOL, errmsg, errcode)
+    call musica_ccpp_init(NUM_COLUMNS, NUM_LAYERS, constituent_props_ptr, &
+                          MOLAR_MASS_DRY_AIR__G_MOL, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+
+    ! The framework allocates the TUV-x outputs from the register-phase
+    ! count; the test mirrors that here
+    allocate(photolysis_rate_constant_names(number_of_tuvx_photolysis_rate_constants))
+    allocate(photolysis_rate_constants(NUM_COLUMNS, NUM_LAYERS, number_of_tuvx_photolysis_rate_constants))
+    call musica_ccpp_photolysis_init(NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
+                                     photolysis_rate_constant_names, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ! Every rate is published under the unique name of its TUV-x reaction
+    do i = 1, size(photolysis_rate_constant_names)
+      ASSERT(len_trim(photolysis_rate_constant_names(i)) > 0)
+      do j = 1, i - 1
+        ASSERT(photolysis_rate_constant_names(i) /= photolysis_rate_constant_names(j))
+      end do
+    end do
+
+    call musica_ccpp_tuvx_micm_map_init(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
@@ -540,11 +663,27 @@ contains
                           extraterrestrial_radiation_flux,                             &
                           standard_gravitational_acceleration, cloud_area_fraction,    &
                           air_pressure_thickness, solar_zenith_angle,                  &
-                          earth_sun_distance, rate_parameters, errmsg, errcode )
+                          MAX_SOLAR_ZENITH_ANGLE, earth_sun_distance,                  &
+                          photolysis_rate_constants, errmsg, errcode )
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    ! The first column is sunlit; the second is beyond the solar zenith
+    ! angle cutoff, where the rates stay zero
+    ASSERT(all(photolysis_rate_constants(1,:,:) >= 0.0_kind_phys))
+    ASSERT(any(photolysis_rate_constants(1,:,:) > 0.0_kind_phys))
+    ASSERT(all(photolysis_rate_constants(2,:,:) == 0.0_kind_phys))
+
+    call musica_ccpp_tuvx_micm_map_run( photolysis_rate_constants, rate_parameters, &
+                                        errmsg, errcode )
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ! The mapping fills photolysis slots only where TUV-x computed rates
+    ASSERT(any(rate_parameters(1,:,:) > 0.0_kind_phys))
+    ASSERT(all(rate_parameters(2,:,:) == 0.0_kind_phys))
     call musica_ccpp_chemistry_run( time_step, temperature, pressure, dry_air_density, &
                           rate_parameters, constituents, STDOUT, errmsg, errcode )
     deallocate(rate_parameters)
@@ -556,8 +695,20 @@ contains
     write(*,*) "[MUSICA INFO] Solved Concentrations"
     write(*,fmt="(4(3x,e13.6))") constituents
 
-    call musica_ccpp_final(errmsg, errcode)
+    deallocate(photolysis_rate_constants)
+    deallocate(photolysis_rate_constant_names)
 
+    call musica_ccpp_tuvx_micm_map_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_photolysis_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_final(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
@@ -626,9 +777,10 @@ contains
     use ccpp_constituent_prop_mod,     only: ccpp_constituent_prop_ptr_t, &
                                              ccpp_constituent_properties_t
     use musica_test_constituents,      only: register_test_constituents, cleanup_test_constituents
-    use musica_ccpp_namelist,          only: filename_of_micm_configuration, &
-                                             filename_of_tuvx_configuration, &
-                                             filename_of_tuvx_micm_mapping_configuration
+    use musica_ccpp_namelist,          only: filename_of_micm_configuration
+    use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration
+    use musica_ccpp_tuvx_micm_map_namelist, &
+                                       only: filename_of_tuvx_micm_mapping_configuration
     use musica_ccpp_tuvx_load_species, only: index_dry_air, index_O2, index_O3
 
     integer,         intent(in) :: number_of_columns
@@ -660,8 +812,13 @@ contains
     real(kind_phys)                                                :: k1, k2, k3, k4
     real(kind_phys)                                                :: dummy_array_1D(1), dummy_array_2D(1,1)
 
+    type(ccpp_constituent_properties_t), allocatable :: micm_constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable :: tuvx_constituent_props(:)
     integer                       :: number_of_micm_rate_parameters
+    integer                       :: number_of_tuvx_photolysis_rate_constants
     real(kind_phys), allocatable  :: rate_parameters(:,:,:) ! various units
+    real(kind_phys), allocatable  :: photolysis_rate_constants(:,:,:) ! s-1
+    character(len=RATE_NAME_LENGTH), allocatable :: photolysis_rate_constant_names(:)
 
     NUM_GRID_CELLS = number_of_columns * number_of_layers
     dummy_array_1D = -HUGE(0.0_kind_phys)
@@ -672,12 +829,25 @@ contains
     filename_of_tuvx_micm_mapping_configuration = 'none'
 
     ! MUSICA registration
-    call musica_ccpp_register(constituent_props, number_of_micm_rate_parameters, &
+    ! The register phases run in suite order: MICM, then TUV-x, which
+    ! registers only the species MICM does not already provide
+    call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    call musica_ccpp_photolysis_register(tuvx_constituent_props, &
+                                         number_of_tuvx_photolysis_rate_constants, &
+                                         errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    constituent_props = [ micm_constituent_props, tuvx_constituent_props ]
+    ! TUV-x is disabled: it registers no constituents and publishes no rates
+    ASSERT(size(tuvx_constituent_props) == 0)
+    ASSERT(number_of_tuvx_photolysis_rate_constants == 0)
     ASSERT(allocated(constituent_props))
     ASSERT(size(constituent_props) == NUM_SPECIES)
     call register_test_constituents(constituent_props, constituent_props_ptr, errmsg, errcode)
@@ -703,9 +873,22 @@ contains
     ASSERT_NEAR(F_MW, 0.082356_kind_phys,  1.0e-5_kind_phys)
 
     ! MUSICA initialization
-    call musica_ccpp_init(number_of_columns, number_of_layers, number_of_layers+1, &
-                          dummy_array_1D, constituent_props_ptr, MOLAR_MASS_DRY_AIR__G_MOL, &
-                          errmsg, errcode)
+    call musica_ccpp_init(number_of_columns, number_of_layers, constituent_props_ptr, &
+                          MOLAR_MASS_DRY_AIR__G_MOL, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    allocate(photolysis_rate_constant_names(number_of_tuvx_photolysis_rate_constants))
+    allocate(photolysis_rate_constants(number_of_columns, number_of_layers, &
+                                       number_of_tuvx_photolysis_rate_constants))
+    call musica_ccpp_photolysis_init(number_of_layers, number_of_layers+1, dummy_array_1D, &
+                                     photolysis_rate_constant_names, errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_tuvx_micm_map_init(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
@@ -744,12 +927,21 @@ contains
     call musica_ccpp_photolysis_run( temperature, dry_air_mass_density, constituents, &
                           dummy_array_2D, dummy_array_2D, dummy_array_1D, dummy_array_1D, &
                           dummy_array_1D, dummy_array_1D, -HUGE(0.0_kind_phys), dummy_array_2D, &
-                          dummy_array_2D, dummy_array_1D, -HUGE(0.0_kind_phys), rate_parameters, &
-                          errmsg, errcode )
+                          dummy_array_2D, dummy_array_1D, MAX_SOLAR_ZENITH_ANGLE, &
+                          -HUGE(0.0_kind_phys), photolysis_rate_constants, errmsg, errcode )
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ! With TUV-x disabled the mapper still owns the rate parameters and zeroes them
+    rate_parameters(:,:,:) = -HUGE(0.0_kind_phys)
+    call musica_ccpp_tuvx_micm_map_run( photolysis_rate_constants, rate_parameters, &
+                                        errmsg, errcode )
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
+    ASSERT(all(rate_parameters(:,:,:) == 0.0_kind_phys))
     call musica_ccpp_chemistry_run( time_step, temperature, pressure, dry_air_mass_density, &
                           rate_parameters, constituents, STDOUT, errmsg, errcode )
     deallocate(rate_parameters)
@@ -813,6 +1005,18 @@ contains
     end do
 
     ! Clean up
+    deallocate(photolysis_rate_constants)
+    deallocate(photolysis_rate_constant_names)
+    call musica_ccpp_tuvx_micm_map_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    call musica_ccpp_photolysis_final(errmsg, errcode)
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
     call musica_ccpp_final(errmsg, errcode)
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
