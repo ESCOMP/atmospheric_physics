@@ -296,7 +296,7 @@ contains
 
     ! Scheme name for the following qneg (CAM ptend name for nucleate_ice,
     ! mirroring physics_update's qneg3 label)
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
     character(len=*),   intent(out) :: errmsg
     integer,            intent(out) :: errflg
 

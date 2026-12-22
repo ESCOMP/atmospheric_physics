@@ -166,7 +166,7 @@ contains
     real(kind_phys), intent(out)   :: hstobie_linoz(:,:)  ! Lowest possible Linoz level
     real(kind_phys), intent(out)   :: hstobie_tropop(:,:) ! Troposphere boundary calculated in chem.
 
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errflg
 

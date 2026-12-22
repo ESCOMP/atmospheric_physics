@@ -87,7 +87,7 @@ contains
     real(kind_phys),   intent(out) :: du(:,:)   ! Zonal wind tend
     real(kind_phys),   intent(out) :: dv(:,:)   ! Meridional wind tend
     real(kind_phys),   intent(out) :: ds(:,:)   ! Heating rate
-    character(len=64), intent(out) :: scheme_name
+    character(len=*),  intent(out) :: scheme_name
     character(len=512),intent(out):: errmsg
     integer,           intent(out):: errflg
     !

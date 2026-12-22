@@ -179,6 +179,7 @@
 [ccpp-table-properties]
   name = tms_zero_stub
   type = scheme
+  module_name = diffusion_stubs
 
 [ccpp-arg-table]
   name  = tms_zero_stub_run

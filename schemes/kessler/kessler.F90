@@ -114,7 +114,7 @@ CONTAINS
 
       real(kind_phys),  intent(out)   :: relhum(:,:)! Relative humidity in percent
 
-      character(len=64),intent(out)   :: scheme_name
+      character(len=*), intent(out)   :: scheme_name
       character(len=*), intent(out)   :: errmsg
       integer,          intent(out)   :: errflg
 

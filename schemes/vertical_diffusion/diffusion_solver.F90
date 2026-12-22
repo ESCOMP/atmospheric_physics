@@ -1030,7 +1030,7 @@ contains
     real(kind_phys), intent(out)    :: tend_u(:,:)     ! Eastward wind tendency [m s-2]
     real(kind_phys), intent(out)    :: tend_v(:,:)     ! Northward wind tendency [m s-2]
     real(kind_phys), intent(out)    :: tend_q(:,:,:)   ! Constituent mixing ratio tendencies [kg kg-1 s-1]
-    character(len=64),  intent(out) :: scheme_name    ! scheme name
+    character(len=*),   intent(out) :: scheme_name    ! scheme name
     character(len=512), intent(out) :: errmsg     ! Error message
     integer,            intent(out) :: errflg     ! Error flag
 
