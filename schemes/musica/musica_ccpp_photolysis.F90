@@ -87,7 +87,7 @@ contains
     integer,            intent(in)  :: vertical_layer_dimension                 ! (count)
     integer,            intent(in)  :: vertical_interface_dimension             ! (count)
     real(kind_phys),    intent(in)  :: photolysis_wavelength_grid_interfaces(:) ! m
-    character(len=*),   intent(out) :: photolysis_rate_constant_names(:)        ! TUV-x rate ordering
+    character(len=64),  intent(out) :: photolysis_rate_constant_names(:)        ! TUV-x rate ordering
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
 
