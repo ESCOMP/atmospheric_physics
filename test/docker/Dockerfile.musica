@@ -3,9 +3,9 @@
 # - Unit tests for MUSICA utility functions
 # - Integration tests for MUSICA CCPP APIs
 
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
-ARG MUSICA_GIT_TAG=25fff7ae42d146bf3f83ad5ac18b3caac8701ddd
+ARG MUSICA_GIT_TAG=97dc7845a5abf9c1d09e7bd0d36c33ce55525e57
 ARG CAM_SIMA_CHEMISTRY_DATA_TAG=1ea9d1b8b04980738894d30a864f9a000daf2e5c
 ARG USE_INSTALLED_MUSICA_LIB=ON
 ARG BUILD_TYPE=Release
@@ -38,6 +38,7 @@ RUN sudo apt update \
     m4 \
     make \
     openmpi-bin \
+    pkg-config \
     python3 \
     tree \
     valgrind \
@@ -57,6 +58,9 @@ RUN git clone https://github.com/NCAR/musica.git \
              -D MUSICA_ENABLE_TESTS=OFF \
              -D MUSICA_ENABLE_INSTALL=ON \
              -D MUSICA_BUILD_FORTRAN_INTERFACE=ON \
+             -D MUSICA_ENABLE_CARMA=OFF \
+             -D MUSICA_ENABLE_MIAM=OFF \
+             -D MUSICA_ENABLE_MIEM=OFF \
              -D CMAKE_Fortran_COMPILER=mpif90 \
              -D CMAKE_CXX_COMPILER=mpicxx \
     && cd build \

@@ -12,6 +12,10 @@ if(NOT $ENV{USE_INSTALLED_MUSICA_LIB})  # Set by docker
   set(MUSICA_BUILD_FORTRAN_INTERFACE ON)
   set(MUSICA_ENABLE_TESTS OFF)
   set(MUSICA_ENABLE_INSTALL OFF)
+  # The CCPP schemes use MICM and TUV-x only
+  set(MUSICA_ENABLE_CARMA OFF)
+  set(MUSICA_ENABLE_MIAM OFF)
+  set(MUSICA_ENABLE_MIEM OFF)
 
   FetchContent_MakeAvailable(musica)
 
