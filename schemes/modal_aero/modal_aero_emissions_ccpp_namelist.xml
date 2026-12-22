@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+
+<?xml-stylesheet type="text/xsl"?>
+
+<entry_id_pg version="2.0">
+
+<!-- Each namelist variable is defined in an <entry> element.  The
+     content of the element is the documentation of how the variable is
+     used.  Other aspects of the variable's definition are expressed as
+     attributes of the <entry> element.  Note that it is an XML requirement
+     that the attribute values are enclosed in quotes.  The attributes are:
+
+     id
+          The variable's name.  *** N.B. *** The name must be lower case.
+          The module convert all namelist variable names to lower case
+          since Fortran is case insensitive.
+
+     type
+          An abbreviation of the fortran declaration for the variable.
+    Valid declarations are:
+
+          char*n
+    integer
+    logical
+    real
+
+    Any of these types may be followed by a comma separated list of
+    integers enclosed in parenthesis to indicate an array.
+
+    The current namelist validation code only distinquishes between
+    string and non-string types.
+
+     category
+          A category assigned for organizing the documentation.
+
+     group
+          The namelist group that the variable is declared in.
+
+     valid_values
+          This is an optional attribute that is mainly useful for variables
+          that have only a small number of allowed values. It is a
+          comma-separated list of valid values for the variable.
+
+     desc
+          This is a text description of the variable including its
+          purpose and use.
+
+     values
+          This is a grouping of all the cases where a value can be
+          assigned with the namelist generator has been run.
+
+     value
+          Each <value> tag specifies a case where a value is assigned
+          to this variable when the namelist generator is run. If the
+          tag has no attributes, it is a default value. In general,
+          the namelist generator attempts to find a value with the
+          maximium number of attribute matches (and no non-matches).
+
+     standard_name
+          This is the CCPP Standard Name of the variable
+
+     units
+          This is the CCPP unit specification of the variable (e.g., m s-1).
+                                                                        -->
+
+  <entry id="dust_emis_fact">
+    <type>real</type>
+    <category>aerosol</category>
+    <group>aero_emissions_nl</group>
+    <standard_name>tuning_parameter_for_dust_emissions</standard_name>
+    <units>1</units>
+    <desc>
+      Tuning divisor applied to rebinned coupler mineral dust emission fluxes
+      (0.88 for CAM6, 0.35 for CAM5, 3.2 for CAM7/Leung_2023; grid-dependent).
+      Default: 0.88
+    </desc>
+    <values>
+      <value>0.88D0</value>
+    </values>
+  </entry>
+
+  <entry id="seasalt_emis_scale">
+    <type>real</type>
+    <category>aerosol</category>
+    <group>aero_emissions_nl</group>
+    <standard_name>tuning_parameter_for_seasalt_emissions</standard_name>
+    <units>1</units>
+    <desc>
+      Tuning factor multiplying sea salt section emission fluxes.
+      Default: 1.35 (trop_mam4)
+    </desc>
+    <values>
+      <value>1.35D0</value>
+    </values>
+  </entry>
+
+  <!-- TODO: Replace with shared drv_flds_in dust_emis_inparm once
+       shr_dust_emis_mod is wired into CAM-SIMA. -->
+  <entry id="zender_soil_erod_from_atm">
+    <type>logical</type>
+    <category>aerosol</category>
+    <group>aero_emissions_nl</group>
+    <standard_name>do_zender_soil_erodibility_in_atmosphere</standard_name>
+    <units>flag</units>
+    <desc>
+      If TRUE, weight rebinned coupler dust fluxes in the atmosphere by the
+      Zender et al. (2003) soil erodibility factor (soil_erod_file).
+      If FALSE, omit atmospheric soil erodibility weighting (e.g. Leung_2023).
+      Default: FALSE
+    </desc>
+    <values>
+      <value>.false.</value>
+    </values>
+  </entry>
+
+</entry_id_pg>
