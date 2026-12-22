@@ -13,11 +13,13 @@ module rrtmgp_inputs_setup
                    kdist_lw, qrl, is_first_step, use_rad_dt_cosz, timestep_size, nstep, iradsw, dt_avg,  &
                    irad_always, is_first_restart_step, p_top_for_rrtmgp, nradgas, gasnamelength, current_cal_day,  &
                    ktopcam, ktoprad, nlaycam, sw_low_bounds, sw_high_bounds, idx_sw_diag, idx_nir_diag,        &
-                   idx_uv_diag, idx_sw_cloudsim, idx_lw_diag, idx_lw_cloudsim, nswgpts, nlwgpts, changeseed,   &
+                   idx_uv_diag, idx_sw_diag_dataset, idx_nir_diag_dataset, idx_uv_diag_dataset,                &
+                   idx_sw_cloudsim, idx_lw_diag, idx_lw_cloudsim, nswgpts, nlwgpts, changeseed,                &
                    nlay, nlayp, nextsw_cday, band2gpt_sw, irad_always_out, errmsg, errflg)
      use ccpp_kinds,             only: kind_phys
      use ccpp_gas_optics_rrtmgp, only: ty_gas_optics_rrtmgp_ccpp
-     use radiation_utils,        only: radiation_utils_init, get_sw_spectral_boundaries_ccpp
+     use radiation_utils,        only: radiation_utils_init, get_sw_spectral_boundaries_ccpp, &
+                                       rrtmg_to_rrtmgp_swbands
 
      ! Inputs
      integer,                         intent(in) :: nswbands
@@ -50,6 +52,9 @@ module rrtmgp_inputs_setup
      integer,                         intent(out) :: idx_sw_diag           ! Index of band containing 500-nm wave
      integer,                         intent(out) :: idx_nir_diag          ! Index of band containing 1000-nm wave
      integer,                         intent(out) :: idx_uv_diag           ! Index of band containing 400-nm wave
+     integer,                         intent(out) :: idx_sw_diag_dataset   ! Index of 500-nm band in optics dataset order
+     integer,                         intent(out) :: idx_nir_diag_dataset  ! Index of 1000-nm band in optics dataset order
+     integer,                         intent(out) :: idx_uv_diag_dataset   ! Index of 400-nm band in optics dataset order
      integer,                         intent(out) :: idx_sw_cloudsim       ! Index of band for shortwave cosp diagnostics
      integer,                         intent(out) :: idx_lw_diag           ! Index of band containing 1000-cm-1 wave (H2O window)
      integer,                         intent(out) :: idx_lw_cloudsim       ! Index of band for longwave cosp diagnostics
@@ -107,6 +112,12 @@ module rrtmgp_inputs_setup
      if (errflg /= 0) then
         return
      end if
+
+     ! Map solver-order SW diagnostic band indices to optics dataset (RRTMG) order
+     ! for schemes indexing dataset-ordered optics arrays before solver reordering.
+     idx_sw_diag_dataset  = rrtmg_to_rrtmgp_swbands(idx_sw_diag)
+     idx_nir_diag_dataset = rrtmg_to_rrtmgp_swbands(idx_nir_diag)
+     idx_uv_diag_dataset  = rrtmg_to_rrtmgp_swbands(idx_uv_diag)
 
      call radiation_utils_init(nswbands, nlwbands, wavenumber_low_shortwave, wavenumber_high_shortwave, &
              wavenumber_low_longwave, wavenumber_high_longwave, errmsg, errflg)
@@ -232,7 +243,8 @@ module rrtmgp_inputs_setup
    ! First and last g-point for each SW band:
    band2gpt_sw = kdist_sw%gas_props%get_band_lims_gpoint()
 
-   ! Indices into specific bands
+   ! Diagnostic band indices in RRTMGP solver order (band 1 = 820-2680 cm-1);
+   ! rrtmgp_inputs_setup_init maps these to optics-dataset order for external consumers.
    call get_band_index_by_value('sw', 500.0_kind_phys, 'nm', nswbands, &
         wavenumber_low_shortwave, wavenumber_high_shortwave, idx_sw_diag, errmsg, errflg)
    if (errflg /= 0) then

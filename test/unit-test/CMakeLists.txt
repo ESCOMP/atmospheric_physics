@@ -38,6 +38,7 @@ set(PHYS_UTILS_SRC
   ../../phys_utils/atmos_phys_pbl_utils.F90
   ../../phys_utils/atmos_phys_rad_utils.F90
   ../../phys_utils/atmos_phys_string_utils.F90
+  ../../phys_utils/sea_level_pressure.F90
 )
 
 add_library(phys_utils ${PHYS_UTILS_SRC})
