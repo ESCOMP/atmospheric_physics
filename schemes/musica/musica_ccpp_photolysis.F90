@@ -51,7 +51,7 @@ contains
     if (trim(filename_of_tuvx_configuration) == "none") then
       call set_do_tuvx(.false.)
       number_of_tuvx_photolysis_rate_constants = 0
-      allocate( constituent_props(0) )
+      allocate( constituent_props(0), stat=errcode, errmsg=errmsg )
       return
     end if
     call set_do_tuvx(.true.)
