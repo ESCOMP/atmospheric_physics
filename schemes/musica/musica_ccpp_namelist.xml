@@ -102,8 +102,4 @@
       <value>${RUNDIR}/musica_configurations/terminator/micm/config.json</value>
     </values>
   </entry>
-  <!-- The TUV-x configuration entries live with their schemes:
-       musica_ccpp_photolysis_namelist.xml (filename_of_tuvx_configuration,
-       tuvx_dynamic_constituents) and musica_ccpp_tuvx_micm_map_namelist.xml
-       (filename_of_tuvx_micm_mapping_configuration). -->
 </entry_id_pg>

@@ -46,8 +46,6 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
-    ! Every TUV-x species may be registered as a dynamic constituent,
-    ! which is the namelist default (tuvx_dynamic_constituents)
     character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
         [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
@@ -79,7 +77,6 @@ contains
         index_musica_species = i_species )
     end do
 
-    ! The MICM register phase runs first and publishes its species set
     call register_micm_species( micm_species )
 
     call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
@@ -133,7 +130,6 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
-    ! Only the MICM species shared with TUV-x are marked as profiled
     do i_species = 1, size(micm_species_set)
       select case (trim(micm_species_set(i_species)%name))
       case ('air')
@@ -191,8 +187,6 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
-    ! Every TUV-x species may be registered as a dynamic constituent,
-    ! which is the namelist default (tuvx_dynamic_constituents)
     character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
         [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
@@ -224,7 +218,6 @@ contains
         index_musica_species = i_species )
     end do
 
-    ! The MICM register phase runs first and publishes its species set
     call register_micm_species( micm_species )
 
     call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
@@ -279,7 +272,6 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
-    ! Only the MICM species shared with TUV-x are marked as profiled
     do i_species = 1, size(micm_species_set)
       select case (trim(micm_species_set(i_species)%name))
       case ('O2')
@@ -334,8 +326,6 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
-    ! Every TUV-x species may be registered as a dynamic constituent,
-    ! which is the namelist default (tuvx_dynamic_constituents)
     character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
         [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
@@ -367,7 +357,6 @@ contains
         index_musica_species = i_species )
     end do
 
-    ! The MICM register phase runs first and publishes its species set
     call register_micm_species( micm_species )
 
     call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
@@ -424,7 +413,6 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
-    ! Only the MICM species shared with TUV-x are marked as profiled
     do i_species = 1, size(micm_species_set)
       select case (trim(micm_species_set(i_species)%name))
       case default
@@ -445,17 +433,15 @@ contains
   end subroutine test_configure_no_shared_gas_species
 
   subroutine test_configure_species_owned_by_other_providers()
-    ! This test case applies when MICM is not part of the suite and some TUV-x
-    ! species are owned by another provider (the host or a chemistry mechanism).
-    ! Only the species on the dynamic constituents list are registered,
-    ! while the TUV-x species set is always complete.
+    ! Without MICM, only species in the dynamic list are registered;
+    ! the TUV-x species set is always complete.
     use ccpp_kinds,                only: kind_phys
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
     use ccpp_constituent_prop_mod, only: to_lower
     use musica_ccpp_species,       only: musica_species_t
 
     integer, parameter                               :: NUM_TUVX_CONSTITUENTS = 4
-    ! The list is matched without regard to case
+    ! Mixed case tests case-insensitive matching
     character(len=32), parameter                     :: DYNAMIC_SPECIES(2) = &
         [ character(len=32) :: 'AIR', 'o2' ]
     character(len=32)                                :: no_dynamic_species(0)
@@ -483,8 +469,6 @@ contains
       ASSERT(errcode == 0)
       call tuvx_constituent_props(i_species)%default_value(default_value, errcode, errmsg)
       ASSERT(errcode == 0)
-      ! A dynamically registered gas species defaults to a physical dry mixing ratio:
-      ! all of the air, and the fixed 0.21 mol mol-1 of O2.
       if (to_lower(trim(species_name)) == 'air') then
         ASSERT(molar_mass == MOLAR_MASS_DRY_AIR)
         ASSERT(default_value == 1.0_kind_phys)
@@ -511,7 +495,6 @@ contains
     deallocate(tuvx_species)
     deallocate(tuvx_constituent_props)
 
-    ! With an empty list TUV-x registers no constituent of its own
     call configure_tuvx_species( no_dynamic_species, tuvx_species, tuvx_constituent_props, &
                                  errmsg, errcode )
     ASSERT(errcode == 0)

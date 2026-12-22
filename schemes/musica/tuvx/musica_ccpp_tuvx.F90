@@ -31,12 +31,9 @@ module musica_ccpp_tuvx
   type(radiator_t),        pointer :: cloud_optics => null()
   type(radiator_t),        pointer :: aerosol_optics => null()
   integer,               parameter :: DEFAULT_NUM_PHOTOLYSIS_RATE_CONSTANTS = 0
-  !> Count of TUV-x photolysis rate constants; set during the register phase
-  !! from the TUV-x configuration file and cross-checked against the core at init
+  !> Number of TUV-x photolysis rate constants (set at register, verified at init)
   integer,               protected, public :: number_of_photolysis_rate_constants = DEFAULT_NUM_PHOTOLYSIS_RATE_CONSTANTS
-  !> Names and positions of the TUV-x photolysis rate constants, in TUV-x's own
-  !! ordering; consumers (the MICM rate-parameter mapper, a chemistry-mechanism
-  !! mapper) build their name-based maps against this at init, after tuvx_init
+  !> TUV-x photolysis rate constant names and indices (set in tuvx_init)
   type(mappings_t),      protected, public :: photolysis_rate_constants_ordering
 
 contains
@@ -130,18 +127,8 @@ contains
 
   end subroutine tuvx_register
 
-  !> Counts the photolysis reactions in the TUV-x configuration file and
-  !! stores the count as number_of_photolysis_rate_constants.
-  !!
-  !! Runs during the register phase so the host can size the rate-constant
-  !! array before the TUV-x core exists: the core is created at init (it
-  !! needs grids and eagerly reads cross-section data), but it defines one
-  !! rate constant per 'photolysis.reactions' entry, so the entry count
-  !! sizes the array and init cross-checks the core's actual ordering.
-  !! The read uses TUV-x's own configuration module, so the file is parsed
-  !! exactly as the core will parse it (YAML or JSON).
-  !! A malformed configuration file aborts here rather than returning an
-  !! error code, which is acceptable at register.
+  !> Counts 'photolysis.reactions' entries in the TUV-x config file at register,
+  !! before the TUV-x core is created at init.
   subroutine tuvx_count_photolysis_rate_constants(errmsg, errcode)
     use musica_config, only: config_t
 
@@ -516,9 +503,7 @@ contains
       return
     end if
 
-    ! The output array was sized at register from the configuration file's
-    ! reaction count; the C interface trusts that shape, so a mismatch here
-    ! would silently overrun memory in tuvx%run. Fail loudly instead.
+    ! Verify register-phase count matches TUV-x core (tuvx%run expects exact shape)
     if (ordering_ptr%size() /= number_of_photolysis_rate_constants) then
       write(errmsg, '(a,i0,a,i0,a)') &
           "[MUSICA Error] TUV-x core defines ", ordering_ptr%size(), &
@@ -533,8 +518,6 @@ contains
       return
     end if
 
-    ! Duplicate names would make every entry after the first unreachable by
-    ! the name-based consumer mappings, silently zeroing those rates.
     do i_rate = 1, number_of_photolysis_rate_constants - 1
       do j_rate = i_rate + 1, number_of_photolysis_rate_constants
         if (ordering_ptr%name( i_rate ) == ordering_ptr%name( j_rate )) then
@@ -550,7 +533,6 @@ contains
       end do
     end do
 
-    ! Keep a module-level copy for consumers to build their maps against
     photolysis_rate_constants_ordering = ordering_ptr
     deallocate( ordering_ptr )
 
@@ -607,8 +589,7 @@ contains
     real(kind_phys), dimension(size(geopotential_height_wrt_surface_at_midpoint, dim = 2))  :: height_midpoints
     real(kind_phys), dimension(size(geopotential_height_wrt_surface_at_interface, dim = 2)) :: height_interfaces
     real(kind_phys), dimension(size(height_interfaces))                                     :: height_deltas ! km
-    ! TUV-x returns rates on the pver+2 edges of its height grid; the
-    ! surface edge (1) and model-top edge (pver+2) are dropped on copy-out
+    ! TUV-x returns rates on pver+2 height edges; surface (1) and top (pver+2) are dropped
     real(kind_phys), dimension(size(photolysis_rates, dim=2)+2, &
                                number_of_photolysis_rate_constants) :: rate_constants_edges, & ! s-1
                                                                        heating_rates           ! K s-1 (TODO: check units)
@@ -684,8 +665,7 @@ contains
             max( rate_constants_edges(:,:), 0.0_kind_phys )
       end if ! solar zenith angle check
 
-      ! copy to the host vertical grid, keeping TUV-x's rate-constant
-      ! ordering; consumers apply their own name-based mapping
+      ! map from TUV-x bottom-up edges to host top-down layers
       do i_level = 1, size(photolysis_rates, dim=2)
         index = size(photolysis_rates, dim=2) - i_level + 2
         photolysis_rates(i_col,i_level,:) = rate_constants_edges(index,:)

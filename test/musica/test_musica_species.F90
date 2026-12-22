@@ -65,7 +65,6 @@ contains
         index_musica_species = i_species )
     end do
 
-    ! MICM registers its species first; TUV-x then marks the ones it shares
     call register_micm_species( micm_species )
     ASSERT(allocated(micm_species_set))
     ASSERT(number_of_micm_species == NUM_MICM_SPECIES)
@@ -124,7 +123,6 @@ contains
     filename_of_micm_configuration = 'musica_configurations/chapman/micm/config.json'
     filename_of_tuvx_configuration = 'musica_configurations/chapman/tuvx/config.json'
 
-    ! The register phases run in suite order: MICM, then TUV-x
     call musica_ccpp_register( micm_constituent_props, number_of_micm_rate_parameters, &
                                errmsg, errcode )
     if (errcode /= 0) then

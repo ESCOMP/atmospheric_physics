@@ -92,8 +92,6 @@ contains
       end do
     end do
 
-    ! Cloud droplets scatter nearly all the light they intercept, mostly forward.
-    ! A radiator left at zero for both would act as a pure absorber.
     call clouds%get_single_scattering_albedos(single_scattering_albedo, error)
     ASSERT(error%is_success())
     do i = 1, size(single_scattering_albedo, dim=1)

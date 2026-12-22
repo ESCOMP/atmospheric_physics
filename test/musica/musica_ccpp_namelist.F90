@@ -1,10 +1,8 @@
 ! Copyright (C) 2024-2026 University Corporation for Atmospheric Research
 ! SPDX-License-Identifier: Apache-2.0
 
-! Stubs for the auto-generated MUSICA namelist modules.
-! The host generates one namelist module per scheme, so the stubs are split the same way.
+! Stubs for auto-generated MUSICA namelist modules
 
-! Stub for the MICM namelist module
 module musica_ccpp_namelist
 
   implicit none
@@ -16,7 +14,6 @@ module musica_ccpp_namelist
 
 end module musica_ccpp_namelist
 
-! Stub for the TUV-x photolysis namelist module
 module musica_ccpp_photolysis_namelist
   use ccpp_kinds, only: kind_phys
 
@@ -30,7 +27,6 @@ module musica_ccpp_photolysis_namelist
 
 end module musica_ccpp_photolysis_namelist
 
-! Stub for the TUV-x to MICM rate mapping namelist module
 module musica_ccpp_tuvx_micm_map_namelist
 
   implicit none

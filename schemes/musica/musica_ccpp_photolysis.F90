@@ -2,13 +2,7 @@
 ! SPDX-License-Identifier: Apache-2.0
 
 !> Photolysis rate constant calculation using TUV-x.
-!!
-!! A standalone CCPP scheme: it has no dependency on any particular
-!! chemistry solver. The run phase publishes the photolysis rate constants
-!! in TUV-x's own ordering (one rate per reaction entry of the TUV-x
-!! configuration file); a consumer-side mapper scheme (musica_ccpp_tuvx_micm_map
-!! for MICM, or a chemistry-mechanism mapper) maps them by reaction name
-!! onto the solver's rate array.
+!! Publishes rate constants and reaction names in TUV-x ordering.
 module musica_ccpp_photolysis
 
   implicit none
@@ -22,9 +16,7 @@ contains
   !> \section arg_table_musica_ccpp_photolysis_register Argument Table
   !! \htmlinclude musica_ccpp_photolysis_register.html
   !!
-  !! When MICM is part of the suite, musica_ccpp must be listed before this
-  !! scheme so the MICM species set exists when the TUV-x species are
-  !! configured against it.
+  !! Must follow musica_ccpp in the suite when MICM is active.
   subroutine musica_ccpp_photolysis_register(constituent_props, &
       number_of_tuvx_photolysis_rate_constants, errmsg, errcode)
     use ccpp_constituent_prop_mod,     only: ccpp_constituent_properties_t
@@ -72,9 +64,6 @@ contains
 
   !> \section arg_table_musica_ccpp_photolysis_init Argument Table
   !! \htmlinclude musica_ccpp_photolysis_init.html
-  !!
-  !! The reaction names are published alongside the rates so a consumer can
-  !! build its name-based mapping without depending on this scheme's modules.
   subroutine musica_ccpp_photolysis_init(vertical_layer_dimension, &
       vertical_interface_dimension, photolysis_wavelength_grid_interfaces, &
       photolysis_rate_constant_names, errmsg, errcode)
@@ -114,8 +103,6 @@ contains
                    photolysis_wavelength_grid_interfaces_nm, errmsg, errcode)
     if (errcode /= 0) return
 
-    ! A truncated name could collide with another reaction or fail to match
-    ! in a consumer's mapping, so reject it rather than shorten it.
     do i_rate = 1, size(photolysis_rate_constant_names)
       if (len(photolysis_rate_constants_ordering%name(i_rate)) > &
           len(photolysis_rate_constant_names)) then
@@ -139,10 +126,7 @@ contains
   !> \section arg_table_musica_ccpp_photolysis_run Argument Table
   !! \htmlinclude musica_ccpp_photolysis_run.html
   !!
-  !! Surface temperature and surface albedo are the coupler-provided
-  !! surface fields ('cam_in%ts' and 'cam_in%asdir' in CAM).
-  !! The wavelength grid and the extraterrestrial flux on it come from the
-  !! photolysis_extraterrestrial_flux scheme, listed earlier in the suite.
+  !! Surface temperature and albedo use coupler fields ('cam_in%ts', 'cam_in%asdir' in CAM).
   subroutine musica_ccpp_photolysis_run(temperature, dry_air_density, constituents,          &
                                         geopotential_height_wrt_surface_at_midpoint,         &
                                         geopotential_height_wrt_surface_at_interface,        &
@@ -186,7 +170,6 @@ contains
     errmsg = ''
     errcode = 0
 
-    ! Columns beyond the solar zenith angle cutoff keep zero rates
     photolysis_rate_constants(:,:,:) = 0.0_kind_phys
 
     if (.not. do_tuvx) return

@@ -3,21 +3,13 @@
 <suite name="musica" version="1.0">
   <group name="physics_after_coupler">
     <scheme>calc_dry_air_ideal_gas_density</scheme>
-    <!-- Photolysis wavelength grid and the solar flux on it, read by
-         musica_ccpp_photolysis. Keep solar_irradiance_data first: the flux
-         scheme rebins its spectrum every timestep. -->
+    <!-- Photolysis wavelength grid and solar flux -->
     <scheme>solar_irradiance_data</scheme>
     <scheme>photolysis_extraterrestrial_flux</scheme>
-    <!-- musica_ccpp handles the MICM register/init/final phases.
-         musica_ccpp_photolysis is a standalone TUV-x scheme publishing
-         rates in TUV-x's own ordering; musica_ccpp_tuvx_micm_map owns
-         micm_rate_parameters, zeroing it and filling the photolysis
-         slots. Keep this order: the photolysis register/init phases read
-         the MICM species and the mapper init reads both orderings.
-         Schemes that provide additional rate parameters (e.g.
-         heterogeneous or user-defined reaction rates) may be placed
-         between musica_ccpp_tuvx_micm_map and musica_ccpp_chemistry to
-         write into micm_rate_parameters. -->
+    <!-- Order matters: musica_ccpp registers MICM species before
+         musica_ccpp_photolysis, and musica_ccpp_tuvx_micm_map initializes
+         from both. Additional rate-parameter schemes may be placed between
+         musica_ccpp_tuvx_micm_map and musica_ccpp_chemistry. -->
     <scheme>musica_ccpp</scheme>
     <scheme>musica_ccpp_photolysis</scheme>
     <scheme>musica_ccpp_tuvx_micm_map</scheme>

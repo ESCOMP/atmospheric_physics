@@ -1,13 +1,8 @@
 ! Copyright (C) 2026 University Corporation for Atmospheric Research
 ! SPDX-License-Identifier: Apache-2.0
 
-!> Wavelength grid of the photolysis calculation and the extraterrestrial flux on it.
-!!
-!! The grid comes from the namelist, so any photolysis scheme in the suite
-!! (and its cross-section data) sees one host-defined grid.
-!! The extraterrestrial flux is the solar_irradiance_data spectrum rebinned
-!! onto that grid every timestep, so it follows the solar forcing in time.
-!! List solar_irradiance_data before this scheme in the suite.
+!> Defines the photolysis wavelength grid and rebins solar_irradiance_data
+!! extraterrestrial flux onto it each timestep.
 module photolysis_extraterrestrial_flux
 
   use ccpp_kinds, only: kind_phys
@@ -25,9 +20,6 @@ contains
 
   !> \section arg_table_photolysis_extraterrestrial_flux_register Argument Table
   !! \htmlinclude photolysis_extraterrestrial_flux_register.html
-  !!
-  !! The grid dimensions are set here because the framework needs them
-  !! before it can allocate the wavelength-resolved fields.
   subroutine photolysis_extraterrestrial_flux_register( wavelength_grid_nl, &
       nsections, ninterfaces, errmsg, errflg )
 
@@ -43,8 +35,7 @@ contains
     errmsg = ''
     errflg = 0
 
-    ! Unset namelist array entries are negative, so the grid is the leading
-    ! run of positive entries.
+    ! Grid interfaces are the leading positive entries (unset entries are negative)
     ninterfaces = 0
     do i = 1, size( wavelength_grid_nl )
        if( wavelength_grid_nl(i) <= 0.0_kind_phys ) exit
@@ -57,8 +48,6 @@ contains
        errmsg = subname // 'photolysis_wavelength_grid needs at least two interfaces'
        return
     end if
-    ! A positive entry after the first unset one means the list has a gap,
-    ! which would silently truncate the grid.
     if( any( wavelength_grid_nl(ninterfaces+1:) > 0.0_kind_phys ) ) then
        errflg = 1
        errmsg = subname // 'photolysis_wavelength_grid has a non-positive entry inside the list'
@@ -101,8 +90,6 @@ contains
     wavelength_grid_interfaces(:) = wavelength_grid_nl(1:ninterfaces) * nm_to_m
     extraterrestrial_flux(:) = 0.0_kind_phys
 
-    ! Without a spectrum there is no flux to rebin, and a zero flux would
-    ! silently zero every photolysis rate.
     if( .not. has_spectrum .or. .not. allocated( sol_etf ) ) then
        errflg = 1
        errmsg = subname // 'needs spectrally resolved solar irradiance data; ' // &
@@ -143,9 +130,7 @@ contains
 
   end subroutine photolysis_extraterrestrial_flux_timestep_init
 
-  ! Rebin the current solar spectrum onto the photolysis grid.
-  ! The rebin is done in nm on the namelist values, so the flux stays per-nm
-  ! and the grid carries no unit round-off.
+  ! Rebin the solar spectrum onto the photolysis grid in nm.
   subroutine rebin_solar_flux( nbins_solar, solar_edges, nsections, grid_edges, flux )
     use ccpp_tuvx_utils,       only: rebin
     use solar_irradiance_data, only: sol_etf

@@ -34,24 +34,14 @@ module musica_ccpp_tuvx_load_species
   real(kind_phys),  parameter, public :: MOLAR_MASS_DRY_AIR = 0.0289644_kind_phys ! kg mol-1
   real(kind_phys),  parameter, public :: MOLAR_MASS_O2 = 0.0319988_kind_phys      ! kg mol-1
   real(kind_phys),  parameter, public :: MOLAR_MASS_O3 = 0.0479982_kind_phys      ! kg mol-1
-  ! Default dry mass mixing ratios for dynamically registered constituents.
-  ! They matter only when nothing in the suite ever writes the constituent:
-  ! a chemistry package that owns the species overwrites them at init or run.
-  ! O2 is the MOZART fixed-invariant 0.21 mol mol-1 expressed as a dry mmr.
+  ! Default dry mass mixing ratios for TUV-x dynamic constituents (O2 = 0.21 mol mol-1)
   real(kind_phys),  parameter :: DEFAULT_MMR_DRY_AIR = 1.0_kind_phys
   real(kind_phys),  parameter :: DEFAULT_MMR_O2 = 0.21_kind_phys * MOLAR_MASS_O2 / MOLAR_MASS_DRY_AIR
 
 contains
 
-  !> Configures the TUV-x species and their constituent properties.
-  ! The TUV-x species set (cloud liquid water, dry air, O2, O3) is always
-  ! built; constituent indices resolve by standard name at init against
-  ! whatever the suite provides.
-  ! A dynamic constituent is registered here only for species named in
-  ! 'dynamic_species_names' (namelist tuvx_dynamic_constituents) that MICM
-  ! does not already register; species owned by another provider (a host
-  ! constituent, a chemistry mechanism) must be left off that list so no
-  ! duplicate constituent is created.
+  !> Configures the TUV-x species set and registers dynamic constituents for
+  !! species in 'dynamic_species_names' not already registered by MICM.
   subroutine configure_tuvx_species(dynamic_species_names, tuvx_species, &
                                     constituent_props, errmsg, errcode)
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
@@ -96,9 +86,7 @@ contains
       if (errcode /= 0) return
     end if
 
-    ! When MICM registers a TUV-x gas species, mark it profiled with the
-    ! TUV-x scale height instead of registering a duplicate constituent.
-    ! Without MICM in the suite these all report not-found.
+    ! Mark shared MICM gas species as profiled instead of registering duplicates
     call mark_micm_species_profiled( DRY_AIR_LABEL, SCALE_HEIGHT_DRY_AIR, is_dry_air_registered )
     call mark_micm_species_profiled( O2_LABEL, SCALE_HEIGHT_O2, is_O2_registered )
     call mark_micm_species_profiled( O3_LABEL, SCALE_HEIGHT_O3, is_O3_registered )

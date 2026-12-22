@@ -62,7 +62,6 @@ contains
     integer                       :: number_of_species
     integer                       :: i, species_index, solver_type_int
     type(state_t), pointer        :: state
-    ! MICM error raised when a species does not have the requested property
     character(len=*), parameter   :: MICM_SPECIES_ERROR_CATEGORY = 'MICM Species'
     integer,          parameter   :: MICM_SPECIES_PROPERTY_NOT_FOUND = 1
 
@@ -115,9 +114,7 @@ contains
                                                        "__default mixing ratio [kg kg-1]", &
                                                        error)
       if (.not. error%is_success( )) then
-        ! A species without a default mixing ratio starts from zero.
-        ! The condition is identified by its error category and code:
-        ! the message text differs between MICM versions.
+        ! Default to zero when the property is absent (check code, not message text)
         if (error%is_error( MICM_SPECIES_ERROR_CATEGORY, &
                             MICM_SPECIES_PROPERTY_NOT_FOUND )) then
           default_value = 0.0_kind_phys

@@ -142,11 +142,8 @@ contains
     call profile%set_layer_densities( densities, error)
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
-    ! Column above the top of the grid: the density at the top edge times
-    ! the scale height. It is set directly rather than through the
-    ! library's scale-height routine, whose units convention has changed
-    ! between MUSICA versions (it scaled the top layer's column, not the
-    ! top edge density, which overestimated this column a hundredfold).
+    ! Set overhead column directly (top edge density * scale height) rather than
+    ! calculate_exo_layer_density, whose units convention changed across MUSICA versions.
     call profile%set_exo_layer_density( &
           interfaces(num_vertical_levels+2) * km_to_cm &
           * tuvx_species_set(index_species)%scale_height, error )

@@ -73,7 +73,7 @@ contains
     integer,         parameter          :: NUM_COLUMNS = 2
     integer,         parameter          :: NUM_LAYERS = 2
     integer,         parameter          :: NUM_TUVX_SPECIES = 4
-    ! Relative tolerance for the column amounts, which are of order 1e24 molecule cm-2
+    ! Relative tolerance for column amounts
     real(kind_phys), parameter          :: REL_ERROR = 1.0e-12_kind_phys
     type(ccpp_constituent_properties_t), &
                     allocatable, target :: constituent_props(:)
@@ -134,7 +134,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     endif
-    ! The TUV-x register phase sets up the TUV-x species the profiles are built from
     call musica_ccpp_photolysis_register(tuvx_constituent_props, &
                                          number_of_tuvx_photolysis_rate_constants, &
                                          errmsg, errcode)
@@ -217,8 +216,7 @@ contains
       do i = 1, size(dry_air_densities) - 1
         ASSERT(dry_air_densities(i) == expected_dry_air_densities(i_col, i))
       end do
-      ! The column above the top of the grid is the number density at the top edge
-      ! times the scale height, and TUV-x adds it to the column of the top layer
+      ! Overhead column (top edge density * scale height) is added to the top layer by TUV-x
       expected_dry_air_exo_layer_density = expected_dry_air_interfaces(i_col, NUM_LAYERS+2) * km_to_cm * SCALE_HEIGHT_DRY_AIR
       dry_air_exo_layer_density = dry_air_profile%get_exo_layer_density( error )
       ASSERT(error%is_success())
@@ -380,7 +378,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! The TUV-x init phase resolves the constituent indices of the TUV-x species
     allocate( photolysis_rate_constant_names( number_of_tuvx_photolysis_rate_constants ) )
     call musica_ccpp_photolysis_init( NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
                                       photolysis_rate_constant_names, errmsg, errcode )

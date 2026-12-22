@@ -2,16 +2,8 @@
 ! SPDX-License-Identifier: Apache-2.0
 
 !> Maps TUV-x photolysis rate constants onto MICM rate parameters.
-!!
-!! The owner of the MICM-shaped rate-parameter array: it zeros every slot
-!! and fills the photolysis slots from the TUV-x output using the
-!! name-based mapping configuration file. Any suite that runs
-!! musica_ccpp_chemistry must produce micm_rate_parameters, so list this
-!! scheme between musica_ccpp_photolysis and musica_ccpp_chemistry even
-!! when TUV-x is disabled (the rate parameters are then all zero).
-!! Schemes providing additional rate parameters (user-defined,
-!! heterogeneous, emission or loss rates) go between this scheme and
-!! musica_ccpp_chemistry.
+!! Initializes micm_rate_parameters to zero before filling photolysis slots;
+!! schemes providing other rate parameters should follow this scheme.
 module musica_ccpp_tuvx_micm_map
   use musica_util, only: index_mappings_t
 
@@ -28,9 +20,7 @@ contains
   !> \section arg_table_musica_ccpp_tuvx_micm_map_init Argument Table
   !! \htmlinclude musica_ccpp_tuvx_micm_map_init.html
   !!
-  !! Must be listed after musica_ccpp (MICM) and musica_ccpp_photolysis in
-  !! the suite: both orderings the mapping is built from exist only after
-  !! their init phases have run.
+  !! Must follow musica_ccpp and musica_ccpp_photolysis in the suite.
   subroutine musica_ccpp_tuvx_micm_map_init(errmsg, errcode)
     use musica_ccpp_micm,     only: rate_parameters_ordering
     use musica_ccpp_tuvx,     only: photolysis_rate_constants_ordering
@@ -81,9 +71,7 @@ contains
     errmsg = ''
     errcode = 0
 
-    ! Zero all rate parameters: the mapping writes only the mapped
-    ! photolysis slots, and downstream schemes may fill other slots
-    ! (USER./EMIS./LOSS./SURF. reactions) before the chemistry solve.
+    ! Zero all slots; mapping fills only photolysis, downstream schemes fill others
     rate_parameters(:,:,:) = 0.0_kind_phys
 
     if (.not. do_tuvx) return

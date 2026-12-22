@@ -1,13 +1,8 @@
 ! Copyright (C) 2024-2026 University Corporation for Atmospheric Research
 ! SPDX-License-Identifier: Apache-2.0
 
-!> Register/init/final wrapper for the MICM chemistry solver.
-!!
-!! TUV-x photolysis is a separate, solver-agnostic scheme
-!! (musica_ccpp_photolysis); the mapping of TUV-x rates onto MICM's rate
-!! parameters lives in musica_ccpp_tuvx_micm_map. When MICM and TUV-x run
-!! together, list this scheme before musica_ccpp_photolysis so the TUV-x
-!! species configuration can see which gas species MICM registers.
+!> Register, init, and final wrapper for the MICM chemistry solver.
+!! Must precede musica_ccpp_photolysis in the suite when both are used.
 module musica_ccpp
   use musica_ccpp_micm, only: micm_register, micm_init, micm_final
 

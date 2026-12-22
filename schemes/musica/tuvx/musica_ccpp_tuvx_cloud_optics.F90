@@ -26,15 +26,10 @@ module musica_ccpp_tuvx_cloud_optics
   integer, parameter :: DEFAULT_NUM_WAVELENGTH_BINS = 0
   !> Number of wavelength bins
   integer, protected :: num_wavelength_bins = DEFAULT_NUM_WAVELENGTH_BINS
-  !> Number of streams the asymmetry factor is given for
   integer, parameter :: NUM_STREAMS = 1
 
-  ! Cloud droplets scatter ultraviolet and visible light almost without absorbing it,
-  ! mostly in the forward direction.
-  ! These are the wavelength-independent values of the standalone TUV model.
-  !> Single scattering albedo of cloud droplets (unitless)
+  ! Wavelength-independent cloud droplet optical properties from standalone TUV
   real(kind_phys), parameter :: DROPLET_SINGLE_SCATTERING_ALBEDO = 0.9999_kind_phys
-  !> Asymmetry factor of cloud droplets (unitless)
   real(kind_phys), parameter :: DROPLET_ASYMMETRY_FACTOR = 0.85_kind_phys
 
 contains
@@ -136,8 +131,7 @@ contains
     call radiator%set_optical_depths( cloud_optical_depth, error )
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
-    ! TUV-x takes a radiator without scattering properties as a pure absorber.
-    ! Clouds would then leave no light below them and darken the air above them.
+    ! Set cloud scattering properties (TUV-x defaults to pure absorption)
     cloud_single_scattering_albedo(:,:) = DROPLET_SINGLE_SCATTERING_ALBEDO
     call radiator%set_single_scattering_albedos( cloud_single_scattering_albedo, error )
     if ( has_error_occurred( error, errmsg, errcode ) ) return

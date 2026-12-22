@@ -25,9 +25,7 @@ program run_test_musica_ccpp
   real(kind_phys), parameter :: MOLAR_MASS_DRY_AIR = 0.0289644_kind_phys  ! kg mol-1
   real(kind_phys), parameter :: MOLAR_MASS_DRY_AIR__G_MOL = MOLAR_MASS_DRY_AIR * 1.0e3_kind_phys ! g mol-1
 
-  ! Length the framework gives the published TUV-x reaction names
   integer, parameter :: RATE_NAME_LENGTH = 64
-  ! TUV-x skips columns beyond this solar zenith angle (the namelist default)
   real(kind_phys), parameter :: MAX_SOLAR_ZENITH_ANGLE = 110.0_kind_phys ! degrees
 
   integer, parameter :: STDOUT = 6
@@ -171,8 +169,6 @@ contains
     ! solver selection
     micm_solver_type = 'Rosenbrock'
 
-    ! The register phases run in suite order: MICM, then TUV-x, which
-    ! registers only the species MICM does not already provide
     call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
@@ -238,8 +234,6 @@ contains
       stop 3
     end if
 
-    ! The framework allocates the TUV-x outputs from the register-phase
-    ! count; the test mirrors that here
     allocate(photolysis_rate_constant_names(number_of_tuvx_photolysis_rate_constants))
     allocate(photolysis_rate_constants(NUM_COLUMNS, NUM_LAYERS, number_of_tuvx_photolysis_rate_constants))
     call musica_ccpp_photolysis_init(NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
@@ -248,7 +242,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! Every rate is published under the unique name of its TUV-x reaction
     do i = 1, size(photolysis_rate_constant_names)
       ASSERT(len_trim(photolysis_rate_constant_names(i)) > 0)
       do j = 1, i - 1
@@ -338,8 +331,7 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! The first column is sunlit; the second is beyond the solar zenith
-    ! angle cutoff, where the rates stay zero
+    ! Column 1 is sunlit; column 2 is past the SZA cutoff
     ASSERT(all(photolysis_rate_constants(1,:,:) >= 0.0_kind_phys))
     ASSERT(any(photolysis_rate_constants(1,:,:) > 0.0_kind_phys))
     ASSERT(all(photolysis_rate_constants(2,:,:) == 0.0_kind_phys))
@@ -350,7 +342,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     endif
-    ! The mapping fills photolysis slots only where TUV-x computed rates
     ASSERT(any(rate_parameters(1,:,:) > 0.0_kind_phys))
     ASSERT(all(rate_parameters(2,:,:) == 0.0_kind_phys))
     call musica_ccpp_chemistry_run( time_step, temperature, pressure, dry_air_density, &
@@ -512,8 +503,6 @@ contains
     ! set explicitly: see note in test_chapman
     micm_solver_type = 'Rosenbrock'
 
-    ! The register phases run in suite order: MICM, then TUV-x, which
-    ! registers only the species MICM does not already provide
     call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
@@ -575,8 +564,6 @@ contains
       stop 3
     end if
 
-    ! The framework allocates the TUV-x outputs from the register-phase
-    ! count; the test mirrors that here
     allocate(photolysis_rate_constant_names(number_of_tuvx_photolysis_rate_constants))
     allocate(photolysis_rate_constants(NUM_COLUMNS, NUM_LAYERS, number_of_tuvx_photolysis_rate_constants))
     call musica_ccpp_photolysis_init(NUM_LAYERS, NUM_LAYERS+1, photolysis_wavelength_grid_interfaces, &
@@ -585,7 +572,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! Every rate is published under the unique name of its TUV-x reaction
     do i = 1, size(photolysis_rate_constant_names)
       ASSERT(len_trim(photolysis_rate_constant_names(i)) > 0)
       do j = 1, i - 1
@@ -669,8 +655,7 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     endif
-    ! The first column is sunlit; the second is beyond the solar zenith
-    ! angle cutoff, where the rates stay zero
+    ! Column 1 is sunlit; column 2 is past the SZA cutoff
     ASSERT(all(photolysis_rate_constants(1,:,:) >= 0.0_kind_phys))
     ASSERT(any(photolysis_rate_constants(1,:,:) > 0.0_kind_phys))
     ASSERT(all(photolysis_rate_constants(2,:,:) == 0.0_kind_phys))
@@ -681,7 +666,6 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! The mapping fills photolysis slots only where TUV-x computed rates
     ASSERT(any(rate_parameters(1,:,:) > 0.0_kind_phys))
     ASSERT(all(rate_parameters(2,:,:) == 0.0_kind_phys))
     call musica_ccpp_chemistry_run( time_step, temperature, pressure, dry_air_density, &
@@ -829,8 +813,6 @@ contains
     filename_of_tuvx_micm_mapping_configuration = 'none'
 
     ! MUSICA registration
-    ! The register phases run in suite order: MICM, then TUV-x, which
-    ! registers only the species MICM does not already provide
     call musica_ccpp_register(micm_constituent_props, number_of_micm_rate_parameters, &
                               errmsg, errcode)
     if (errcode /= 0) then
@@ -845,7 +827,6 @@ contains
       stop 3
     end if
     constituent_props = [ micm_constituent_props, tuvx_constituent_props ]
-    ! TUV-x is disabled: it registers no constituents and publishes no rates
     ASSERT(size(tuvx_constituent_props) == 0)
     ASSERT(number_of_tuvx_photolysis_rate_constants == 0)
     ASSERT(allocated(constituent_props))
@@ -933,7 +914,7 @@ contains
       write(*,*) trim(errmsg)
       stop 3
     end if
-    ! With TUV-x disabled the mapper still owns the rate parameters and zeroes them
+    ! Mapper still zeroes rate_parameters when TUV-x is disabled
     rate_parameters(:,:,:) = -HUGE(0.0_kind_phys)
     call musica_ccpp_tuvx_micm_map_run( photolysis_rate_constants, rate_parameters, &
                                         errmsg, errcode )

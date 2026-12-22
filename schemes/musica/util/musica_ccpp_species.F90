@@ -131,11 +131,8 @@ contains
 
   end subroutine register_tuvx_species
 
-  !> Marks a MICM species as profiled for TUV-x and sets its scale height.
-  ! 'found' reports whether MICM registered the species, so the TUV-x side
-  ! can decide whether it must register its own dynamic constituent.
-  ! When MICM is not part of the suite, the species set is unallocated and
-  ! 'found' is always false.
+  !> Marks a MICM species as profiled with the given scale height;
+  ! returns found = .false. if MICM is inactive or does not register it.
   subroutine mark_micm_species_profiled(name, scale_height, found)
     character(len=*), intent(in)  :: name
     real(kind_phys),  intent(in)  :: scale_height ! km
@@ -206,10 +203,7 @@ contains
 
   end subroutine initialize_micm_species_indices
 
-  !> Initializes the array holding the CCPP constituent indices of the TUV-x species.
-  ! The constituents may come from any registering scheme in the suite (MICM,
-  ! a chemistry mechanism, the host) or from TUV-x's own dynamic constituents;
-  ! resolution is by constituent standard name.
+  !> Initializes the array holding the CCPP constituent indices of the TUV-x species
   subroutine initialize_tuvx_species_indices(errmsg, errcode)
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
