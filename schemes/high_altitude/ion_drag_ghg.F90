@@ -247,7 +247,7 @@ contains
        ! If we're not doing ion drag at all or if we're using the other path, return
        return
     end if
-   
+
     !     calculate zonal wind drag
     dudt(:,:)=0.0_kind_phys
     do i=1,ncol

@@ -7,8 +7,6 @@
       processes placed where CAM7 physpkg (tphysac) calls them. Converted
       WACCM schemes are live; the rest are commented placeholders naming the
       CAM source, to be enabled as they are converted.
-      WACCM-X-only processes (waccmx_is('ionosphere'/'neutral') in CAM)
-      are not included; they belong in a separate WACCM-X suite.
 
       WACCM processes, in CAM7 order:
       Radiation heating merge radheat (in radiation)            (not implemented)

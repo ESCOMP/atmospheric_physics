@@ -9,7 +9,7 @@ module ion_drag_ghg_diagnostics
    public :: ion_drag_ghg_diagnostics_init ! init routine
    public :: ion_drag_ghg_diagnostics_run  ! main routine
 
-CONTAINS
+contains
 
    !> \section arg_table_ion_drag_ghg_diagnostics_init  Argument Table
    !! \htmlinclude arg_table_ion_drag_ghg_diagnostics_init.html
