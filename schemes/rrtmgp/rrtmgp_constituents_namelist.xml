@@ -90,10 +90,11 @@
        H2O is always taken from the water vapor constituent and needs no entry.
     </desc>
     <values>
+      <!-- Default radiation ozone comes from prescribed_ozone (O3RAD; Neely et al. 2014). -->
       <value>
         'O2',
         'CO2',
-        'O3',
+        'O3:O3RAD',
         'N2O',
         'CH4',
         'CFC11',
