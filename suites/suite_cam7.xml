@@ -331,7 +331,7 @@
 
     <!-- Find tropopause -->
     <!-- Tropopause find has to make history output at the end of convective adjustment -->
-    <!-- so supersaturated cells are not written to the tape. -->
+    <!-- so supersaturated cells are not written to the history files. -->
     <scheme>tropopause_find</scheme>
     <scheme>tropopause_diagnostics</scheme>
 
