@@ -1,4 +1,4 @@
-! Register-only stub that provides the O3 constituent for snapshot test suites (e.g. suite_rrtmgp)
+! Register-only stub that provides the O3RAD constituent for snapshot test suites (e.g. suite_rrtmgp)
 module ozone_constituent_stub
 
 implicit none
@@ -29,9 +29,9 @@ contains
     end if
 
     call constituents(1)%instantiate( &
-         std_name          = 'O3', &
-         diag_name         = 'O3', &
-         long_name         = 'prescribed ozone (O3)', &
+         std_name          = 'O3RAD', &
+         diag_name         = 'O3RAD', &
+         long_name         = 'prescribed ozone for radiation (O3)', &
          units             = 'kg kg-1', &
          vertical_dim      = 'vertical_layer_dimension', &
          min_value         = chem_constituent_qmin('O3'), &
