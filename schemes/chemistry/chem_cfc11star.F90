@@ -1,11 +1,7 @@
-! CFC11-equivalent halogen radiation surrogate (CFC11STAR).
+! Computes the CFC11-equivalent halogen sum (CFC11STAR) for radiation,
+! optionally rescaled to the CFC11eq lower boundary condition.
 !
-! Sums up to 14 minor halogen constituents weighted by their radiative forcing
-! relative to CFC11 into the non-advected CFC11STAR constituent for radiation.
-! When CFC11eq is provided by prescribe_lower_boundary_conditions, the column
-! is rescaled to match the CFC11eq surface mixing ratio. Runs after
-! prescribe_lower_boundary_conditions and prescribed_oxidants; idles if none
-! of the halogen species are present.
+! Based on original CAM version from: Francis Vitt
 module chem_cfc11star
   use ccpp_kinds, only: kind_phys
 
