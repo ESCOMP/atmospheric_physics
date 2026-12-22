@@ -1,0 +1,154 @@
+[ccpp-table-properties]
+  name = photolysis_extraterrestrial_flux
+  type = scheme
+  dependencies = ../radiation_utils/solar_irradiance_data.F90
+
+[ccpp-arg-table]
+  name = photolysis_extraterrestrial_flux_register
+  type = scheme
+[ wavelength_grid_nl ]
+  standard_name = photolysis_wavelength_grid_interfaces_from_namelist
+  units = nm
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_dimension)
+  intent = in
+[ nsections ]
+  standard_name = photolysis_wavelength_grid_section_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = out
+[ ninterfaces ]
+  standard_name = photolysis_wavelength_grid_interface_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name = photolysis_extraterrestrial_flux_init
+  type = scheme
+[ wavelength_grid_nl ]
+  standard_name = photolysis_wavelength_grid_interfaces_from_namelist
+  units = nm
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_dimension)
+  intent = in
+[ nsections ]
+  standard_name = photolysis_wavelength_grid_section_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ ninterfaces ]
+  standard_name = photolysis_wavelength_grid_interface_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ has_spectrum ]
+  standard_name = solar_irradiance_file_has_spectrum_information
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ nbins_solar ]
+  standard_name = number_of_wavelength_samples_of_spectrum
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ wavelength_endpoints ]
+  standard_name = wavelength_endpoints
+  units = nm
+  type = real | kind = kind_phys
+  dimensions = (number_of_wavelength_samples_of_spectrum_plus_one)
+  intent = in
+[ wavelength_grid_interfaces ]
+  standard_name = photolysis_wavelength_grid_interfaces
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_interface_dimension)
+  intent = out
+[ extraterrestrial_flux ]
+  standard_name = extraterrestrial_radiation_flux
+  units = photons cm-2 s-1 nm-1
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_section_dimension)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name = photolysis_extraterrestrial_flux_timestep_init
+  type = scheme
+[ wavelength_grid_nl ]
+  standard_name = photolysis_wavelength_grid_interfaces_from_namelist
+  units = nm
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_dimension)
+  intent = in
+[ nsections ]
+  standard_name = photolysis_wavelength_grid_section_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ ninterfaces ]
+  standard_name = photolysis_wavelength_grid_interface_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ nbins_solar ]
+  standard_name = number_of_wavelength_samples_of_spectrum
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ wavelength_endpoints ]
+  standard_name = wavelength_endpoints
+  units = nm
+  type = real | kind = kind_phys
+  dimensions = (number_of_wavelength_samples_of_spectrum_plus_one)
+  intent = in
+[ extraterrestrial_flux ]
+  standard_name = extraterrestrial_radiation_flux
+  units = photons cm-2 s-1 nm-1
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_section_dimension)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out

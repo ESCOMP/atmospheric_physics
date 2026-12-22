@@ -10,7 +10,7 @@ program test_musica_species
 #define ASSERT_NEAR( a, b, abs_error ) if( (abs(a - b) >= abs_error) .and. (abs(a - b) /= 0.0) ) then; write(*,*) "Assertion failed[", __FILE__, ":", __LINE__, "]: a, b"; stop 1; endif
 
   call test_register_musica_species()
-	call test_initialize_musica_species_indices_and_molar_mass()
+  call test_initialize_musica_species_indices_and_molar_mass()
   call test_extract_and_update_subset_constituents()
 
 contains
@@ -34,6 +34,8 @@ contains
       [0.1_kind_phys, 0.2_kind_phys, 0.3_kind_phys, 0.4_kind_phys, 0.5_kind_phys, 0.6_kind_phys]
     integer                                          :: i_species
     character(len=512)                               :: species_names(NUM_MICM_SPECIES)
+    character(len=32), parameter                     :: DYNAMIC_SPECIES(4) = &
+        [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
     species_names(1) = 'N2'
     species_names(2) = 'O2'  ! shared species
@@ -63,14 +65,21 @@ contains
         index_musica_species = i_species )
     end do
 
-    call configure_tuvx_species( micm_species, tuvx_species, tuvx_constituent_props, &
+    call register_micm_species( micm_species )
+    ASSERT(allocated(micm_species_set))
+    ASSERT(number_of_micm_species == NUM_MICM_SPECIES)
+
+    call configure_tuvx_species( DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
                                  errmsg, errcode )
     ASSERT(errcode == 0)
+    ! O2 and O3 are MICM constituents, so only cloud liquid water and air are new
+    ASSERT(size(tuvx_constituent_props) == 2)
+    do i_species = 1, NUM_MICM_SPECIES
+      ASSERT(micm_species_set(i_species)%profiled .eqv. (i_species == 2 .or. i_species == 6))
+    end do
 
-    call register_musica_species( micm_species, tuvx_species )
-    ASSERT(allocated(micm_species_set))
+    call register_tuvx_species( tuvx_species )
     ASSERT(allocated(tuvx_species_set))
-    ASSERT(number_of_micm_species == NUM_MICM_SPECIES)
     ASSERT(number_of_tuvx_species == NUM_TUVX_CONSTITUENTS)
 
     call check_tuvx_species_initialization( errmsg, errcode )
@@ -84,38 +93,55 @@ contains
     end do
     deallocate(tuvx_species)
     deallocate(tuvx_constituent_props)
-  
-    call cleanup_musica_species()
+
+    call cleanup_micm_species()
+    call cleanup_tuvx_species()
+    ASSERT(.not. allocated(micm_species_set))
+    ASSERT(.not. allocated(tuvx_species_set))
 
   end subroutine test_register_musica_species
 
   subroutine test_initialize_musica_species_indices_and_molar_mass()
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t, ccpp_constituent_prop_ptr_t
-    use musica_ccpp, 							 only: musica_ccpp_register
+    use musica_ccpp,               only: musica_ccpp_register
+    use musica_ccpp_photolysis,    only: musica_ccpp_photolysis_register
     use musica_test_constituents,  only: register_test_constituents, cleanup_test_constituents
-    use musica_ccpp_namelist,      only: filename_of_micm_configuration, &
-                                         filename_of_tuvx_configuration, &
-                                         filename_of_tuvx_micm_mapping_configuration
+    use musica_ccpp_namelist,      only: filename_of_micm_configuration
+    use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration
 
     type(ccpp_constituent_properties_t), allocatable, target :: constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable         :: micm_constituent_props(:)
+    type(ccpp_constituent_properties_t), allocatable         :: tuvx_constituent_props(:)
     type(ccpp_constituent_prop_ptr_t),   allocatable         :: constituent_props_ptr(:)
     character(len=512)               							           :: errmsg
     integer                          							           :: errcode
     integer                                                  :: i
 
     integer                                                  :: number_of_micm_rate_parameters
+    integer                                                  :: number_of_tuvx_photolysis_rate_constants
 
     filename_of_micm_configuration = 'musica_configurations/chapman/micm/config.json'
     filename_of_tuvx_configuration = 'musica_configurations/chapman/tuvx/config.json'
-    filename_of_tuvx_micm_mapping_configuration = 'musica_configurations/chapman/tuvx_micm_mapping.json'
 
-    call musica_ccpp_register( constituent_props, number_of_micm_rate_parameters, &
+    call musica_ccpp_register( micm_constituent_props, number_of_micm_rate_parameters, &
                                errmsg, errcode )
     if (errcode /= 0) then
       write(*,*) trim(errmsg)
       stop 3
     endif
-    ASSERT(allocated(constituent_props))
+    ASSERT(allocated(micm_constituent_props))
+
+    call musica_ccpp_photolysis_register( tuvx_constituent_props, &
+                                          number_of_tuvx_photolysis_rate_constants, &
+                                          errmsg, errcode )
+    if (errcode /= 0) then
+      write(*,*) trim(errmsg)
+      stop 3
+    end if
+    ASSERT(allocated(tuvx_constituent_props))
+    ASSERT(number_of_tuvx_photolysis_rate_constants > 0)
+
+    constituent_props = [ micm_constituent_props, tuvx_constituent_props ]
 
     call register_test_constituents(constituent_props, constituent_props_ptr, errmsg, errcode)
     if (errcode /= 0) then
@@ -123,9 +149,12 @@ contains
       stop 3
     endif
 
-    call initialize_musica_species_indices( errmsg, errcode )
+    call initialize_micm_species_indices( errmsg, errcode )
     ASSERT(errcode == 0)
     ASSERT(allocated(micm_indices_constituent_props))
+
+    call initialize_tuvx_species_indices( errmsg, errcode )
+    ASSERT(errcode == 0)
     ASSERT(allocated(tuvx_indices_constituent_props))
 
     call initialize_molar_mass_array( constituent_props_ptr, errmsg, errcode )
@@ -143,10 +172,13 @@ contains
       ASSERT(tuvx_species_set(i)%index_constituent_props == tuvx_indices_constituent_props(i))
     end do
 
-    call check_initialization( errmsg, errcode )
+    call check_micm_initialization( errmsg, errcode )
+    ASSERT(errcode == 0)
+    call check_tuvx_initialization( errmsg, errcode )
     ASSERT(errcode == 0)
 
-    call cleanup_musica_species()
+    call cleanup_micm_species()
+    call cleanup_tuvx_species()
     call cleanup_test_constituents()
 
   end subroutine test_initialize_musica_species_indices_and_molar_mass

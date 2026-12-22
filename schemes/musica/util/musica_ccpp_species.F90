@@ -6,9 +6,12 @@ module musica_ccpp_species
   implicit none
   private
 
-  public :: cleanup_musica_species, register_musica_species, initialize_musica_species_indices, &
+  public :: cleanup_micm_species, cleanup_tuvx_species, &
+            register_micm_species, register_tuvx_species, &
+            mark_micm_species_profiled, &
+            initialize_micm_species_indices, initialize_tuvx_species_indices, &
             initialize_molar_mass_array, extract_subset_constituents, update_constituents, &
-            check_initialization
+            check_micm_initialization, check_tuvx_initialization
 
   integer, parameter, public :: MUSICA_INT_UNASSIGNED = -99999
 
@@ -75,9 +78,9 @@ contains
 
   end subroutine musica_species_t_deallocate
 
-  !> Deallocates the memory associated with the MUSICA species object, its indices array,
-  ! and its molar mass array
-  subroutine cleanup_musica_species()
+  !> Deallocates the memory associated with the MICM species objects,
+  ! their indices array, and the molar mass array
+  subroutine cleanup_micm_species()
     integer :: i
 
     if (allocated( micm_species_set )) then
@@ -87,6 +90,16 @@ contains
       deallocate( micm_species_set )
     end if
 
+    if (allocated( micm_indices_constituent_props )) deallocate( micm_indices_constituent_props )
+    if (allocated( micm_molar_mass_array )) deallocate( micm_molar_mass_array )
+
+  end subroutine cleanup_micm_species
+
+  !> Deallocates the memory associated with the TUV-x species objects
+  ! and their indices array
+  subroutine cleanup_tuvx_species()
+    integer :: i
+
     if (allocated( tuvx_species_set )) then
       do i = 1, size(tuvx_species_set)
         call tuvx_species_set(i)%deallocate()
@@ -94,26 +107,52 @@ contains
       deallocate( tuvx_species_set )
     end if
 
-    if (allocated( micm_indices_constituent_props )) deallocate( micm_indices_constituent_props )
     if (allocated( tuvx_indices_constituent_props )) deallocate( tuvx_indices_constituent_props )
-    if (allocated( micm_molar_mass_array )) deallocate( micm_molar_mass_array )
 
-  end subroutine  cleanup_musica_species
+  end subroutine cleanup_tuvx_species
 
-  !> Allocates memory and initializes the species array for MICM and TUV-x
-  subroutine register_musica_species(micm_species, tuvx_species)
+  !> Allocates memory and initializes the species array for MICM
+  subroutine register_micm_species(micm_species)
     type(musica_species_t), intent(in)  :: micm_species(:)
-    type(musica_species_t), intent(in)  :: tuvx_species(:)
 
     number_of_micm_species = size(micm_species)
     allocate( micm_species_set( number_of_micm_species ) )
     micm_species_set = micm_species
 
+  end subroutine register_micm_species
+
+  !> Allocates memory and initializes the species array for TUV-x
+  subroutine register_tuvx_species(tuvx_species)
+    type(musica_species_t), intent(in)  :: tuvx_species(:)
+
     number_of_tuvx_species = size(tuvx_species)
     allocate( tuvx_species_set( number_of_tuvx_species ) )
     tuvx_species_set = tuvx_species
 
-  end subroutine register_musica_species
+  end subroutine register_tuvx_species
+
+  !> Marks a MICM species as profiled with the given scale height;
+  ! returns found = .false. if MICM is inactive or does not register it.
+  subroutine mark_micm_species_profiled(name, scale_height, found)
+    character(len=*), intent(in)  :: name
+    real(kind_phys),  intent(in)  :: scale_height ! km
+    logical,          intent(out) :: found
+
+    integer :: i
+
+    found = .false.
+    if (.not. allocated( micm_species_set )) return
+
+    do i = 1, size(micm_species_set)
+      if ( micm_species_set(i)%name == name ) then
+        micm_species_set(i)%profiled = .true.
+        micm_species_set(i)%scale_height = scale_height
+        found = .true.
+        return
+      end if
+    end do
+
+  end subroutine mark_micm_species_profiled
 
   !> Retrieves the species indices from the constituents array and store them
   subroutine find_musica_species_indices(musica_species_set, indices_constituent_props, &
@@ -146,14 +185,13 @@ contains
 
   end subroutine find_musica_species_indices
 
-  !> Initializes arrays to store the species indices of the CCPP constituents
-  subroutine initialize_musica_species_indices(errmsg, errcode)
+  !> Initializes the array holding the CCPP constituent indices of the MICM species
+  subroutine initialize_micm_species_indices(errmsg, errcode)
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
 
-    if (.not. allocated( micm_species_set ) .or. &
-        .not. allocated( tuvx_species_set )) then
-      errmsg = "[MUSICA Error] The MUSICA species set(s) are not allocated."
+    if (.not. allocated( micm_species_set )) then
+      errmsg = "[MUSICA Error] The MICM species set is not allocated."
       errcode = 1
       return
     end if
@@ -163,12 +201,25 @@ contains
                                       errmsg, errcode )
     if (errcode /= 0) return
 
+  end subroutine initialize_micm_species_indices
+
+  !> Initializes the array holding the CCPP constituent indices of the TUV-x species
+  subroutine initialize_tuvx_species_indices(errmsg, errcode)
+    character(len=512), intent(out) :: errmsg
+    integer,            intent(out) :: errcode
+
+    if (.not. allocated( tuvx_species_set )) then
+      errmsg = "[MUSICA Error] The TUV-x species set is not allocated."
+      errcode = 1
+      return
+    end if
+
     allocate( tuvx_indices_constituent_props( size(tuvx_species_set) ) )
     call find_musica_species_indices( tuvx_species_set, tuvx_indices_constituent_props, &
                                       errmsg, errcode )
     if (errcode /= 0) return
 
-  end subroutine initialize_musica_species_indices
+  end subroutine initialize_tuvx_species_indices
 
   !> Iterates through the constituent property pointer array to populate the molar mass array,
   ! storing molar mass values in a sequence that matches the order of the MICM state array
@@ -219,7 +270,7 @@ contains
     real(kind_phys),    intent(inout) :: subset_constituents(:,:,:) ! kg kg-1
     character(len=512), intent(out)   :: errmsg
     integer,            intent(out)   :: errcode
-    
+
     ! local variables
     integer :: i
 
@@ -248,7 +299,7 @@ contains
     real(kind_phys),    intent(inout) :: constituents(:,:,:)        ! kg kg-1
     character(len=512), intent(out)   :: errmsg
     integer,            intent(out)   :: errcode
-  
+
     ! local variables
     integer :: i
 
@@ -268,40 +319,27 @@ contains
 
   end subroutine update_constituents
 
-  !> Checks that the musica species-related objects are initialized,
-  ! including the MICM species set, TUV-x species set, their constituent property indices,
-  ! and the molar mass values for the MICM species.
-  ! This function is specifically designed to ensure that the musica species are properly
-  ! initialized, so they don't need to be checked during the run phase.
-  subroutine check_initialization(errmsg, errcode)
+  !> Checks that the MICM species-related objects are initialized, including
+  ! the species set, its constituent property indices, and the molar masses.
+  ! Run once at init so the run phase needs no further checks.
+  subroutine check_micm_initialization(errmsg, errcode)
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
 
     errmsg = ''
     errcode = 0
 
-    if (.not. allocated( micm_species_set )) then 
+    if (.not. allocated( micm_species_set )) then
       errmsg = "[MUSICA Error] MICM species set has not been allocated."
       errcode = 1
       return
     end if
-    if (.not. allocated( micm_indices_constituent_props )) then 
+    if (.not. allocated( micm_indices_constituent_props )) then
       errmsg = "[MUSICA Error] MICM species indices array has not been allocated."
       errcode = 1
       return
     end if
-    if (.not. allocated( tuvx_species_set )) then
-      errmsg = "[MUSICA Error] TUV-X species set has not been allocated."
-      errcode = 1
-      return
-    end if
-
-    if (.not. allocated( tuvx_indices_constituent_props )) then
-      errmsg = "[MUSICA Error] TUV-X species indices array has not been allocated."
-      errcode = 1
-      return
-    end if
-    if (.not. allocated( micm_molar_mass_array )) then 
+    if (.not. allocated( micm_molar_mass_array )) then
       errmsg = "[MUSICA Error] MICM molar mass array has not been allocated."
       errcode = 1
       return
@@ -311,12 +349,35 @@ contains
       errcode = 1
       return
     end if
+
+  end subroutine check_micm_initialization
+
+  !> Checks that the TUV-x species-related objects are initialized, including
+  ! the species set and its constituent property indices.
+  ! Run once at init so the run phase needs no further checks.
+  subroutine check_tuvx_initialization(errmsg, errcode)
+    character(len=512), intent(out) :: errmsg
+    integer,            intent(out) :: errcode
+
+    errmsg = ''
+    errcode = 0
+
+    if (.not. allocated( tuvx_species_set )) then
+      errmsg = "[MUSICA Error] TUV-X species set has not been allocated."
+      errcode = 1
+      return
+    end if
+    if (.not. allocated( tuvx_indices_constituent_props )) then
+      errmsg = "[MUSICA Error] TUV-X species indices array has not been allocated."
+      errcode = 1
+      return
+    end if
     if (number_of_tuvx_species == MUSICA_INT_UNASSIGNED) then
       errmsg = "[MUSICA Error] The 'number_of_tuvx_species' variable has not been initialized."
       errcode = 1
       return
     end if
 
-  end subroutine check_initialization
+  end subroutine check_tuvx_initialization
 
 end module musica_ccpp_species

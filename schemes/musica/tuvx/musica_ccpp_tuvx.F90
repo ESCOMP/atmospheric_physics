@@ -5,18 +5,18 @@ module musica_ccpp_tuvx
   ! Note: "tuvx_t" is included in an external pre-built TUV-x library that the host
   ! model is responsible for linking to during compilation
   use ccpp_kinds,           only: kind_phys
-  use musica_ccpp_namelist, only: filename_of_tuvx_configuration
+  use musica_ccpp_photolysis_namelist, only: filename_of_tuvx_configuration
   use musica_ccpp_util,     only: has_error_occurred
   use musica_tuvx,          only: tuvx_t, grid_t, profile_t, radiator_t
-  use musica_util,          only: mappings_t, index_mappings_t
+  use musica_util,          only: mappings_t
 
   implicit none
   private
   save
 
-  public :: tuvx_register, tuvx_init, tuvx_run, tuvx_final
+  public :: tuvx_register, tuvx_count_photolysis_rate_constants, tuvx_init, &
+            tuvx_run, tuvx_final
 
-  real(kind_phys), parameter :: MAX_SOLAR_ZENITH_ANGLE = 110.0_kind_phys ! degrees
   real(kind_phys), parameter :: MIN_SOLAR_ZENITH_ANGLE = 0.0_kind_phys  ! degrees
 
   type(tuvx_t),            pointer :: tuvx => null()
@@ -30,9 +30,11 @@ module musica_ccpp_tuvx
   type(profile_t),         pointer :: O3_profile => null()
   type(radiator_t),        pointer :: cloud_optics => null()
   type(radiator_t),        pointer :: aerosol_optics => null()
-  type(index_mappings_t),  pointer :: photolysis_rate_constants_mapping => null( )
   integer,               parameter :: DEFAULT_NUM_PHOTOLYSIS_RATE_CONSTANTS = 0
-  integer,               protected :: number_of_photolysis_rate_constants = DEFAULT_NUM_PHOTOLYSIS_RATE_CONSTANTS
+  !> Number of TUV-x photolysis rate constants (set at register, verified at init)
+  integer,               protected, public :: number_of_photolysis_rate_constants = DEFAULT_NUM_PHOTOLYSIS_RATE_CONSTANTS
+  !> TUV-x photolysis rate constant names and indices (set in tuvx_init)
+  type(mappings_t),      protected, public :: photolysis_rate_constants_ordering
 
 contains
 
@@ -103,41 +105,67 @@ contains
       aerosol_optics => null()
     end if
 
-    if (associated( photolysis_rate_constants_mapping )) then
-      deallocate( photolysis_rate_constants_mapping )
-      photolysis_rate_constants_mapping => null()
-    end if
-
   end subroutine cleanup_tuvx_resources
 
   !> Registers constituent properties with the CCPP needed by TUV-x
-  subroutine tuvx_register(micm_species, tuvx_species, constituent_props, &
+  subroutine tuvx_register(dynamic_species_names, tuvx_species, constituent_props, &
                            errmsg, errcode)
     use ccpp_constituent_prop_mod,     only: ccpp_constituent_properties_t
     use musica_ccpp_species,           only: musica_species_t
     use musica_ccpp_tuvx_load_species, only: configure_tuvx_species
     use musica_util,                   only: error_t
 
-    type(musica_species_t),                           intent(inout) :: micm_species(:)
-    type(musica_species_t),              allocatable, intent(out)   :: tuvx_species(:)
-    type(ccpp_constituent_properties_t), allocatable, intent(out)   :: constituent_props(:)
-    character(len=512),                               intent(out)   :: errmsg
-    integer,                                          intent(out)   :: errcode
+    character(len=*),                                 intent(in)  :: dynamic_species_names(:)
+    type(musica_species_t),              allocatable, intent(out) :: tuvx_species(:)
+    type(ccpp_constituent_properties_t), allocatable, intent(out) :: constituent_props(:)
+    character(len=512),                               intent(out) :: errmsg
+    integer,                                          intent(out) :: errcode
 
-    call configure_tuvx_species(micm_species, tuvx_species, constituent_props, &
+    call configure_tuvx_species(dynamic_species_names, tuvx_species, constituent_props, &
                                 errmsg, errcode)
     if (errcode /= 0) return
 
   end subroutine tuvx_register
 
+  !> Counts 'photolysis.reactions' entries in the TUV-x config file at register,
+  !! before the TUV-x core is created at init.
+  subroutine tuvx_count_photolysis_rate_constants(errmsg, errcode)
+    use musica_config, only: config_t
+
+    character(len=512), intent(out) :: errmsg
+    integer,            intent(out) :: errcode
+
+    character(len=*), parameter :: my_name = 'TUV-x photolysis reaction count'
+    type(config_t) :: config, photolysis_config, reactions_config
+    logical        :: found
+
+    errmsg = ''
+    errcode = 0
+
+    call config%from_file( trim(filename_of_tuvx_configuration) )
+    call config%get( "photolysis", photolysis_config, my_name, found = found )
+    if (.not. found) then
+      number_of_photolysis_rate_constants = 0
+      return
+    end if
+
+    call photolysis_config%get( "reactions", reactions_config, my_name, found = found )
+    if (.not. found) then
+      number_of_photolysis_rate_constants = 0
+      return
+    end if
+
+    number_of_photolysis_rate_constants = reactions_config%number_of_children()
+
+  end subroutine tuvx_count_photolysis_rate_constants
+
   !> Initializes TUV-x
   subroutine tuvx_init(vertical_layer_dimension, vertical_interface_dimension, &
                        photolysis_wavelength_grid_interfaces_nm,               &
-                       micm_rate_parameter_ordering, errmsg, errcode)
+                       errmsg, errcode)
     use ccpp_constituent_prop_mod, only: ccpp_constituent_prop_ptr_t
     use musica_tuvx, only: grid_map_t, profile_map_t, radiator_map_t
-    use musica_util, only: error_t, configuration_t, MUSICA_INDEX_MAPPINGS_MAP_ANY
-    use musica_ccpp_namelist, only: filename_of_tuvx_micm_mapping_configuration
+    use musica_util, only: error_t
     use musica_ccpp_util, only: PI
     use musica_ccpp_tuvx_height_grid, &
       only: create_height_grid, height_grid_label, height_grid_unit
@@ -162,7 +190,6 @@ contains
     integer,            intent(in)  :: vertical_layer_dimension      ! (count)
     integer,            intent(in)  :: vertical_interface_dimension  ! (count)
     real(kind_phys),    intent(in)  :: photolysis_wavelength_grid_interfaces_nm(:) ! nm
-    type(mappings_t),   intent(in)  :: micm_rate_parameter_ordering  ! index mappings for MICM rate parameters
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errcode
 
@@ -170,9 +197,9 @@ contains
     type(grid_map_t),      pointer :: grids
     type(profile_map_t),   pointer :: profiles
     type(radiator_map_t),  pointer :: radiators
-    type(configuration_t)          :: config
-    type(mappings_t),      pointer :: photolysis_rate_constants_ordering
+    type(mappings_t),      pointer :: ordering_ptr
     type(error_t)                  :: error
+    integer                        :: i_rate, j_rate
 
     grids => grid_map_t( error )
     if (has_error_occurred( error, errmsg, errcode )) return
@@ -468,38 +495,46 @@ contains
 
     call reset_tuvx_map_state( grids, profiles, radiators )
 
-    ! 'photolysis_rate_constants_ordering' is a local variable
-    photolysis_rate_constants_ordering => &
-        tuvx%get_photolysis_rate_constants_ordering( error )
+    ordering_ptr => tuvx%get_photolysis_rate_constants_ordering( error )
     if (has_error_occurred( error, errmsg, errcode )) then
       deallocate( tuvx )
       tuvx => null()
       call cleanup_tuvx_resources()
       return
     end if
-    number_of_photolysis_rate_constants = photolysis_rate_constants_ordering%size()
 
-    call config%load_from_file( trim(filename_of_tuvx_micm_mapping_configuration), error )
-    if (has_error_occurred( error, errmsg, errcode )) then
+    ! Verify register-phase count matches TUV-x core (tuvx%run expects exact shape)
+    if (ordering_ptr%size() /= number_of_photolysis_rate_constants) then
+      write(errmsg, '(a,i0,a,i0,a)') &
+          "[MUSICA Error] TUV-x core defines ", ordering_ptr%size(), &
+          " photolysis rate constants but the register phase counted ", &
+          number_of_photolysis_rate_constants, &
+          " reactions in the configuration file."
+      errcode = 1
+      deallocate( ordering_ptr )
       deallocate( tuvx )
       tuvx => null()
       call cleanup_tuvx_resources()
-      deallocate( photolysis_rate_constants_ordering )
       return
     end if
 
-    photolysis_rate_constants_mapping => &
-        index_mappings_t( config, MUSICA_INDEX_MAPPINGS_MAP_ANY, &
-        photolysis_rate_constants_ordering, micm_rate_parameter_ordering, error )
-    if (has_error_occurred( error, errmsg, errcode )) then
-      deallocate( tuvx )
-      tuvx => null()
-      call cleanup_tuvx_resources()
-      deallocate( photolysis_rate_constants_ordering )
-      return
-    end if
+    do i_rate = 1, number_of_photolysis_rate_constants - 1
+      do j_rate = i_rate + 1, number_of_photolysis_rate_constants
+        if (ordering_ptr%name( i_rate ) == ordering_ptr%name( j_rate )) then
+          errmsg = "[MUSICA Error] Duplicate TUV-x photolysis reaction name '" // &
+                   ordering_ptr%name( i_rate ) // "' in the configuration file."
+          errcode = 1
+          deallocate( ordering_ptr )
+          deallocate( tuvx )
+          tuvx => null()
+          call cleanup_tuvx_resources()
+          return
+        end if
+      end do
+    end do
 
-    deallocate( photolysis_rate_constants_ordering )
+    photolysis_rate_constants_ordering = ordering_ptr
+    deallocate( ordering_ptr )
 
   end subroutine tuvx_init
 
@@ -515,8 +550,9 @@ contains
                       cloud_area_fraction,                          &
                       air_pressure_thickness,                       &
                       solar_zenith_angle,                           &
+                      max_solar_zenith_angle,                       &
                       earth_sun_distance,                           &
-                      rate_parameters,                              &
+                      photolysis_rates,                             &
                       errmsg, errcode)
     use musica_util,                            only: error_t
     use musica_ccpp_tuvx_height_grid,           only: set_height_grid_values, calculate_heights
@@ -538,13 +574,14 @@ contains
     real(kind_phys),    intent(in)    :: surface_geopotential(:)                           ! m2 s-2 (column)
     real(kind_phys),    intent(in)    :: surface_temperature(:)                            ! K (column)
     real(kind_phys),    intent(in)    :: surface_albedo(:)                                 ! fraction (column)
-    real(kind_phys),    intent(in)    :: extraterrestrial_flux(:)                          ! photons cm-2 s-1 nm-1 (wavelength interface)
+    real(kind_phys),    intent(in)    :: extraterrestrial_flux(:)              ! photons cm-2 s-1 nm-1 (wavelength interface)
     real(kind_phys),    intent(in)    :: standard_gravitational_acceleration               ! m s-2
     real(kind_phys),    intent(in)    :: cloud_area_fraction(:,:)                          ! fraction (column, layer)
     real(kind_phys),    intent(in)    :: air_pressure_thickness(:,:)                       ! Pa (column, layer)
     real(kind_phys),    intent(in)    :: solar_zenith_angle(:)                             ! radians (column)
-    real(kind_phys),    intent(in)    :: earth_sun_distance                                ! m
-    real(kind_phys),    intent(inout) :: rate_parameters(:,:,:)                            ! various units (column, layer, reaction)
+    real(kind_phys),    intent(in)    :: max_solar_zenith_angle                            ! degrees
+    real(kind_phys),    intent(in)    :: earth_sun_distance                                ! AU
+    real(kind_phys),    intent(inout) :: photolysis_rates(:,:,:)               ! s-1 (column, layer, TUV-x rate ordering)
     character(len=512), intent(out)   :: errmsg
     integer,            intent(out)   :: errcode
 
@@ -552,9 +589,10 @@ contains
     real(kind_phys), dimension(size(geopotential_height_wrt_surface_at_midpoint, dim = 2))  :: height_midpoints
     real(kind_phys), dimension(size(geopotential_height_wrt_surface_at_interface, dim = 2)) :: height_interfaces
     real(kind_phys), dimension(size(height_interfaces))                                     :: height_deltas ! km
-    real(kind_phys), dimension(size(rate_parameters, dim=2)+2, &
-                               number_of_photolysis_rate_constants) :: photolysis_rate_constants, & ! s-1
-                                                                       heating_rates                ! K s-1 (TODO: check units)
+    ! TUV-x returns rates on pver+2 height edges; surface (1) and top (pver+2) are dropped
+    real(kind_phys), dimension(size(photolysis_rates, dim=2)+2, &
+                               number_of_photolysis_rate_constants) :: rate_constants_edges, & ! s-1
+                                                                       heating_rates           ! K s-1 (TODO: check units)
     real(kind_phys) :: reciprocal_of_gravitational_acceleration ! s2 m-1
     real(kind_phys) :: solar_zenith_angle_degrees
     type(error_t)   :: error
@@ -570,9 +608,9 @@ contains
 
       ! check if solar zenith angle is within the range to calculate photolysis rate constants
       solar_zenith_angle_degrees = solar_zenith_angle(i_col) * 180.0_kind_phys / PI
-      if (solar_zenith_angle_degrees > MAX_SOLAR_ZENITH_ANGLE .or. &
+      if (solar_zenith_angle_degrees > max_solar_zenith_angle .or. &
           solar_zenith_angle_degrees < MIN_SOLAR_ZENITH_ANGLE) then
-        photolysis_rate_constants(:,:) = 0.0_kind_phys
+        rate_constants_edges(:,:) = 0.0_kind_phys
       else
         call calculate_heights( geopotential_height_wrt_surface_at_midpoint(i_col,:),  &
                                 geopotential_height_wrt_surface_at_interface(i_col,:), &
@@ -618,21 +656,19 @@ contains
 
         ! calculate photolysis rate constants and heating rates
         call tuvx%run( solar_zenith_angle(i_col), earth_sun_distance, &
-                       photolysis_rate_constants(:,:), heating_rates(:,:), &
+                       rate_constants_edges(:,:), heating_rates(:,:), &
                        error )
         if (has_error_occurred( error, errmsg, errcode )) return
 
         ! filter out negative photolysis rate constants
-        photolysis_rate_constants(:,:) = &
-            max( photolysis_rate_constants(:,:), 0.0_kind_phys )
+        rate_constants_edges(:,:) = &
+            max( rate_constants_edges(:,:), 0.0_kind_phys )
       end if ! solar zenith angle check
 
-      ! map photolysis rate constants to the host model's rate parameters and vertical grid
-      do i_level = 1, size(rate_parameters, dim=2)
-        index = size(rate_parameters, dim=2) - i_level + 2
-        call photolysis_rate_constants_mapping%copy_data( &
-            photolysis_rate_constants(index,:), &
-            rate_parameters(i_col,i_level,:) )
+      ! map from TUV-x bottom-up edges to host top-down layers
+      do i_level = 1, size(photolysis_rates, dim=2)
+        index = size(photolysis_rates, dim=2) - i_level + 2
+        photolysis_rates(i_col,i_level,:) = rate_constants_edges(index,:)
       end do
     end do
 

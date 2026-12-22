@@ -3,13 +3,16 @@
 <suite name="musica" version="1.0">
   <group name="physics_after_coupler">
     <scheme>calc_dry_air_ideal_gas_density</scheme>
-    <!-- musica_ccpp handles the register/init/final phases shared by the
-         photolysis and chemistry run schemes. Schemes that provide additional
-         rate parameters (e.g. heterogeneous or user-defined reaction rates)
-         may be placed between musica_ccpp_photolysis and
-         musica_ccpp_chemistry to write into micm_rate_parameters. -->
+    <!-- Photolysis wavelength grid and solar flux -->
+    <scheme>solar_irradiance_data</scheme>
+    <scheme>photolysis_extraterrestrial_flux</scheme>
+    <!-- Order matters: musica_ccpp registers MICM species before
+         musica_ccpp_photolysis, and musica_ccpp_tuvx_micm_map initializes
+         from both. Additional rate-parameter schemes may be placed between
+         musica_ccpp_tuvx_micm_map and musica_ccpp_chemistry. -->
     <scheme>musica_ccpp</scheme>
     <scheme>musica_ccpp_photolysis</scheme>
+    <scheme>musica_ccpp_tuvx_micm_map</scheme>
     <scheme>musica_ccpp_chemistry</scheme>
 
     <!-- State diagnostics -->

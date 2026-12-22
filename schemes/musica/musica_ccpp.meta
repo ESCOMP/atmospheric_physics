@@ -2,10 +2,6 @@
   name = musica_ccpp
   type = scheme
   dependencies = micm/musica_ccpp_micm_util.F90,micm/musica_ccpp_micm.F90
-  dependencies = tuvx/musica_ccpp_tuvx_aerosol_optics.F90,tuvx/musica_ccpp_tuvx_cloud_optics.F90,tuvx/musica_ccpp_tuvx_extraterrestrial_flux.F90
-  dependencies = tuvx/musica_ccpp_tuvx_gas_species.F90,tuvx/musica_ccpp_tuvx_height_grid.F90,tuvx/musica_ccpp_tuvx_load_species.F90
-  dependencies = tuvx/musica_ccpp_tuvx_surface_albedo.F90,tuvx/musica_ccpp_tuvx_temperature.F90,tuvx/musica_ccpp_tuvx_wavelength_grid.F90
-  dependencies = tuvx/musica_ccpp_tuvx.F90
   dependencies = util/musica_ccpp_grid.F90,util/musica_ccpp_species.F90,util/musica_ccpp_util.F90
 
 [ccpp-arg-table]
@@ -51,18 +47,6 @@
   units = count
   type = integer
   dimensions = ()
-  intent = in
-[ vertical_interface_dimension ]
-  standard_name = vertical_interface_dimension
-  units = count
-  type = integer
-  dimensions = ()
-  intent = in
-[ photolysis_wavelength_grid_interfaces ]
-  standard_name = photolysis_wavelength_grid_interfaces
-  units = m
-  type = real | kind = kind_phys
-  dimensions = (photolysis_wavelength_grid_interface_dimension)
   intent = in
 [ constituent_props_ptr ]
   standard_name = ccpp_constituent_properties

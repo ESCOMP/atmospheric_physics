@@ -1,6 +1,8 @@
 ! Copyright (C) 2024-2025 University Corporation for Atmospheric Research
 ! SPDX-License-Identifier: Apache-2.0
 module musica_ccpp_tuvx_cloud_optics
+  use ccpp_kinds, only: kind_phys
+
   implicit none
 
   private
@@ -24,6 +26,11 @@ module musica_ccpp_tuvx_cloud_optics
   integer, parameter :: DEFAULT_NUM_WAVELENGTH_BINS = 0
   !> Number of wavelength bins
   integer, protected :: num_wavelength_bins = DEFAULT_NUM_WAVELENGTH_BINS
+  integer, parameter :: NUM_STREAMS = 1
+
+  ! Wavelength-independent cloud droplet optical properties from standalone TUV
+  real(kind_phys), parameter :: DROPLET_SINGLE_SCATTERING_ALBEDO = 0.9999_kind_phys
+  real(kind_phys), parameter :: DROPLET_ASYMMETRY_FACTOR = 0.85_kind_phys
 
 contains
 
@@ -78,6 +85,8 @@ contains
     type(error_t)   :: error
     real(kind_phys) :: optical_depth(num_vertical_levels) ! working array for cloud optical depth
     real(kind_phys) :: cloud_optical_depth(num_vertical_levels, num_wavelength_bins)
+    real(kind_phys) :: cloud_single_scattering_albedo(num_vertical_levels, num_wavelength_bins)
+    real(kind_phys) :: cloud_asymmetry_factor(num_vertical_levels, num_wavelength_bins, NUM_STREAMS)
     integer         :: i_level, size_cloud_fraction
     
     size_cloud_fraction = size(cloud_fraction)
@@ -120,6 +129,15 @@ contains
     end do
     cloud_optical_depth(num_vertical_levels, :) = 0.0_kind_phys
     call radiator%set_optical_depths( cloud_optical_depth, error )
+    if ( has_error_occurred( error, errmsg, errcode ) ) return
+
+    ! Set cloud scattering properties (TUV-x defaults to pure absorption)
+    cloud_single_scattering_albedo(:,:) = DROPLET_SINGLE_SCATTERING_ALBEDO
+    call radiator%set_single_scattering_albedos( cloud_single_scattering_albedo, error )
+    if ( has_error_occurred( error, errmsg, errcode ) ) return
+
+    cloud_asymmetry_factor(:,:,:) = DROPLET_ASYMMETRY_FACTOR
+    call radiator%set_asymmetry_factors( cloud_asymmetry_factor, error )
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
   end subroutine set_cloud_optics_values

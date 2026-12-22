@@ -1,12 +1,80 @@
 [ccpp-table-properties]
   name = musica_ccpp_photolysis
   type = scheme
-  dependencies = micm/musica_ccpp_micm_util.F90,micm/musica_ccpp_micm.F90
   dependencies = tuvx/musica_ccpp_tuvx_aerosol_optics.F90,tuvx/musica_ccpp_tuvx_cloud_optics.F90,tuvx/musica_ccpp_tuvx_extraterrestrial_flux.F90
   dependencies = tuvx/musica_ccpp_tuvx_gas_species.F90,tuvx/musica_ccpp_tuvx_height_grid.F90,tuvx/musica_ccpp_tuvx_load_species.F90
   dependencies = tuvx/musica_ccpp_tuvx_surface_albedo.F90,tuvx/musica_ccpp_tuvx_temperature.F90,tuvx/musica_ccpp_tuvx_wavelength_grid.F90
   dependencies = tuvx/musica_ccpp_tuvx.F90
   dependencies = util/musica_ccpp_grid.F90,util/musica_ccpp_species.F90,util/musica_ccpp_util.F90
+
+[ccpp-arg-table]
+  name  = musica_ccpp_photolysis_register
+  type  = scheme
+[ constituent_props ]
+  standard_name = dynamic_constituents_for_musica_ccpp_photolysis
+  units = none
+  dimensions = (:)
+  allocatable = True
+  type = ccpp_constituent_properties_t
+  intent = out
+[ number_of_tuvx_photolysis_rate_constants ]
+  standard_name = number_of_tuvx_photolysis_rate_constants
+  units = count
+  type = integer
+  dimensions = ()
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=512
+  dimensions = ()
+  intent = out
+[ errcode ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name  = musica_ccpp_photolysis_init
+  type  = scheme
+[ vertical_layer_dimension ]
+  standard_name = vertical_layer_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ vertical_interface_dimension ]
+  standard_name = vertical_interface_dimension
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ photolysis_wavelength_grid_interfaces ]
+  standard_name = photolysis_wavelength_grid_interfaces
+  units = m
+  type = real | kind = kind_phys
+  dimensions = (photolysis_wavelength_grid_interface_dimension)
+  intent = in
+[ photolysis_rate_constant_names ]
+  standard_name = tuvx_photolysis_rate_constant_names
+  units = none
+  type = character | kind = len=64
+  dimensions = (number_of_tuvx_photolysis_rate_constants)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=512
+  dimensions = ()
+  intent = out
+[ errcode ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
 
 [ccpp-arg-table]
   name  = musica_ccpp_photolysis_run
@@ -48,13 +116,13 @@
   dimensions = (horizontal_loop_extent)
   intent = in
 [ surface_temperature ]
-  standard_name = blackbody_temperature_at_surface
+  standard_name = blackbody_temperature_at_surface_from_coupler
   type = real | kind = kind_phys
   units = K
   dimensions = (horizontal_loop_extent)
   intent = in
 [ surface_albedo ]
-  standard_name = surface_albedo_due_to_UV_and_VIS_direct
+  standard_name = surface_albedo_due_to_uv_and_vis_direct_from_coupler
   type = real | kind = kind_phys
   units = fraction
   dimensions = (horizontal_loop_extent)
@@ -89,22 +157,44 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in
+[ max_solar_zenith_angle ]
+  standard_name = maximum_solar_zenith_angle_for_tuvx_photolysis
+  units = degrees
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
 [ earth_sun_distance ]
   standard_name = earth_sun_distance
   units = AU
   type = real | kind = kind_phys
   dimensions = ()
   intent = in
-[ rate_parameters ]
-  standard_name = micm_rate_parameters
-  units = none
+[ photolysis_rate_constants ]
+  standard_name = tuvx_photolysis_rate_constants
+  units = s-1
   type = real | kind = kind_phys
-  dimensions = (horizontal_loop_extent,vertical_layer_dimension,number_of_micm_rate_parameters)
+  dimensions = (horizontal_loop_extent,vertical_layer_dimension,number_of_tuvx_photolysis_rate_constants)
   intent = out
 [ errmsg ]
   standard_name = ccpp_error_message
   units = none
   type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errcode ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name  = musica_ccpp_photolysis_final
+  type  = scheme
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=512
   dimensions = ()
   intent = out
 [ errcode ]

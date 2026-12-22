@@ -12,6 +12,10 @@ if(NOT $ENV{USE_INSTALLED_MUSICA_LIB})  # Set by docker
   set(MUSICA_BUILD_FORTRAN_INTERFACE ON)
   set(MUSICA_ENABLE_TESTS OFF)
   set(MUSICA_ENABLE_INSTALL OFF)
+  # The CCPP schemes use MICM and TUV-x only
+  set(MUSICA_ENABLE_CARMA OFF)
+  set(MUSICA_ENABLE_MIAM OFF)
+  set(MUSICA_ENABLE_MIEM OFF)
 
   FetchContent_MakeAvailable(musica)
 
@@ -39,6 +43,10 @@ add_custom_target(
   ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp.F90
   ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_photolysis.meta
   ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_photolysis.F90
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_tuvx_micm_map.meta
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_tuvx_micm_map.F90
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/chemistry/photolysis_extraterrestrial_flux.meta
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/chemistry/photolysis_extraterrestrial_flux.F90
   ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_chemistry.meta
   ${CMAKE_CURRENT_SOURCE_DIR}/../../schemes/musica/musica_ccpp_chemistry.F90
   ${CMAKE_BINARY_DIR}/metadata_test

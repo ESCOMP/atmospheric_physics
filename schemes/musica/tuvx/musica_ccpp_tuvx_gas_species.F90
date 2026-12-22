@@ -142,8 +142,11 @@ contains
     call profile%set_layer_densities( densities, error)
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
-    call profile%calculate_exo_layer_density( &
-          tuvx_species_set(index_species)%scale_height, error )
+    ! Set overhead column directly (top edge density * scale height) rather than
+    ! calculate_exo_layer_density, whose units convention changed across MUSICA versions.
+    call profile%set_exo_layer_density( &
+          interfaces(num_vertical_levels+2) * km_to_cm &
+          * tuvx_species_set(index_species)%scale_height, error )
     if ( has_error_occurred( error, errmsg, errcode ) ) return
 
   end subroutine set_gas_species_values

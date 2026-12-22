@@ -6,9 +6,9 @@
 # No MUSICA library installation is required, as the CMake FetchContent module
 # retrieves the MUSICA library automatically.
 
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
-ARG MUSICA_GIT_TAG=25fff7ae42d146bf3f83ad5ac18b3caac8701ddd
+ARG MUSICA_GIT_TAG=97dc7845a5abf9c1d09e7bd0d36c33ce55525e57
 ARG CAM_SIMA_CHEMISTRY_DATA_TAG=1ea9d1b8b04980738894d30a864f9a000daf2e5c
 ARG USE_INSTALLED_MUSICA_LIB=OFF
 ARG BUILD_TYPE=Release
@@ -41,6 +41,7 @@ RUN sudo apt update \
     m4 \
     make \
     openmpi-bin \
+    pkg-config \
     python3 \
     tree \
     valgrind \

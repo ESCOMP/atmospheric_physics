@@ -12,6 +12,7 @@ program test_tuvx_load_species
   call test_configure_shared_gas_species_tuvx_micm()
   call test_configure_partial_shared_gas_species()
   call test_configure_no_shared_gas_species()
+  call test_configure_species_owned_by_other_providers()
 
 contains
 
@@ -22,7 +23,9 @@ contains
     ! is the only component specific to TUVX.
     use ccpp_kinds,                only: kind_phys
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
-    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED
+    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED, &
+                                         register_micm_species, cleanup_micm_species, &
+                                         micm_species_set
     use musica_util,               only: error_t
 
     integer, parameter                               :: NUM_MICM_SPECIES = 6
@@ -43,6 +46,8 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
+    character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
+        [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
     species_names(1) = 'N2'
     species_names(2) = 'O2'  ! shared species
@@ -72,7 +77,9 @@ contains
         index_musica_species = i_species )
     end do
 
-    call configure_tuvx_species( micm_species, tuvx_species, tuvx_constituent_props, &
+    call register_micm_species( micm_species )
+
+    call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
                                  errmsg, errcode )
     ASSERT(errcode == 0)
     ASSERT(allocated(tuvx_constituent_props))
@@ -123,11 +130,31 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
+    do i_species = 1, size(micm_species_set)
+      select case (trim(micm_species_set(i_species)%name))
+      case ('air')
+        ASSERT(micm_species_set(i_species)%profiled)
+        ASSERT(micm_species_set(i_species)%scale_height == 8.01_kind_phys)
+      case ('O2')
+        ASSERT(micm_species_set(i_species)%profiled)
+        ASSERT(micm_species_set(i_species)%scale_height == 7.0_kind_phys)
+      case ('O3')
+        ASSERT(micm_species_set(i_species)%profiled)
+        ASSERT(micm_species_set(i_species)%scale_height == 7.0_kind_phys)
+      case default
+        ASSERT(.not. micm_species_set(i_species)%profiled)
+      end select
+    end do
+
+    do i_species = 1, size(micm_species)
+      call micm_species(i_species)%deallocate()
+    end do
     do i_species = 1, size(tuvx_species)
       call tuvx_species(i_species)%deallocate()
     end do
     deallocate(tuvx_species)
     deallocate(tuvx_constituent_props)
+    call cleanup_micm_species()
 
   end subroutine test_configure_shared_gas_species_tuvx_micm
 
@@ -137,7 +164,9 @@ contains
     ! adding only the new species to the constituent properties.
     use ccpp_kinds,                only: kind_phys
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
-    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED
+    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED, &
+                                         register_micm_species, cleanup_micm_species, &
+                                         micm_species_set
     use musica_util,               only: error_t
 
     integer, parameter                               :: NUM_MICM_SPECIES = 6
@@ -158,6 +187,8 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
+    character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
+        [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
     species_names(1) = 'N2'
     species_names(2) = 'O2' ! shared species
@@ -187,7 +218,9 @@ contains
         index_musica_species = i_species )
     end do
 
-    call configure_tuvx_species( micm_species, tuvx_species, tuvx_constituent_props, &
+    call register_micm_species( micm_species )
+
+    call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
                                  errmsg, errcode )
     ASSERT(errcode == 0)
     ASSERT(allocated(tuvx_constituent_props))
@@ -239,11 +272,28 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
+    do i_species = 1, size(micm_species_set)
+      select case (trim(micm_species_set(i_species)%name))
+      case ('O2')
+        ASSERT(micm_species_set(i_species)%profiled)
+        ASSERT(micm_species_set(i_species)%scale_height == 7.0_kind_phys)
+      case ('O3')
+        ASSERT(micm_species_set(i_species)%profiled)
+        ASSERT(micm_species_set(i_species)%scale_height == 7.0_kind_phys)
+      case default
+        ASSERT(.not. micm_species_set(i_species)%profiled)
+      end select
+    end do
+
+    do i_species = 1, size(micm_species)
+      call micm_species(i_species)%deallocate()
+    end do
     do i_species = 1, size(tuvx_species)
       call tuvx_species(i_species)%deallocate()
     end do
     deallocate(tuvx_species)
     deallocate(tuvx_constituent_props)
+    call cleanup_micm_species()
 
   end subroutine test_configure_partial_shared_gas_species
 
@@ -253,7 +303,9 @@ contains
     use ccpp_kinds,                only: kind_phys
     use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
     use ccpp_constituent_prop_mod, only: to_lower
-    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED
+    use musica_ccpp_species,       only: musica_species_t, MUSICA_INT_UNASSIGNED, &
+                                         register_micm_species, cleanup_micm_species, &
+                                         micm_species_set
     use musica_util,               only: error_t
 
     integer, parameter                               :: NUM_MICM_SPECIES = 6
@@ -274,6 +326,8 @@ contains
     real(kind_phys)                                  :: scale_height ! km
     integer                                          :: index_musica, index_constituent_props
     logical                                          :: is_advected, tmp_bool, has_profile
+    character(len=32), parameter                     :: ALL_DYNAMIC_SPECIES(4) = &
+        [ character(len=32) :: 'CLDLIQ', 'air', 'O2', 'O3' ]
 
     species_names(1) = 'N2'
     species_names(2) = 'BAR'
@@ -303,7 +357,9 @@ contains
         index_musica_species = i_species )
     end do
 
-    call configure_tuvx_species( micm_species, tuvx_species, tuvx_constituent_props, &
+    call register_micm_species( micm_species )
+
+    call configure_tuvx_species( ALL_DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
                                  errmsg, errcode )
     ASSERT(errcode == 0)
     ASSERT(allocated(tuvx_constituent_props))
@@ -357,12 +413,101 @@ contains
     ASSERT(index_O2 == 3)
     ASSERT(index_O3 == 4)
 
+    do i_species = 1, size(micm_species_set)
+      select case (trim(micm_species_set(i_species)%name))
+      case default
+        ASSERT(.not. micm_species_set(i_species)%profiled)
+      end select
+    end do
+
+    do i_species = 1, size(micm_species)
+      call micm_species(i_species)%deallocate()
+    end do
+    do i_species = 1, size(tuvx_species)
+      call tuvx_species(i_species)%deallocate()
+    end do
+    deallocate(tuvx_species)
+    deallocate(tuvx_constituent_props)
+    call cleanup_micm_species()
+
+  end subroutine test_configure_no_shared_gas_species
+
+  subroutine test_configure_species_owned_by_other_providers()
+    ! Without MICM, only species in the dynamic list are registered;
+    ! the TUV-x species set is always complete.
+    use ccpp_kinds,                only: kind_phys
+    use ccpp_constituent_prop_mod, only: ccpp_constituent_properties_t
+    use ccpp_constituent_prop_mod, only: to_lower
+    use musica_ccpp_species,       only: musica_species_t
+
+    integer, parameter                               :: NUM_TUVX_CONSTITUENTS = 4
+    ! Mixed case tests case-insensitive matching
+    character(len=32), parameter                     :: DYNAMIC_SPECIES(2) = &
+        [ character(len=32) :: 'AIR', 'o2' ]
+    character(len=32)                                :: no_dynamic_species(0)
+    type(musica_species_t),              allocatable :: tuvx_species(:)
+    type(ccpp_constituent_properties_t), allocatable :: tuvx_constituent_props(:)
+    character(len=512)                               :: errmsg
+    integer                                          :: errcode
+    integer                                          :: i_species
+    character(len=512)                               :: species_name
+    real(kind_phys)                                  :: molar_mass       ! kg mol-1
+    real(kind_phys)                                  :: default_value    ! kg kg-1
+    real(kind_phys)                                  :: expected_default ! kg kg-1
+    logical                                          :: tmp_bool
+
+    call configure_tuvx_species( DYNAMIC_SPECIES, tuvx_species, tuvx_constituent_props, &
+                                 errmsg, errcode )
+    ASSERT(errcode == 0)
+    ASSERT(allocated(tuvx_constituent_props))
+    ASSERT(size(tuvx_constituent_props) == size(DYNAMIC_SPECIES))
+    do i_species = 1, size(tuvx_constituent_props)
+      ASSERT(tuvx_constituent_props(i_species)%is_instantiated(errcode, errmsg))
+      call tuvx_constituent_props(i_species)%standard_name(species_name, errcode, errmsg)
+      ASSERT(errcode == 0)
+      call tuvx_constituent_props(i_species)%molar_mass(molar_mass, errcode, errmsg)
+      ASSERT(errcode == 0)
+      call tuvx_constituent_props(i_species)%default_value(default_value, errcode, errmsg)
+      ASSERT(errcode == 0)
+      if (to_lower(trim(species_name)) == 'air') then
+        ASSERT(molar_mass == MOLAR_MASS_DRY_AIR)
+        ASSERT(default_value == 1.0_kind_phys)
+      else
+        expected_default = 0.21_kind_phys * MOLAR_MASS_O2 / MOLAR_MASS_DRY_AIR
+        tmp_bool = to_lower(trim(species_name)) == 'o2' .and. molar_mass == MOLAR_MASS_O2
+        ASSERT(tmp_bool)
+        ASSERT_NEAR(default_value, expected_default, 1.0e-12_kind_phys)
+      end if
+    end do
+
+    ASSERT(allocated(tuvx_species))
+    ASSERT(size(tuvx_species) == NUM_TUVX_CONSTITUENTS)
+    call check_tuvx_species_initialization( errmsg, errcode )
+    ASSERT(errcode == 0)
+    ASSERT(trim(tuvx_species(index_cloud_liquid_water_content)%name) == CLOUD_LIQUID_WATER_CONTENT_LABEL)
+    ASSERT(trim(tuvx_species(index_dry_air)%name) == DRY_AIR_LABEL)
+    ASSERT(trim(tuvx_species(index_O2)%name) == O2_LABEL)
+    ASSERT(trim(tuvx_species(index_O3)%name) == O3_LABEL)
+
     do i_species = 1, size(tuvx_species)
       call tuvx_species(i_species)%deallocate()
     end do
     deallocate(tuvx_species)
     deallocate(tuvx_constituent_props)
 
-  end subroutine test_configure_no_shared_gas_species
+    call configure_tuvx_species( no_dynamic_species, tuvx_species, tuvx_constituent_props, &
+                                 errmsg, errcode )
+    ASSERT(errcode == 0)
+    ASSERT(allocated(tuvx_constituent_props))
+    ASSERT(size(tuvx_constituent_props) == 0)
+    ASSERT(size(tuvx_species) == NUM_TUVX_CONSTITUENTS)
+
+    do i_species = 1, size(tuvx_species)
+      call tuvx_species(i_species)%deallocate()
+    end do
+    deallocate(tuvx_species)
+    deallocate(tuvx_constituent_props)
+
+  end subroutine test_configure_species_owned_by_other_providers
 
 end program test_tuvx_load_species

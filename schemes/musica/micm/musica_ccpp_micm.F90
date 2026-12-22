@@ -61,10 +61,9 @@ contains
     real(kind=kind_phys)          :: default_value
     integer                       :: number_of_species
     integer                       :: i, species_index, solver_type_int
-    integer                       :: index_property_not_found
     type(state_t), pointer        :: state
-    character(len=:), allocatable :: error_message
-    character(len=*), parameter   :: PROPERTY_NOT_FOUND_SUFFIX = 'Property not found'
+    character(len=*), parameter   :: MICM_SPECIES_ERROR_CATEGORY = 'MICM Species'
+    integer,          parameter   :: MICM_SPECIES_PROPERTY_NOT_FOUND = 1
 
     if (associated( micm )) then
       deallocate( micm )
@@ -115,9 +114,9 @@ contains
                                                        "__default mixing ratio [kg kg-1]", &
                                                        error)
       if (.not. error%is_success( )) then
-        error_message = error%message( )
-        index_property_not_found = index(error_message, PROPERTY_NOT_FOUND_SUFFIX)
-        if (index_property_not_found > 0) then
+        ! Default to zero when the property is absent (check code, not message text)
+        if (error%is_error( MICM_SPECIES_ERROR_CATEGORY, &
+                            MICM_SPECIES_PROPERTY_NOT_FOUND )) then
           default_value = 0.0_kind_phys
         else
           if (has_error_occurred(error, errmsg, errcode)) return
