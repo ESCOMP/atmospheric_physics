@@ -26,7 +26,7 @@ contains
     ! Inputs
     character(len=*),                    intent(in) :: sw_filename                   ! Full path to RRTMGP shortwave coefficients file
     class(ty_gas_concs_ccpp),            intent(in) :: available_gases               ! Gas concentrations object
- 
+
     ! Outputs
     class(ty_gas_optics_rrtmgp_ccpp),    intent(out) :: kdist                        ! RRTMGP gas optics object
     character(len=*),                    intent(out) :: errmsg                       ! CCPP error message
@@ -370,6 +370,7 @@ contains
    ! Local variables
    integer :: iCol, iCol2
    integer :: istat
+   integer :: ncol_alloc  ! Columns to allocate for toa_src_sw (0 if no shortwave this timestep)
    character(len=256) :: alloc_errmsg
    character(len=*), parameter :: sub = 'rrtmgp_sw_gas_optics_run'
 
@@ -377,7 +378,18 @@ contains
    errmsg = ''
    errflg = 0
 
-   allocate(toa_src_sw(ncol, sw_gas_props%gas_props%get_ngpt()), stat=istat, errmsg=alloc_errmsg)
+   ! Allocate with zero columns when shortwave is not run this timestep, so the
+   ! array does not hold memory between radiation steps.
+   !
+   ! NOTE: A zero extent in any dimension makes the whole array zero-sized,
+   ! even if other dimensions are non-zero.
+   if (dosw) then
+      ncol_alloc = ncol
+   else
+      ncol_alloc = 0
+   end if
+
+   allocate(toa_src_sw(ncol_alloc, sw_gas_props%gas_props%get_ngpt()), stat=istat, errmsg=alloc_errmsg)
    if (istat /= 0) then
       write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: toa_src_sw; message - ', trim(alloc_errmsg)
       errflg = 1
