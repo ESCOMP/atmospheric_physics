@@ -253,8 +253,6 @@
   dimensions = (horizontal_loop_extent, vertical_interface_dimension)
   intent = out
 [ flxprc_sh ]
-  # based on existing standard names for pbuf_dp_flxprc and dp_flxsnw: if this needs to be edited
-  # during code review we need to update the spreadsheet deep variants for consistency
   standard_name = precipitation_mass_flux_at_interfaces_due_to_shallow_convection
   units = kg m-2 s-1
   type = real | kind = kind_phys
@@ -295,7 +293,7 @@
   # so the quantity for _excluding is the same as not having
   # the suffix.
   #
-  # cmfdqr (rprdsh) in CAM = qrten + qsten (cmfdqs)
+  # cmfdqr = qrten + qsten
   standard_name = tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection_excluding_subcloud_evaporation
   units = kg kg-1 s-1
   type = real | kind = kind_phys
@@ -316,21 +314,18 @@
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = out
 [ precip_sh ]
-  # pbuf_prec_sh
   standard_name = lwe_precipitation_rate_at_surface_due_to_shallow_convection
   units = m s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = out
 [ snow_sh ]
-  # pbuf_snow_sh
   standard_name = lwe_frozen_precipitation_rate_at_surface_due_to_shallow_convection
   units = m s-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = out
 [ evapc_sh ]
-  # pbuf_nevapr_shcu
   standard_name = precipitation_evaporation_due_to_shallow_convection
   units = kg kg-1 s-1
   type = real | kind = kind_phys
@@ -358,7 +353,7 @@
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = out
 [ qiu ]
-  # in-cloud liquid ice within cumulus updraft
+  # in-cloud ice within cumulus updraft
   standard_name = in_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection
   units = kg kg-1
   type = real | kind = kind_phys
@@ -558,7 +553,7 @@
   dimensions = (horizontal_loop_extent)
   intent = out
 [ rcwp_diag ]
-  standard_name = cumulus_cloud_water_path_due_to_shallow_convection
+  standard_name = cumulus_cloud_total_water_path_due_to_shallow_convection
   units = kg m-2
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
@@ -679,19 +674,19 @@
   intent = out
 [ excessu_arr_diag ]
   standard_name = updraft_saturation_excess_due_to_shallow_convection
-  units = 1
+  units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = out
 [ excess0_arr_diag ]
   standard_name = environmental_saturation_excess_due_to_shallow_convection
-  units = 1
+  units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = out
 [ xc_arr_diag ]
   standard_name = critical_mixing_fraction_due_to_shallow_convection
-  units = 1
+  units = fraction
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = out

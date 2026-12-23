@@ -21,12 +21,6 @@
 [ccpp-arg-table]
   name  = uw_convect_shallow_diagnostics_run
   type  = scheme
-[ ncol ]
-  standard_name = horizontal_loop_extent
-  units = count
-  type = integer
-  dimensions = ()
-  intent = in
 [ cmflq ]
   standard_name = total_water_flux_due_to_shallow_convection
   units = W m-2
@@ -214,7 +208,7 @@
   dimensions = (horizontal_loop_extent)
   intent = in
 [ rcwp_diag ]
-  standard_name = cumulus_cloud_water_path_due_to_shallow_convection
+  standard_name = cumulus_cloud_total_water_path_due_to_shallow_convection
   units = kg m-2
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
@@ -401,19 +395,19 @@
   intent = in
 [ excessu_arr_diag ]
   standard_name = updraft_saturation_excess_due_to_shallow_convection
-  units = 1
+  units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ excess0_arr_diag ]
   standard_name = environmental_saturation_excess_due_to_shallow_convection
-  units = 1
+  units = kg kg-1
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in
 [ xc_arr_diag ]
   standard_name = critical_mixing_fraction_due_to_shallow_convection
-  units = 1
+  units = fraction
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, vertical_layer_dimension)
   intent = in

@@ -12,9 +12,8 @@ module convect_shallow_diagnostics
   ! the appropriate tendencies.
   ! 1) after the shallow convective scheme itself
   public :: convect_shallow_diagnostics_after_shallow_scheme_run
-  ! 2) after convective evaporation (for schemes using zm_conv_evap)
-  !    is now in convect_shallow_diagnostics_after_convective_evaporation
-  !    scheme separate from this file.
+  ! 2) after precipitation evaporation by zm_conv_evap, which only Hack uses:
+  !    these are in the separate hack_shallow_diagnostics_after_rain_evaporation scheme.
   ! 3) after shallow convective quantities are merged with deep convective quantities
   !    this outputs the final convection diagnostics taking into account both deep and shallow convection
   public :: convect_shallow_diagnostics_after_sum_to_deep_run

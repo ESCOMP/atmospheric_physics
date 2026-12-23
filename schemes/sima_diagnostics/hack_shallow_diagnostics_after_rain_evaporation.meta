@@ -1,9 +1,9 @@
 [ccpp-table-properties]
-  name = convect_shallow_diagnostics_after_convective_evaporation
+  name = hack_shallow_diagnostics_after_rain_evaporation
   type = scheme
 
 [ccpp-arg-table]
-  name  = convect_shallow_diagnostics_after_convective_evaporation_init
+  name  = hack_shallow_diagnostics_after_rain_evaporation_init
   type  = scheme
 [ errmsg ]
   standard_name = ccpp_error_message
@@ -19,20 +19,8 @@
   intent = out
 
 [ccpp-arg-table]
-  name  = convect_shallow_diagnostics_after_convective_evaporation_run
+  name  = hack_shallow_diagnostics_after_rain_evaporation_run
   type  = scheme
-[ ncol ]
-  standard_name = horizontal_loop_extent
-  units = count
-  type = integer
-  dimensions = ()
-  intent = in
-[ pver ]
-  standard_name = vertical_layer_dimension
-  units = count
-  type = integer
-  dimensions = ()
-  intent = in
 [ cpair ]
   standard_name = specific_heat_of_dry_air_at_constant_pressure
   units = J kg-1 K-1

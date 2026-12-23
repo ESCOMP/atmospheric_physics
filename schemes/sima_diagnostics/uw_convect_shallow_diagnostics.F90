@@ -1,8 +1,6 @@
 ! Diagnostic scheme for UW shallow convection
 module uw_convect_shallow_diagnostics
 
-   use ccpp_kinds, only: kind_phys
-
    implicit none
    private
 
@@ -31,7 +29,7 @@ contains
       call history_add_field('uflx_Cu', 'zonal_momentum_flux_due_to_shallow_convection', &
                              'ilev', 'avg', 'kg m-1 s-2')
       call history_add_field('vflx_Cu', 'meridional_momentum_flux_due_to_shallow_convection', &
-                             'ilev', 'avg', 'kg m-1 s-1')
+                             'ilev', 'avg', 'kg m-1 s-2')
 
       ! --- Tendencies at layer centers ---
       call history_add_field('qtten_Cu', &
@@ -93,7 +91,7 @@ contains
                              horiz_only, 'avg', 'm2 s-2')
       call history_add_field('zinv_Cu', 'inversion_base_height_for_shallow_convection', &
                              horiz_only, 'avg', 'm')
-      call history_add_field('rcwp_Cu', 'cumulus_cloud_water_path_due_to_shallow_convection', &
+      call history_add_field('rcwp_Cu', 'cumulus_cloud_total_water_path_due_to_shallow_convection', &
                              horiz_only, 'avg', 'kg m-2')
       call history_add_field('rlwp_Cu', 'cumulus_liquid_water_path_due_to_shallow_convection', &
                              horiz_only, 'avg', 'kg m-2')
@@ -148,8 +146,8 @@ contains
                              'lev', 'avg', 'Pa-1')
 
       ! --- Precipitation and flux fields ---
-      ! For Hack, PRECSH is output in convect_shallow_diagnostics_after_convective_evaporation
-      call history_add_field('PRECSH', 'shallow_convection_precipitation_rate', &
+      ! For Hack, PRECSH is output in hack_shallow_diagnostics_after_rain_evaporation
+      call history_add_field('PRECSH', 'lwe_precipitation_rate_at_surface_due_to_shallow_convection', &
                              horiz_only, 'avg', 'm s-1')
       call history_add_field('UWFLXPRC', 'precipitation_flux_at_interface_due_to_uw_shallow_convection', &
                              'ilev', 'avg', 'kg m-2 s-1')
@@ -178,17 +176,18 @@ contains
 
       ! --- Buoyancy sorting diagnostics ---
       call history_add_field('excessu_Cu', 'updraft_saturation_excess_due_to_shallow_convection', &
-                             'lev', 'avg', '1')
+                             'lev', 'avg', 'kg kg-1')
       call history_add_field('excess0_Cu', 'environmental_saturation_excess_due_to_shallow_convection', &
-                             'lev', 'avg', '1')
+                             'lev', 'avg', 'kg kg-1')
       call history_add_field('xc_Cu', 'critical_mixing_fraction_due_to_shallow_convection', &
-                             'lev', 'avg', '1')
+                             'lev', 'avg', 'fraction')
       call history_add_field('aquad_Cu', 'buoyancy_sorting_quadratic_coefficient_a_due_to_shallow_convection', &
                              'lev', 'avg', '1')
       call history_add_field('bquad_Cu', 'buoyancy_sorting_quadratic_coefficient_b_due_to_shallow_convection', &
                              'lev', 'avg', '1')
       call history_add_field('cquad_Cu', 'buoyancy_sorting_quadratic_coefficient_c_due_to_shallow_convection', &
                              'lev', 'avg', '1')
+      ! Buoyancy here is the dimensionless ratio (updraft thv / environment thv - 1), not an acceleration.
       call history_add_field('bogbot_Cu', 'shallow_convective_cloud_buoyancy_at_base_interface', &
                              'lev', 'avg', '1')
       call history_add_field('bogtop_Cu', 'shallow_convective_cloud_buoyancy_at_top_interface', &
@@ -245,7 +244,6 @@ contains
    !> \section arg_table_uw_convect_shallow_diagnostics_run  Argument Table
    !! \htmlinclude uw_convect_shallow_diagnostics_run.html
    subroutine uw_convect_shallow_diagnostics_run( &
-      ncol, &
       ! Fluxes at interfaces
       cmflq, cmfsl, cmfmc_sh, &
       uflx_diag, vflx_diag, &
@@ -295,10 +293,8 @@ contains
       latvap, &
       errmsg, errflg)
 
+      use ccpp_kinds,  only: kind_phys
       use cam_history, only: history_out_field
-
-      ! Input parameters
-      integer,            intent(in)  :: ncol
 
       ! Fluxes at interfaces
       real(kind_phys),    intent(in)  :: cmflq(:,:)           ! total water flux due to shallow convection [W m-2]
@@ -339,7 +335,7 @@ contains
       real(kind_phys),    intent(in)  :: cbmflimit_diag(:)    ! cloud base mass flux limiter [kg m-2 s-1]
       real(kind_phys),    intent(in)  :: tkeavg_diag(:)       ! PBL-averaged TKE [m2 s-2]
       real(kind_phys),    intent(in)  :: zinv_diag(:)         ! PBL top height [m]
-      real(kind_phys),    intent(in)  :: rcwp_diag(:)         ! cumulus cloud water path (LWP+IWP) [kg m-2]
+      real(kind_phys),    intent(in)  :: rcwp_diag(:)         ! cumulus cloud total water path (LWP+IWP) [kg m-2]
       real(kind_phys),    intent(in)  :: rlwp_diag(:)         ! cumulus liquid water path [kg m-2]
       real(kind_phys),    intent(in)  :: riwp_diag(:)         ! cumulus ice water path [kg m-2]
       real(kind_phys),    intent(in)  :: cush(:)              ! shallow convective scale height [m]
@@ -368,7 +364,7 @@ contains
       real(kind_phys),    intent(in)  :: fdr_out(:,:)         ! fractional lateral detrainment rate [Pa-1]
 
       ! Precipitation and flux fields
-      real(kind_phys),    intent(in)  :: precip_sh(:)         ! shallow convection precipitation rate [m s-1]
+      real(kind_phys),    intent(in)  :: precip_sh(:)         ! lwe shallow convection precipitation rate at surface [m s-1]
       real(kind_phys),    intent(in)  :: flxrain_diag(:,:)    ! rain flux at interface [kg m-2 s-1] (interfaces)
       real(kind_phys),    intent(in)  :: flxsnow_diag(:,:)    ! snow flux at interface [kg m-2 s-1] (interfaces)
 
@@ -381,14 +377,14 @@ contains
       real(kind_phys),    intent(in)  :: ntsnprd_diag(:,:)    ! net snow production tendency [kg kg-1 s-1]
 
       ! Buoyancy sorting diagnostics
-      real(kind_phys),    intent(in)  :: excessu_arr_diag(:,:)  ! updraft saturation excess [1]
-      real(kind_phys),    intent(in)  :: excess0_arr_diag(:,:)  ! environmental saturation excess [1]
-      real(kind_phys),    intent(in)  :: xc_arr_diag(:,:)       ! critical mixing fraction [1]
+      real(kind_phys),    intent(in)  :: excessu_arr_diag(:,:)  ! updraft saturation excess [kg kg-1]
+      real(kind_phys),    intent(in)  :: excess0_arr_diag(:,:)  ! environmental saturation excess [kg kg-1]
+      real(kind_phys),    intent(in)  :: xc_arr_diag(:,:)       ! critical mixing fraction [fraction]
       real(kind_phys),    intent(in)  :: aquad_arr_diag(:,:)    ! buoyancy sorting quadratic coefficient a [1]
       real(kind_phys),    intent(in)  :: bquad_arr_diag(:,:)    ! buoyancy sorting quadratic coefficient b [1]
       real(kind_phys),    intent(in)  :: cquad_arr_diag(:,:)    ! buoyancy sorting quadratic coefficient c [1]
-      real(kind_phys),    intent(in)  :: bogbot_arr_diag(:,:)   ! cloud buoyancy at base interface [1]
-      real(kind_phys),    intent(in)  :: bogtop_arr_diag(:,:)   ! cloud buoyancy at top interface [1]
+      real(kind_phys),    intent(in)  :: bogbot_arr_diag(:,:)   ! cloud buoyancy (thv ratio - 1) at base interface [1]
+      real(kind_phys),    intent(in)  :: bogtop_arr_diag(:,:)   ! cloud buoyancy (thv ratio - 1) at top interface [1]
 
       ! Exit condition flags
       real(kind_phys),    intent(in)  :: exit_UWCu_diag(:)
@@ -490,7 +486,7 @@ contains
       call history_out_field('fdr_Cu',          fdr_out)
 
       ! --- Precipitation and flux fields ---
-      ! For Hack, PRECSH is output in convect_shallow_diagnostics_after_convective_evaporation
+      ! For Hack, PRECSH is output in hack_shallow_diagnostics_after_rain_evaporation
       call history_out_field('PRECSH',          precip_sh)
       call history_out_field('UWFLXPRC',        flxrain_diag)
       call history_out_field('UWFLXSNW',        flxsnow_diag)

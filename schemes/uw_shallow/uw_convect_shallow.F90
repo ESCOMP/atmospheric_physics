@@ -74,7 +74,7 @@ contains
 
     if (rpen == unset_kind_phys) then
       errflg = 1
-      errmsg = 'uwshcu_rpen must be set in the namelist'
+      errmsg = 'uwshcu_rpen must be set by the host model, a namelist, or an interstitial scheme'
     end if
 
     if (amIRoot) then
@@ -195,8 +195,8 @@ contains
     real(kind_phys),    intent(out)   :: vten(:, :)          ! Tendency of meridional wind [m s-2]
     real(kind_phys),    intent(out)   :: trten(:, :, :)      ! Tendency of constituents [kg kg-1 s-1]
     real(kind_phys),    intent(out)   :: cmfdqr(:, :)        ! Tendency of precipitation w.r.t. wv = qrten+qsten [kg kg-1 s-1]
-    real(kind_phys),    intent(out)   :: qrten(:, :)         ! Tendency of rain specific humidity [kg kg-1 s-1]
-    real(kind_phys),    intent(out)   :: qsten(:, :)         ! Tendency of snow specific humidity [kg kg-1 s-1]
+    real(kind_phys),    intent(out)   :: qrten(:, :)         ! Tendency of rain mass mixing ratio [kg kg-1 s-1]
+    real(kind_phys),    intent(out)   :: qsten(:, :)         ! Tendency of snow mass mixing ratio [kg kg-1 s-1]
 
     ! Surface precipitation
     real(kind_phys),    intent(out)   :: precip_sh(:)        ! Precipitation (rain+snow) rate at surface [m s-1]
@@ -205,9 +205,9 @@ contains
     ! Precipitation evaporation and cloud properties at midpoints
     real(kind_phys),    intent(out)   :: evapc_sh(:, :)      ! Evaporation of precipitation [kg kg-1 s-1]
     real(kind_phys),    intent(out)   :: shfrc(:, :)         ! Shallow cumulus cloud fraction [fraction]
-    real(kind_phys),    intent(out)   :: qcu(:, :)           ! Liquid+ice specific humidity in cumulus updraft [kg kg-1]
-    real(kind_phys),    intent(out)   :: qlu(:, :)           ! Liquid specific humidity in cumulus updraft [kg kg-1]
-    real(kind_phys),    intent(out)   :: qiu(:, :)           ! Ice specific humidity in cumulus updraft [kg kg-1]
+    real(kind_phys),    intent(out)   :: qcu(:, :)           ! Liquid+ice mass mixing ratio in cumulus updraft [kg kg-1]
+    real(kind_phys),    intent(out)   :: qlu(:, :)           ! Liquid mass mixing ratio in cumulus updraft [kg kg-1]
+    real(kind_phys),    intent(out)   :: qiu(:, :)           ! Ice mass mixing ratio in cumulus updraft [kg kg-1]
     real(kind_phys),    intent(out)   :: qc(:, :)            ! Tendency of detrained cumulus condensate [kg kg-1 s-1]
     real(kind_phys),    intent(out)   :: cbmf(:)             ! Cloud base mass flux [kg m-2 s-1]
     real(kind_phys),    intent(out)   :: rliq(:)             ! Vertically integrated detrained cloud condensate tendency [m s-1]
@@ -248,14 +248,14 @@ contains
     real(kind_phys),    intent(out)   :: diten_diag(:, :)       ! Expelled cloud ice [kg kg-1 s-1]
     real(kind_phys),    intent(out)   :: ntraprd_diag(:, :)     ! Net rain production [kg kg-1 s-1]
     real(kind_phys),    intent(out)   :: ntsnprd_diag(:, :)     ! Net snow production [kg kg-1 s-1]
-    real(kind_phys),    intent(out)   :: excessu_arr_diag(:, :) ! Updraft saturation excess [1]
-    real(kind_phys),    intent(out)   :: excess0_arr_diag(:, :) ! Env saturation excess [1]
-    real(kind_phys),    intent(out)   :: xc_arr_diag(:, :)      ! Critical mixing fraction [1]
+    real(kind_phys),    intent(out)   :: excessu_arr_diag(:, :) ! Updraft saturation excess [kg kg-1]
+    real(kind_phys),    intent(out)   :: excess0_arr_diag(:, :) ! Env saturation excess [kg kg-1]
+    real(kind_phys),    intent(out)   :: xc_arr_diag(:, :)      ! Critical mixing fraction [fraction]
     real(kind_phys),    intent(out)   :: aquad_arr_diag(:, :)   ! Quadratic coefficient a [1]
     real(kind_phys),    intent(out)   :: bquad_arr_diag(:, :)   ! Quadratic coefficient b [1]
     real(kind_phys),    intent(out)   :: cquad_arr_diag(:, :)   ! Quadratic coefficient c [1]
-    real(kind_phys),    intent(out)   :: bogbot_arr_diag(:, :)  ! Cloud buoyancy at base [1]
-    real(kind_phys),    intent(out)   :: bogtop_arr_diag(:, :)  ! Cloud buoyancy at top [1]
+    real(kind_phys),    intent(out)   :: bogbot_arr_diag(:, :)  ! Cloud buoyancy (thv ratio - 1) at base [1]
+    real(kind_phys),    intent(out)   :: bogtop_arr_diag(:, :)  ! Cloud buoyancy (thv ratio - 1) at top [1]
 
     real(kind_phys),    intent(out)   :: fer_out(:, :)          ! Fractional lateral entrainment rate [Pa-1]
     real(kind_phys),    intent(out)   :: fdr_out(:, :)          ! Fractional lateral detrainment rate [Pa-1]
@@ -321,9 +321,9 @@ contains
     real(kind_phys) :: dpdry0_rev(ncol, pver)           ! Dry layer pressure thickness (bottom-to-top) [Pa]
     real(kind_phys) :: u0_rev(ncol, pver)               ! Zonal wind (bottom-to-top) [m s-1]
     real(kind_phys) :: v0_rev(ncol, pver)               ! Meridional wind (bottom-to-top) [m s-1]
-    real(kind_phys) :: qv0_rev(ncol, pver)              ! Water vapor specific humidity (bottom-to-top) [kg kg-1]
-    real(kind_phys) :: ql0_rev(ncol, pver)              ! Cloud liquid specific humidity (bottom-to-top) [kg kg-1]
-    real(kind_phys) :: qi0_rev(ncol, pver)              ! Cloud ice specific humidity (bottom-to-top) [kg kg-1]
+    real(kind_phys) :: qv0_rev(ncol, pver)              ! Water vapor mass mixing ratio (bottom-to-top) [kg kg-1]
+    real(kind_phys) :: ql0_rev(ncol, pver)              ! Cloud liquid mass mixing ratio (bottom-to-top) [kg kg-1]
+    real(kind_phys) :: qi0_rev(ncol, pver)              ! Cloud ice mass mixing ratio (bottom-to-top) [kg kg-1]
     real(kind_phys) :: t0_rev(ncol, pver)               ! Temperature (bottom-to-top) [K]
     real(kind_phys) :: s0_rev(ncol, pver)               ! Dry static energy (bottom-to-top) [J kg-1]
     real(kind_phys) :: tr0_rev(ncol, pver, ncnst)       ! Tracer mixing ratios (bottom-to-top) [kg kg-1]
@@ -595,6 +595,7 @@ contains
 
   ! below internal subroutines:
   pure real(kind_phys) function exnf(pressure)
+    ! Standard Exner function
     real(kind_phys), intent(in)              :: pressure
     exnf = (pressure/p00)**rovcp
   end function exnf
@@ -659,7 +660,6 @@ contains
 
     use wv_saturation, only: findsp_vc
     use wv_saturation, only: qsat
-    use shr_spfn_mod, only: erfc => shr_spfn_erfc
 
     integer, intent(in)    :: mix
     integer, intent(in)    :: mkx
@@ -677,9 +677,9 @@ contains
     real(kind_phys), intent(in)    :: dpdry0_in(mix, mkx)             ! Environmental dry layer pressure thickness [ Pa ]
     real(kind_phys), intent(in)    :: u0_in(mix, mkx)                 ! Environmental zonal wind [ m/s ]
     real(kind_phys), intent(in)    :: v0_in(mix, mkx)                 ! Environmental meridional wind [ m/s ]
-    real(kind_phys), intent(in)    :: qv0_in(mix, mkx)                ! Environmental water vapor specific humidity [ kg/kg ]
-    real(kind_phys), intent(in)    :: ql0_in(mix, mkx)                ! Environmental liquid water specific humidity [ kg/kg ]
-    real(kind_phys), intent(in)    :: qi0_in(mix, mkx)                ! Environmental ice specific humidity [ kg/kg ]
+    real(kind_phys), intent(in)    :: qv0_in(mix, mkx)                ! Environmental water vapor mass mixing ratio [ kg/kg ]
+    real(kind_phys), intent(in)    :: ql0_in(mix, mkx)                ! Environmental liquid water mass mixing ratio [ kg/kg ]
+    real(kind_phys), intent(in)    :: qi0_in(mix, mkx)                ! Environmental ice mass mixing ratio [ kg/kg ]
     real(kind_phys), intent(in)    :: t0_in(mix, mkx)                 ! Environmental temperature [ K ]
     real(kind_phys), intent(in)    :: s0_in(mix, mkx)                 ! Environmental dry static energy [ J/kg ]
     real(kind_phys), intent(in)    :: tr0_in(mix, mkx, ncnst)         ! Environmental tracers [ #, kg/kg ]
@@ -688,15 +688,15 @@ contains
     real(kind_phys), intent(inout) :: cush_inout(mix)                 ! Convective scale height [ m ]
 
     real(kind_phys), intent(out)   :: umf_out(mix, 0:mkx)             ! Updraft mass flux at the interfaces [ kg/m2/s ]
-    real(kind_phys), intent(out)   :: qvten_out(mix, mkx)             ! Tendency of water vapor specific humidity [kg kg-1 s-1]
-    real(kind_phys), intent(out)   :: qlten_out(mix, mkx)             ! Tendency of liquid water specific humidity [kg kg-1 s-1]
-    real(kind_phys), intent(out)   :: qiten_out(mix, mkx)             ! Tendency of ice specific humidity [kg kg-1 s-1]
+    real(kind_phys), intent(out)   :: qvten_out(mix, mkx)             ! Tendency of water vapor mass mixing ratio [kg kg-1 s-1]
+    real(kind_phys), intent(out)   :: qlten_out(mix, mkx)             ! Tendency of liquid water mass mixing ratio [kg kg-1 s-1]
+    real(kind_phys), intent(out)   :: qiten_out(mix, mkx)             ! Tendency of ice mass mixing ratio [kg kg-1 s-1]
     real(kind_phys), intent(out)   :: sten_out(mix, mkx)              ! Tendency of dry static energy [ J/kg/s ]
     real(kind_phys), intent(out)   :: uten_out(mix, mkx)              ! Tendency of zonal wind [ m/s2 ]
     real(kind_phys), intent(out)   :: vten_out(mix, mkx)              ! Tendency of meridional wind [ m/s2 ]
     real(kind_phys), intent(out)   :: trten_out(mix, mkx, ncnst)      ! Tendency of tracers [ #/s, kg/kg/s ]
-    real(kind_phys), intent(out)   :: qrten_out(mix, mkx)             ! Tendency of rain water specific humidity [ kg/kg/s ]
-    real(kind_phys), intent(out)   :: qsten_out(mix, mkx)             ! Tendency of snow specific humidity [ kg/kg/s ]
+    real(kind_phys), intent(out)   :: qrten_out(mix, mkx)             ! Tendency of rain water mass mixing ratio [ kg/kg/s ]
+    real(kind_phys), intent(out)   :: qsten_out(mix, mkx)             ! Tendency of snow mass mixing ratio [ kg/kg/s ]
     real(kind_phys), intent(out)   :: precip_out(mix)                 ! Precipitation ( rain + snow ) rate at surface [ m/s ]
     real(kind_phys), intent(out)   :: snow_out(mix)                   ! Snow rate at surface [ m/s ]
     real(kind_phys), intent(out)   :: evapc_out(mix, mkx)             ! Tendency of evaporation of precipitation [ kg/kg/s ]
@@ -707,11 +707,11 @@ contains
     real(kind_phys), intent(out)   :: flxsnow1_out(mix, 0:mkx)        ! Snow flux at interfaces [kg m-2 s-1]
     ! Shallow cumulus cloud fraction at the layer mid-point [ fraction ]
     real(kind_phys), intent(out)   :: cufrc_out(mix, mkx)
-    ! Condensate water specific humidity within cumulus updraft [ kg/kg ]
+    ! Condensate water mass mixing ratio within cumulus updraft [ kg/kg ]
     real(kind_phys), intent(out)   :: qcu_out(mix, mkx)
-    ! Liquid water specific humidity within cumulus updraft [ kg/kg ]
+    ! Liquid water mass mixing ratio within cumulus updraft [ kg/kg ]
     real(kind_phys), intent(out)   :: qlu_out(mix, mkx)
-    real(kind_phys), intent(out)   :: qiu_out(mix, mkx)               ! Ice specific humidity within cumulus updraft [ kg/kg ]
+    real(kind_phys), intent(out)   :: qiu_out(mix, mkx)               ! Ice mass mixing ratio within cumulus updraft [ kg/kg ]
     real(kind_phys), intent(out)   :: cbmf_out(mix)                   ! Cloud base mass flux [ kg/m2/s ]
     ! Tendency of detrained cumulus condensate into the environment [ kg/kg/s ]
     real(kind_phys), intent(out)   :: qc_out(mix, mkx)
@@ -747,9 +747,9 @@ contains
     real(kind_phys), intent(out) :: diten_out(mix, mkx)        ! Expelled cloud ice tendency [kg kg-1 s-1]
     real(kind_phys), intent(out) :: ntraprd_out(mix, mkx)      ! Net rain production rate [kg kg-1 s-1]
     real(kind_phys), intent(out) :: ntsnprd_out(mix, mkx)      ! Net snow production rate [kg kg-1 s-1]
-    real(kind_phys), intent(out) :: excessu_arr_out(mix, mkx)  ! Updraft saturation excess [1]
-    real(kind_phys), intent(out) :: excess0_arr_out(mix, mkx)  ! Environment saturation excess [1]
-    real(kind_phys), intent(out) :: xc_arr_out(mix, mkx)       ! Critical mixing fraction [1]
+    real(kind_phys), intent(out) :: excessu_arr_out(mix, mkx)  ! Updraft saturation excess [kg kg-1]
+    real(kind_phys), intent(out) :: excess0_arr_out(mix, mkx)  ! Environment saturation excess [kg kg-1]
+    real(kind_phys), intent(out) :: xc_arr_out(mix, mkx)       ! Critical mixing fraction [fraction]
     real(kind_phys), intent(out) :: aquad_arr_out(mix, mkx)    ! Quadratic coefficient a [1]
     real(kind_phys), intent(out) :: bquad_arr_out(mix, mkx)    ! Quadratic coefficient b [1]
     real(kind_phys), intent(out) :: cquad_arr_out(mix, mkx)    ! Quadratic coefficient c [1]
@@ -807,7 +807,7 @@ contains
 
     ! output from wv_saturation::findsp_vc
     real(kind_phys) :: tw0_in(mix, mkx)   ! Wet bulb temperature [K]
-    real(kind_phys) :: qw0_in(mix, mkx)   ! Wet-bulb specific humidity [kg/kg]
+    real(kind_phys) :: qw0_in(mix, mkx)   ! Wet-bulb water vapor mass mixing ratio [kg/kg]
 
     ! -------------------------------------------- !
     ! One-dimensional variables at each grid point !
@@ -823,9 +823,9 @@ contains
     real(kind_phys) :: u0(mkx)            ! Environmental zonal wind [ m/s ]
     real(kind_phys) :: v0(mkx)            ! Environmental meridional wind [ m/s ]
     real(kind_phys) :: tke(0:mkx)         ! Turbulent kinetic energy at the interfaces [ m2/s2 ]
-    real(kind_phys) :: qv0(mkx)           ! Environmental water vapor specific humidity [ kg/kg ]
-    real(kind_phys) :: ql0(mkx)           ! Environmental liquid water specific humidity [ kg/kg ]
-    real(kind_phys) :: qi0(mkx)           ! Environmental ice specific humidity [ kg/kg ]
+    real(kind_phys) :: qv0(mkx)           ! Environmental water vapor mass mixing ratio [ kg/kg ]
+    real(kind_phys) :: ql0(mkx)           ! Environmental liquid water mass mixing ratio [ kg/kg ]
+    real(kind_phys) :: qi0(mkx)           ! Environmental ice mass mixing ratio [ kg/kg ]
     real(kind_phys) :: t0(mkx)            ! Environmental temperature [ K ]
     real(kind_phys) :: s0(mkx)            ! Environmental dry static energy [ J/kg ]
     real(kind_phys) :: pblh               ! Height of PBL [ m ]
@@ -833,10 +833,10 @@ contains
     real(kind_phys) :: tr0(mkx, ncnst)    ! Environmental tracers [ #, kg/kg ]
 
     ! 2. Environmental variables directly derived from the input variables
-    real(kind_phys) :: qt0(mkx)           ! Environmental total specific humidity [ kg/kg ]
+    real(kind_phys) :: qt0(mkx)           ! Environmental total water mass mixing ratio [ kg/kg ]
     real(kind_phys) :: thl0(mkx)          ! Environmental liquid potential temperature [ K ]
     real(kind_phys) :: thvl0(mkx)         ! Environmental liquid virtual potential temperature [ K ]
-    real(kind_phys) :: ssqt0(mkx)         ! Linear internal slope of environmental total specific humidity [ kg/kg/Pa ]
+    real(kind_phys) :: ssqt0(mkx)         ! Linear internal slope of environmental total water mass mixing ratio [ kg/kg/Pa ]
     real(kind_phys) :: ssthl0(mkx)        ! Linear internal slope of environmental liquid potential temperature [ K/Pa ]
     real(kind_phys) :: ssu0(mkx)          ! Linear internal slope of environmental zonal wind [ m/s/Pa ]
     real(kind_phys) :: ssv0(mkx)          ! Linear internal slope of environmental meridional wind [ m/s/Pa ]
@@ -849,22 +849,22 @@ contains
     real(kind_phys) :: sstr0(mkx, ncnst)  ! Linear slope of environmental tracers [ #/Pa, kg/kg/Pa ]
 
     ! 2-1. For preventing negative condensate at the provisional time step
-    real(kind_phys) :: qv0_star(mkx)      ! Environmental water vapor specific humidity [ kg/kg ]
-    real(kind_phys) :: ql0_star(mkx)      ! Environmental liquid water specific humidity [ kg/kg ]
-    real(kind_phys) :: qi0_star(mkx)      ! Environmental ice specific humidity [ kg/kg ]
+    real(kind_phys) :: qv0_star(mkx)      ! Environmental water vapor mass mixing ratio [ kg/kg ]
+    real(kind_phys) :: ql0_star(mkx)      ! Environmental liquid water mass mixing ratio [ kg/kg ]
+    real(kind_phys) :: qi0_star(mkx)      ! Environmental ice mass mixing ratio [ kg/kg ]
     real(kind_phys) :: s0_star(mkx)       ! Environmental dry static energy [ J/kg ]
 
     ! 3. Variables associated with cumulus convection
     real(kind_phys) :: umf(0:mkx)         ! Updraft mass flux at the interfaces [ kg/m2/s ]
     real(kind_phys) :: emf(0:mkx)         ! Penetrative entrainment mass flux at the interfaces [ kg/m2/s ]
-    real(kind_phys) :: qvten(mkx)         ! Tendency of water vapor specific humidity [ kg/kg/s ]
-    real(kind_phys) :: qlten(mkx)         ! Tendency of liquid water specific humidity [ kg/kg/s ]
-    real(kind_phys) :: qiten(mkx)         ! Tendency of ice specific humidity [ kg/kg/s ]
+    real(kind_phys) :: qvten(mkx)         ! Tendency of water vapor mass mixing ratio [ kg/kg/s ]
+    real(kind_phys) :: qlten(mkx)         ! Tendency of liquid water mass mixing ratio [ kg/kg/s ]
+    real(kind_phys) :: qiten(mkx)         ! Tendency of ice mass mixing ratio [ kg/kg/s ]
     real(kind_phys) :: sten(mkx)          ! Tendency of dry static energy [ J/kg ]
     real(kind_phys) :: uten(mkx)          ! Tendency of zonal wind [ m/s2 ]
     real(kind_phys) :: vten(mkx)          ! Tendency of meridional wind [ m/s2 ]
-    real(kind_phys) :: qrten(mkx)         ! Tendency of rain water specific humidity [ kg/kg/s ]
-    real(kind_phys) :: qsten(mkx)         ! Tendency of snow specific humidity [ kg/kg/s ]
+    real(kind_phys) :: qrten(mkx)         ! Tendency of rain water mass mixing ratio [ kg/kg/s ]
+    real(kind_phys) :: qsten(mkx)         ! Tendency of snow mass mixing ratio [ kg/kg/s ]
     real(kind_phys) :: precip             ! Precipitation rate ( rain + snow) at the surface [ m/s ]
     real(kind_phys) :: snow               ! Snow rate at the surface [ m/s ]
     real(kind_phys) :: evapc(mkx)         ! Tendency of evaporation of precipitation [ kg/kg/s ]
@@ -873,9 +873,9 @@ contains
     real(kind_phys) :: uflx(0:mkx)        ! Updraft/pen.entrainment flux of zonal momentum [ m/s/m2/s ]
     real(kind_phys) :: vflx(0:mkx)        ! Updraft/pen.entrainment flux of meridional momentum [ m/s/m2/s ]
     real(kind_phys) :: cufrc(mkx)         ! Shallow cumulus cloud fraction at the layer mid-point [ fraction ]
-    real(kind_phys) :: qcu(mkx)           ! Condensate water specific humidity within convective updraft [ kg/kg ]
-    real(kind_phys) :: qlu(mkx)           ! Liquid water specific humidity within convective updraft [ kg/kg ]
-    real(kind_phys) :: qiu(mkx)           ! Ice specific humidity within convective updraft [ kg/kg ]
+    real(kind_phys) :: qcu(mkx)           ! Condensate water mass mixing ratio within convective updraft [ kg/kg ]
+    real(kind_phys) :: qlu(mkx)           ! Liquid water mass mixing ratio within convective updraft [ kg/kg ]
+    real(kind_phys) :: qiu(mkx)           ! Ice mass mixing ratio within convective updraft [ kg/kg ]
     real(kind_phys) :: dwten(mkx)         ! Detrained water tendency from cumulus updraft [ kg/kg/s ]
     real(kind_phys) :: diten(mkx)         ! Detrained ice   tendency from cumulus updraft [ kg/kg/s ]
     real(kind_phys) :: fer(mkx)           ! Fractional lateral entrainment rate [ 1/Pa ]
@@ -925,7 +925,7 @@ contains
     !----- Variables describing cumulus updraft
     real(kind_phys) :: wu(0:mkx)             ! Updraft vertical velocity at the interface [ m/s ]
     real(kind_phys) :: thlu(0:mkx)           ! Updraft liquid potential temperature at the interface [K]
-    real(kind_phys) :: qtu(0:mkx)            ! Updraft total specific humidity at the interface [kg kg-1]
+    real(kind_phys) :: qtu(0:mkx)            ! Updraft total water mass mixing ratio at the interface [kg kg-1]
     real(kind_phys) :: uu(0:mkx)             ! Updraft zonal wind at the interface [m s-1]
     real(kind_phys) :: vu(0:mkx)             ! Updraft meridional wind at the interface [m s-1]
     real(kind_phys) :: thvu(0:mkx)           ! Updraft virtual potential temperature at the interface [K]
@@ -958,7 +958,6 @@ contains
     real(kind_phys) :: evplimit_snow          ! Limiter of 'evpsnow' [ kg/kg/s ]
     real(kind_phys) :: evpint_rain            ! Vertically-integrated evaporative flux of rain [ kg/m2/s ]
     real(kind_phys) :: evpint_snow            ! Vertically-integrated evaporative flux of snow [ kg/m2/s ]
-    real(kind_phys) :: kevp                   ! Evaporative efficiency [ complex unit ]
 
     !----- Other internal variables
     integer :: kk, k, i, m, kp1, km1
@@ -973,32 +972,32 @@ contains
     logical :: id_exit
     logical :: forcedCu  ! If true, cumulus updraft cannot overcome the buoyancy barrier just above the PBL top.
     real(kind_phys) :: thlsrc, qtsrc, usrc, vsrc, thvlsrc  ! Updraft source air properties
-    real(kind_phys) :: PGFc, uplus, vplus
+    real(kind_phys) :: uplus, vplus
     real(kind_phys) :: trsrc(ncnst), tre(ncnst)
     real(kind_phys) :: plcl, plfc, prel, wrel
-    real(kind_phys) :: frc_rasn
     real(kind_phys) :: ee2, ud2, wtw, wtwb
     real(kind_phys) :: xc
-    real(kind_phys) :: cldhgt, scaleh, tscaleh, cridis, rle, rkm
-    real(kind_phys) :: rkfre, sigmaw, epsvarw, tkeavg, dpsum, dpi, thvlmin
+    real(kind_phys) :: cldhgt, scaleh, tscaleh, cridis
+    real(kind_phys) :: sigmaw, tkeavg, dpsum, dpi, thvlmin
     real(kind_phys) :: thlxsat, qtxsat, thvxsat, x_cu, x_en, thv_x0, thv_x1
     real(kind_phys) :: thj, qvj, qlj, qij, thvj, thv0j, rho0j, rhos0j, qse
     real(kind_phys) :: cin, cinlcl
     real(kind_phys) :: pe, dpe, exne, thvebot, thle, qte, ue, ve, thlue, qtue, wue
-    real(kind_phys) :: mu, mumin0, mumin1, mumin2, mulcl, mulclstar
-    real(kind_phys) :: cbmf, wcrit, winv, wlcl, ufrcinv, ufrclcl, rmaxfrac
-    real(kind_phys) :: criqc, exql, exqi, ppen
+    real(kind_phys) :: mu, mumin0, mumin2, mulcl, mulclstar
+    real(kind_phys) :: cbmf, wcrit, winv, wlcl, ufrcinv, ufrclcl
+    real(kind_phys) :: exql, exqi, ppen
     real(kind_phys) :: thl0top, thl0bot, qt0bot, qt0top, thvubot, thvutop
     real(kind_phys) :: thlu_top, qtu_top, qlu_mid, qiu_mid, exntop
     real(kind_phys) :: thl0lcl, qt0lcl, thv0lcl, thv0rel, rho0inv, autodet
     real(kind_phys) :: aquad, bquad, cquad, xc1, xc2, excessu, excess0, xsat, xs1, xs2
-    real(kind_phys) :: bogbot, bogtop, delbog, drage, expfac, rbuoy, rdrag
+    real(kind_phys) :: bogbot, bogtop, delbog, drage, expfac
     real(kind_phys) :: rcwp, rlwp, riwp, qcubelow, qlubelow, qiubelow
     real(kind_phys) :: rainflx, snowflx
     real(kind_phys) :: es
     real(kind_phys) :: qs
     real(kind_phys) :: qsat_arg
-    real(kind_phys) :: xsrc, xmean, xtop, xbot, xflx(0:mkx)
+    real(kind_phys) :: xsrc, xmean, xtop, xbot
+    real(kind_phys) :: xflx(0:mkx)
     real(kind_phys) :: tmp1, tmp2
 
     ! temporary column quantities used to construct above diagnostic output.
@@ -1130,21 +1129,29 @@ contains
     ! For lateral entrainment !
     ! ----------------------- !
 
-    parameter(rle=0.1_kind_phys)         !  For critical stopping distance for lateral entrainment [no unit]
-!   parameter (rkm = 16.0_kind_phys)        !  Determine the amount of air that is involved in buoyancy-sorting [no unit]
-    parameter(rkm=14.0_kind_phys)        !  Determine the amount of air that is involved in buoyancy-sorting [no unit]
+    ! For critical stopping distance for lateral entrainment [no unit]
+    real(kind_phys), parameter :: rle = 0.1_kind_phys
+    ! Determine the amount of air that is involved in buoyancy-sorting [no unit]
+    real(kind_phys), parameter :: rkm = 14.0_kind_phys
 
-    parameter(rkfre=1.0_kind_phys)       !  Vertical velocity variance as fraction of  tke.
-    parameter(rmaxfrac=0.10_kind_phys)   !  Maximum allowable 'core' updraft fraction
-    parameter(mumin1=0.906_kind_phys)    !  Normalized CIN ('mu') corresponding to 'rmaxfrac' at the PBL top
-    !  obtaind by inverting 'rmaxfrac = 0.5*erfc(mumin1)'.
-    !  [rmaxfrac:mumin1]=[ 0.05:1.163, 0.075:1.018, 0.1:0.906, 0.15:0.733, 0.2:0.595, 0.25:0.477]
-    parameter(rbuoy=1.0_kind_phys)       !  For nonhydrostatic pressure effects on updraft [no unit]
-    parameter(rdrag=1.0_kind_phys)       !  Drag coefficient [no unit]
+    ! Vertical velocity variance as fraction of tke.
+    real(kind_phys), parameter :: rkfre = 1.0_kind_phys
+    ! Maximum allowable 'core' updraft fraction
+    real(kind_phys), parameter :: rmaxfrac = 0.10_kind_phys
+    ! Normalized CIN ('mu') corresponding to 'rmaxfrac' at the PBL top
+    ! obtained by inverting 'rmaxfrac = 0.5*erfc(mumin1)'.
+    ! [rmaxfrac:mumin1]=[ 0.05:1.163, 0.075:1.018, 0.1:0.906, 0.15:0.733, 0.2:0.595, 0.25:0.477]
+    real(kind_phys), parameter :: mumin1 = 0.906_kind_phys
+    ! For nonhydrostatic pressure effects on updraft [no unit]
+    real(kind_phys), parameter :: rbuoy = 1.0_kind_phys
+    ! Drag coefficient [no unit]
+    real(kind_phys), parameter :: rdrag = 1.0_kind_phys
 
-    parameter(epsvarw=5.e-4_kind_phys)   !  Variance of w at PBL top by meso-scale component [m2/s2]
-    parameter(PGFc=0.7_kind_phys)        !  This is used for calculating vertical variations cumulus
-    !  'u' & 'v' by horizontal PGF during upward motion [no unit]
+    ! Variance of w at PBL top by meso-scale component [m2/s2]
+    real(kind_phys), parameter :: epsvarw = 5.e-4_kind_phys
+    ! This is used for calculating vertical variations cumulus
+    ! 'u' & 'v' by horizontal PGF during upward motion [no unit]
+    real(kind_phys), parameter :: PGFc = 0.7_kind_phys
 
     ! ---------------------------------------- !
     ! Bulk microphysics controlling parameters !
@@ -1159,9 +1166,9 @@ contains
     ! noevap_krelkpen : No evaporation from 'krel' to 'kpen' layers               !
     ! --------------------------------------------------------------------------- !
 
-    parameter(criqc=0.7e-3_kind_phys)
-    parameter(frc_rasn=1.0_kind_phys)
-    parameter(kevp=2.e-6_kind_phys)
+    real(kind_phys), parameter :: criqc = 0.7e-3_kind_phys
+    real(kind_phys), parameter :: frc_rasn = 1.0_kind_phys
+    real(kind_phys), parameter :: kevp = 2.e-6_kind_phys
     logical, parameter :: noevap_krelkpen = .false.
 
     ! Setup constituent indices for separately handled constituent species.
@@ -1304,7 +1311,7 @@ contains
     ! Start the column i loop where i is a horizontal column index !
     !--------------------------------------------------------------!
 
-    ! Compute wet-bulb temperature and specific humidity
+    ! Compute wet-bulb temperature and water vapor mass mixing ratio
     ! for treating evaporation of precipitation.
 
     ! "True" means ice will be taken into account
@@ -1375,7 +1382,7 @@ contains
         if (id_check == 1) then
           exit_conden(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         thv0bot(k) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
         thvl0bot(k) = thl0bot*(1._kind_phys + zvir*qt0bot)
@@ -1386,7 +1393,7 @@ contains
         if (id_check == 1) then
           exit_conden(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         thv0top(k) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
         thvl0top(k) = thl0top*(1._kind_phys + zvir*qt0top)
@@ -1557,7 +1564,7 @@ contains
         if (kinv <= 1) then
           exit_kinv1(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         ! From here, it must be 'kinv >= 2'.
 
@@ -1637,7 +1644,7 @@ contains
           ! if( klcl .eq. mkx ) then
           exit_klclmkx(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
 
         ! ------------------------------------------------------------- !
@@ -1654,7 +1661,7 @@ contains
         if (id_check == 1) then
           exit_conden(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         thv0lcl = thj*(1._kind_phys + zvir*qvj - qlj - qij)
 
@@ -1711,7 +1718,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               thvutop = thj*(1._kind_phys + zvir*qvj - qlj - qij)
               call getbuoy(plcl, thv0lcl, ps0(k), thv0top(k), thvubot, thvutop, plfc, cin)
@@ -1725,7 +1732,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               thvutop = thj*(1._kind_phys + zvir*qvj - qlj - qij)
               call getbuoy(ps0(k - 1), thv0bot(k), ps0(k), thv0top(k), thvubot, thvutop, plfc, cin)
@@ -1747,14 +1754,14 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             thvubot = thj*(1._kind_phys + zvir*qvj - qlj - qij)
             call conden(ps0(k), thlsrc, qtsrc, thj, qvj, qlj, qij, qse, id_check)
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             thvutop = thj*(1._kind_phys + zvir*qvj - qlj - qij)
             call getbuoy(ps0(k - 1), thv0bot(k), ps0(k), thv0top(k), thvubot, thvutop, plfc, cin)
@@ -1769,10 +1776,9 @@ contains
         cin = max(0._kind_phys, cin)
         if (klfc >= mkx) then
           klfc = mkx
-          ! write(iulog,*) 'klfc >= mkx'
           exit_klfcmkx(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
 
         ! ---------------------------------------------------------------------- !
@@ -2079,7 +2085,7 @@ contains
             bogtop_arr_out(i, mkx:1:-1) = bogtop_arr_s(:mkx)
 
             id_exit = .false.
-            go to 333
+            goto 333
 
           end if
 
@@ -2165,9 +2171,8 @@ contains
         sigmaw = sqrt(rkfre*tkeavg + epsvarw)
         mu = wcrit/sigmaw/1.4142_kind_phys
         if (mu >= 3._kind_phys) then
-          ! write(iulog,*) 'mu >= 3'
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         rho0inv = ps0(kinv - 1)/(r*thv0top(kinv - 1)*exns0(kinv - 1))
         cbmf = (rho0inv*sigmaw/2.5066_kind_phys)*exp(-mu**2)
@@ -2216,19 +2221,18 @@ contains
 
         wtw = winv*winv - 2._kind_phys*cinlcl*rbuoy
         if (wtw <= 0._kind_phys) then
-          ! write(iulog,*) 'wlcl < 0 at the LCL'
+          ! Updraft vertical velocity vanishes before reaching the LCL.
           exit_wtw(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         wlcl = sqrt(wtw)
         ufrclcl = cbmf/wlcl/rho0inv
         wrel = wlcl
         if (ufrclcl <= 0.0001_kind_phys) then
-          ! write(iulog,*) 'ufrclcl <= 0.0001'
           exit_ufrc(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         ufrc(krel - 1) = ufrclcl
 
@@ -2269,7 +2273,7 @@ contains
         if (id_check == 1) then
           exit_conden(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         thvu(krel - 1) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
 
@@ -2475,7 +2479,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               thv0j = thj*(1._kind_phys + zvir*qvj - qlj - qij)
               rho0j = pe/(r*thv0j*exne)
@@ -2487,7 +2491,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               ! ----------------------------------------------------------------- !
               ! Detrain excessive condensate larger than 'criqc' from the cumulus !
@@ -2508,7 +2512,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               thvj = thj*(1._kind_phys + zvir*qvj - qlj - qij)
               qsat_arg = thlue*exne
@@ -2568,7 +2572,7 @@ contains
                 if (id_check == 1) then
                   exit_conden(i) = 1._kind_phys
                   id_exit = .true.
-                  go to 333
+                  goto 333
                 end if
                 thvxsat = thj*(1._kind_phys + zvir*qvj - qlj - qij)
                 ! -------------------------------------------------- !
@@ -2703,7 +2707,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               if ((qlj + qij) > criqc) then
                 exql = ((qlj + qij) - criqc)*qlj/(qlj + qij)
@@ -2739,7 +2743,7 @@ contains
               if (id_check == 1) then
                 exit_conden(i) = 1._kind_phys
                 id_exit = .true.
-                go to 333
+                goto 333
               end if
               thvu(k) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
 
@@ -2850,7 +2854,7 @@ contains
             if (wu(k) > 100._kind_phys) then
               exit_wu(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
 
             ! ---------------------------------------------------------------------------- !
@@ -2951,15 +2955,15 @@ contains
                 ppen = max(xc1, xc2)
                 ppen = min(0._kind_phys, max(-dp0(kpen), ppen))
               else if (xc1 > 0._kind_phys .and. xc2 > 0._kind_phys) then
+                ! Cumulus penetrates up to the kpen interface.
                 ppen = -dp0(kpen)
-                ! write(iulog,*) 'Warning : UW-Cumulus penetrates up to kpen interface'
               else
                 ppen = min(xc1, xc2)
                 ppen = min(0._kind_phys, max(-dp0(kpen), ppen))
               end if
             else
+              ! Cumulus penetrates up to the kpen interface.
               ppen = -dp0(kpen)
-              ! write(iulog,*) 'Warning : UW-Cumulus penetrates up to kpen interface'
             end if
           else
             ppen = compute_ppen(wtwb, drage, bogbot, bogtop, rho0j, dp0(kpen))
@@ -2990,7 +2994,7 @@ contains
           if (id_check == 1) then
             exit_conden(i) = 1._kind_phys
             id_exit = .true.
-            go to 333
+            goto 333
           end if
           exntop = ((ps0(kpen - 1) + ppen)/p00)**rovcp
           if ((qlj + qij) > criqc) then
@@ -3047,15 +3051,15 @@ contains
 
         cldhgt = ps0(kpen - 1) + ppen
         if (forcedCu) then
-          ! write(iulog,*) 'forcedCu - did not overcome initial buoyancy barrier'
+          ! Forced cumulus did not overcome the initial buoyancy barrier.
           exit_cufilter(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         ! Limit 'additional shallow cumulus' for DYCOMS simulation.
         ! if( cldhgt.ge.88000._kind_phys ) then
         !     id_exit = .true.
-        !     go to 333
+        !     goto 333
         ! end if
 
         ! ------------------------------------------------------------------------------ !
@@ -3527,7 +3531,7 @@ contains
           call conden(p0(k), thl_prog, qt_prog, thj, qvj, qlj, qij, qse, id_check)
           if (id_check == 1) then
             id_exit = .true.
-            go to 333
+            goto 333
           end if
           ! qlten_sink(k) = ( qlj - ql0(k) ) / dt
           ! qiten_sink(k) = ( qij - qi0(k) ) / dt
@@ -3704,7 +3708,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             qlubelow = qlj
             qiubelow = qij
@@ -3712,7 +3716,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             qlu_mid = 0.5_kind_phys*(qlubelow + qlj)*(prel - ps0(k))/(ps0(k - 1) - ps0(k))
             qiu_mid = 0.5_kind_phys*(qiubelow + qij)*(prel - ps0(k))/(ps0(k - 1) - ps0(k))
@@ -3721,7 +3725,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             qlu_mid = 0.5_kind_phys*(qlubelow + qlj)*(-ppen)/(ps0(k - 1) - ps0(k))
             qiu_mid = 0.5_kind_phys*(qiubelow + qij)*(-ppen)/(ps0(k - 1) - ps0(k))
@@ -3730,7 +3734,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             qlu_mid = 0.5_kind_phys*(qlubelow + qlj)
             qiu_mid = 0.5_kind_phys*(qiubelow + qij)
@@ -3778,7 +3782,7 @@ contains
             call conden(p0(k), thlu_emf(k), qtu_emf(k), thj, qvj, ql_emf_kbup, qi_emf_kbup, qse, id_check)
             if (id_check == 1) then
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             if (ql_emf_kbup > 0._kind_phys) then
               nl_emf_kbup = tru_emf(k, ixnumliq)
@@ -4127,7 +4131,7 @@ contains
         if (id_check == 1) then
           exit_conden(i) = 1._kind_phys
           id_exit = .true.
-          go to 333
+          goto 333
         end if
         qcubelow = qlj + qij
         qlubelow = qlj
@@ -4154,7 +4158,7 @@ contains
           if (id_check == 1) then
             exit_conden(i) = 1._kind_phys
             id_exit = .true.
-            go to 333
+            goto 333
           end if
           ! ---------------------------------------------------------------- !
           ! Calculate in-cloud mean LWC ( qlu(k) ), IWC ( qiu(k) ),  & layer !
@@ -4333,7 +4337,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             thv0bot(k) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
             thvl0bot(k) = thl0bot*(1._kind_phys + zvir*qt0bot)
@@ -4344,7 +4348,7 @@ contains
             if (id_check == 1) then
               exit_conden(i) = 1._kind_phys
               id_exit = .true.
-              go to 333
+              goto 333
             end if
             thv0top(k) = thj*(1._kind_phys + zvir*qvj - qlj - qij)
             thvl0top(k) = thl0top*(1._kind_phys + zvir*qt0top)
@@ -4633,7 +4637,7 @@ contains
     real(kind_phys)              :: leff, nu, qc
     integer               :: iteration
     real(kind_phys)              :: es              ! Saturation vapor pressure
-    real(kind_phys)              :: qs              ! Saturation spec. humidity
+    real(kind_phys)              :: qs              ! Saturation mass mixing ratio
 
     tc = thl*exnf(p)
     ! Modification : In order to be compatible with the dlf treatment in stratiform.F90,
@@ -4763,7 +4767,7 @@ contains
     real(kind_phys) :: Ti, rhi, TLCL, PiLCL, psmin, dpsmax
     integer :: i
     real(kind_phys)          :: es                     ! saturation vapor pressure
-    real(kind_phys)          :: qs                     ! saturation spec. humidity
+    real(kind_phys)          :: qs                     ! saturation mass mixing ratio
     real(kind_phys)          :: gam                    ! (L/cp)*dqs/dT
     real(kind_phys)          :: leff, nu
 
@@ -4774,15 +4778,16 @@ contains
     ! Calculate best initial guess of pLCL !
     ! ------------------------------------ !
 
-    Ti = thl*(psfc/p00)**rovcp
+    Ti = thl*exnf(psfc)
     call qsat(Ti, psfc, es, qs)
     rhi = qt/qs
     if (rhi <= 0.01_kind_phys) then
-      ! write(iulog,*) 'Source air is too dry and pLCL is set to psmin in uwshcu.F90'
+      ! Source air is too dry: pLCL is set to psmin.
       qsinvert = psmin
       return
     end if
     ! Bolton's formula. MWR.1980.Eq.(22)
+    ! https://doi.org/10.1175/1520-0493(1980)108<1046:TCOEPT>2.0.CO;2
     TLCL = 55._kind_phys + 1._kind_phys/(1._kind_phys/(Ti - 55._kind_phys) - log(rhi)/2840._kind_phys)
     PiLCL = TLCL/thl
     ps = p00*(PiLCL)**(1._kind_phys/rovcp)
@@ -4802,7 +4807,7 @@ contains
       dps = -err/derrdps
       ps = ps + dps
       if (ps < 0._kind_phys) then
-        ! write(iulog,*) 'pLCL iteration is negative and set to psmin in uwshcu.F90', qt, thl, psfc
+        ! pLCL iteration went negative: pLCL is set to psmin.
         qsinvert = psmin
         return
       end if
@@ -4812,7 +4817,7 @@ contains
       end if
     end do
 
-    ! write(iulog,*) 'pLCL does not converge and is set to psmin in uwshcu.F90', qt, thl, psfc
+    ! pLCL iteration did not converge: pLCL is set to psmin.
     qsinvert = psmin
   end function qsinvert
 
@@ -4834,11 +4839,9 @@ contains
 
   end function compute_alpha
 
-  ! Subroutine to compute critical 'mu' (normalized CIN) such
+  ! Function to compute critical 'mu' (normalized CIN) such
   ! that updraft fraction at the LCL is equal to 'rmaxfrac'.
-  real(kind_phys) function compute_mumin2(mulcl, rmaxfrac, mulow)
-    use shr_spfn_mod, only: erfc => shr_spfn_erfc ! impure
-
+  pure real(kind_phys) function compute_mumin2(mulcl, rmaxfrac, mulow)
     real(kind_phys), intent(in) :: mulcl, rmaxfrac, mulow
     real(kind_phys) :: x0, x1, ex, ef, exf, f, fs
     integer  :: iteration
@@ -5026,10 +5029,8 @@ contains
             qvten(k) = qvten(k) - dum/dt
           end if
         end do
-      else
-        ! write(iulog,*) 'Full positive_moisture is impossible in uwshcu'
-        ! TODO: check if we need to abort here or just a warning message
       end if
+      ! If aa >= 0.5, full positive moisture adjustment is impossible and no extra moisture is extracted.
     end if
 
   end subroutine positive_moisture_single

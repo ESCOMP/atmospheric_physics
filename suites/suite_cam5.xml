@@ -113,9 +113,7 @@
     <scheme>apply_tendency_of_eastward_wind</scheme>
     <scheme>apply_heating_rate</scheme>
     <scheme>apply_constituent_tendencies</scheme>
-    <!-- clamps num* tendencies to fall within [1e-12,1e10] range.
-         this replicates the physics_data.F90 behavior in CAM that skips qneg
-         for number concentrations. -->
+    <!-- clamps num* tendencies to fall within [1e-12,1e10] range -->
     <scheme>clamp_number_concentrations</scheme>
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
