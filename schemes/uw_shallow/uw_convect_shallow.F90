@@ -2996,7 +2996,7 @@ contains
             id_exit = .true.
             goto 333
           end if
-          exntop = ((ps0(kpen - 1) + ppen)/p00)**rovcp
+          exntop = exnf(ps0(kpen - 1) + ppen)
           if ((qlj + qij) > criqc) then
             dwten(kpen) = ((qlj + qij) - criqc)*qlj/(qlj + qij)
             diten(kpen) = ((qlj + qij) - criqc)*qij/(qlj + qij)
@@ -4793,7 +4793,7 @@ contains
     ps = p00*(PiLCL)**(1._kind_phys/rovcp)
 
     do i = 1, 10
-      Pis = (ps/p00)**rovcp
+      Pis = exnf(ps)
       Ts = thl*Pis
       call qsat(Ts, ps, es, qs, gam=gam)
       err = qt - qs
