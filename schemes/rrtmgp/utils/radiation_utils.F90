@@ -10,6 +10,13 @@ module radiation_utils
   public :: get_mu_lambda_weights_ccpp
   public :: get_molar_mass_ratio
   public :: parse_rad_climate_entry
+  public :: rrtmg_to_rrtmgp_swbands
+
+  ! Maps RRTMGP solver SW band j to its RRTMG optics-dataset band (with a slight
+  ! boundary mismatch in the two bands overlapping the LW). Use both to reorder
+  ! dataset arrays to solver order and to map solver-order band indices to dataset order.
+  integer, parameter :: rrtmg_to_rrtmgp_swbands(*) = &
+     [ 14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ]
 
   real(kind_phys), allocatable :: wavenumber_low_shortwave(:)
   real(kind_phys), allocatable :: wavenumber_high_shortwave(:)
