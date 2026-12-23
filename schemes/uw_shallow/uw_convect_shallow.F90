@@ -75,6 +75,7 @@ contains
     if (rpen == unset_kind_phys) then
       errflg = 1
       errmsg = 'uwshcu_rpen must be set by the host model, a namelist, or an interstitial scheme'
+      return
     end if
 
     if (amIRoot) then
@@ -2191,6 +2192,7 @@ contains
           if (mu > mumin2) then
             errmsg = 'Critical error in mu calculation in UW_ShCu'
             errflg = 1
+            return
           end if
           mu = max(mu, mumin2)
           if (mu == mumin2) limit_ufrc(i) = 1._kind_phys
@@ -3182,8 +3184,8 @@ contains
 
             if (use_cumpenent) then  ! Original Cumulative Penetrative Entrainment
 
-              if ((emf(k + 1) - umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.1_kind_phys*rhos0j) limit_emf(i) = 1
-              if ((emf(k + 1) - umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.9_kind_phys*dp0(k + 1)/g/dt) limit_emf(i) = 1
+              if ((emf(k + 1) - umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.1_kind_phys*rhos0j) limit_emf(i) = 1._kind_phys
+              if ((emf(k + 1) - umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.9_kind_phys*dp0(k + 1)/g/dt) limit_emf(i) = 1._kind_phys
             emf(k) = max(max(emf(k + 1) - umf(k)*dp0(k + 1)*rei(k + 1)*rpen, -0.1_kind_phys*rhos0j), -0.9_kind_phys*dp0(k + 1)/g/dt)
               if (abs(emf(k)) > abs(emf(k + 1))) then
                 thlu_emf(k) = (thlu_emf(k + 1)*emf(k + 1) + thl0(k + 1)*(emf(k) - emf(k + 1)))/emf(k)
@@ -3205,8 +3207,8 @@ contains
 
             else ! Alternative Non-Cumulative Penetrative Entrainment
 
-              if ((-umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.1_kind_phys*rhos0j) limit_emf(i) = 1
-              if ((-umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.9_kind_phys*dp0(k + 1)/g/dt) limit_emf(i) = 1
+              if ((-umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.1_kind_phys*rhos0j) limit_emf(i) = 1._kind_phys
+              if ((-umf(k)*dp0(k + 1)*rei(k + 1)*rpen) < -0.9_kind_phys*dp0(k + 1)/g/dt) limit_emf(i) = 1._kind_phys
               emf(k) = max(max(-umf(k)*dp0(k + 1)*rei(k + 1)*rpen, -0.1_kind_phys*rhos0j), -0.9_kind_phys*dp0(k + 1)/g/dt)
               thlu_emf(k) = thl0(k + 1)
               qtu_emf(k) = qt0(k + 1)
@@ -3975,7 +3977,7 @@ contains
           qiten(k) = qiten(k) - qsten(k)
           qvten(k) = qvten(k) + evprain + evpsnow
           qtten(k) = qlten(k) + qiten(k) + qvten(k)
-          if ((qv0(k) + qvten(k)*dt) < qmin(1) .or. &
+          if ((qv0(k) + qvten(k)*dt) < qmin(ixq) .or. &
               (ql0(k) + qlten(k)*dt) < qmin(ixcldliq) .or. &
               (qi0(k) + qiten(k)*dt) < qmin(ixcldice)) then
             limit_negcon(i) = 1._kind_phys
@@ -4059,7 +4061,7 @@ contains
         ql0_star(:mkx) = ql0(:mkx) + qlten(:mkx)*dt
         qi0_star(:mkx) = qi0(:mkx) + qiten(:mkx)*dt
         s0_star(:mkx) = s0(:mkx) + sten(:mkx)*dt
-        call positive_moisture_single(xlv, xls, mkx, dt, qmin(1), qmin(ixcldliq), qmin(ixcldice), &
+        call positive_moisture_single(xlv, xls, mkx, dt, qmin(ixq), qmin(ixcldliq), qmin(ixcldice), &
                                       dp0, qv0_star, ql0_star, qi0_star, s0_star, qvten, qlten, qiten, sten)
         qtten(:mkx) = qvten(:mkx) + qlten(:mkx) + qiten(:mkx)
         slten(:mkx) = sten(:mkx) - xlv*qlten(:mkx) - xls*qiten(:mkx)
@@ -4079,6 +4081,7 @@ contains
           end if
 
           call const_props(m)%is_wet(const_is_wet, errflg, errmsg)
+          if (errflg /= 0) return
 
           trmin = qmin(m)
           trflx_d(0:mkx) = 0._kind_phys
