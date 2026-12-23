@@ -161,6 +161,12 @@
   type = integer
   dimensions = ()
   intent = in
+[ nlayp ]
+  standard_name = number_of_vertical_interfaces_in_RRTMGP
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
 [ pverp ]
   standard_name = vertical_interface_dimension
   units = count
@@ -239,84 +245,91 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent, number_of_vertical_interfaces_in_RRTMGP)
   intent = out
+# allocatable: sized by a run-phase dimension, so this scheme allocates it (the suite cannot size it at init).
 [ t_day ]
   standard_name = air_temperature_for_daytime_columns_for_RRTMGP
   units = K
   type = real | kind = kind_phys
   dimensions = (daytime_columns_dimension, number_of_vertical_layers_in_RRTMGP)
+  allocatable = True
   intent = out
 [ pmid_day ]
   standard_name = air_pressure_for_daytime_columns_for_RRTMGP
   units = Pa
   type = real | kind = kind_phys
   dimensions = (daytime_columns_dimension, number_of_vertical_layers_in_RRTMGP)
+  allocatable = True
   intent = out
 [ pint_day ]
   standard_name = air_pressure_at_interface_for_daytime_columns_for_RRTMGP
   units = Pa
   type = real | kind = kind_phys
   dimensions = (daytime_columns_dimension, number_of_vertical_interfaces_in_RRTMGP)
+  allocatable = True
   intent = out
 [ coszrs_day ]
   standard_name = cosine_of_solar_zenith_angle_for_daytime_columns_on_radiation_timestep
   units = rad
   type = real | kind = kind_phys
   dimensions = (daytime_columns_dimension)
+  allocatable = True
   intent = out
 [ alb_dir ]
   standard_name = albedo_direct_at_surface
   units = fraction
   type = real | kind = kind_phys
   dimensions = (number_of_bands_for_shortwave_radiation,daytime_columns_dimension)
+  allocatable = True
   intent = out
 [ alb_dif ]
   standard_name = albedo_diffused_at_surface
   units = fraction
   type = real | kind = kind_phys
   dimensions = (number_of_bands_for_shortwave_radiation,daytime_columns_dimension)
+  allocatable = True
   intent = out
 [ gas_concs_lw ]
   standard_name = longwave_gas_volume_mixing_ratios_object_for_RRTMGP
   units = none
   type = ty_gas_concs_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ aer_lw ]
   standard_name = longwave_aerosol_optical_properties_object_for_RRTMGP
   units = none
   type = ty_optical_props_1scl_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ atm_optics_lw ]
   standard_name = longwave_atmosphere_optical_properties_object_for_RRTMGP
   units = none
   type = ty_optical_props_1scl_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ sources_lw ]
   standard_name = longwave_planck_sources_object_for_RRTMGP
   units = none
   type = ty_source_func_lw_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ aer_sw ]
   standard_name = shortwave_aerosol_optical_properties_object_for_RRTMGP
   units = none
   type = ty_optical_props_2str_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ atm_optics_sw ]
   standard_name = shortwave_atmosphere_optical_properties_object_for_RRTMGP
   units = none
   type = ty_optical_props_2str_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ gas_concs_sw ]
   standard_name = shortwave_gas_volume_mixing_ratios_object_for_RRTMGP
   units = none
   type = ty_gas_concs_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ errmsg ]
   standard_name = ccpp_error_message
   long_name = Error message for error handling in CCPP

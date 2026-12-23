@@ -45,6 +45,9 @@
     <scheme>cldfra_xu_randall_diagnostics</scheme>
 
     <!-- Begin section RRTMGP radiation scheme -->
+
+    <!-- Declare RRTMGP DDT variables (needed for GPU runs) -->
+    <scheme>rrtmgp_objects_init</scheme>
     <scheme>rrtmgp_pre</scheme>
 
     <scheme>aerosol_optics</scheme>

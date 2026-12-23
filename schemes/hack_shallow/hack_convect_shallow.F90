@@ -234,7 +234,7 @@ contains
     real(kind_phys), intent(out)    :: icwmr(:,:)         ! shallow convection in-cloud water mixing ratio [kg kg-1]
     real(kind_phys), intent(out)    :: rliq_sh(:)         ! vertically-integrated shallow reserved cloud condensate [m s-1]
 
-    character(len=64),  intent(out) :: scheme_name        ! scheme name
+    character(len=*),   intent(out) :: scheme_name        ! scheme name
     real(kind_phys), intent(out)    :: flx_cnd(:)         ! net_liquid_and_lwe_ice_fluxes_through_top_and_bottom_of_atmosphere_column [m s-1] for check_energy_chng
 
     character(len=512), intent(out) :: errmsg
