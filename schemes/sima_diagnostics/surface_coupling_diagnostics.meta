@@ -1,9 +1,9 @@
 [ccpp-table-properties]
-  name = surface_coupling_diagnostics
+  name = surface_coupling_precip_diagnostics
   type = scheme
 
 [ccpp-arg-table]
-  name  = surface_coupling_diagnostics_init
+  name  = surface_coupling_precip_diagnostics_init
   type  = scheme
 [ errmsg ]
   standard_name = ccpp_error_message
@@ -19,7 +19,7 @@
   intent = out
 
 [ccpp-arg-table]
-  name  = surface_coupling_diagnostics_run
+  name  = surface_coupling_precip_diagnostics_run
   type  = scheme
 [ ncol ]
   standard_name = horizontal_loop_extent
@@ -63,6 +63,49 @@
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-table-properties]
+  name = surface_coupling_import_diagnostics
+  type = scheme
+  dependencies = ../../to_be_ccppized/wv_saturation.F90
+
+[ccpp-arg-table]
+  name  = surface_coupling_import_diagnostics_init
+  type  = scheme
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-arg-table]
+  name  = surface_coupling_import_diagnostics_run
+  type  = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
 [ shf ]
   standard_name = surface_upward_sensible_heat_flux_from_coupler
   units = W m-2
@@ -90,6 +133,54 @@
 [ wsy ]
   standard_name = surface_northward_wind_stress_from_coupler
   units = N m-2
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ts ]
+  standard_name = blackbody_temperature_at_surface_from_coupler
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ tref ]
+  standard_name = air_temperature_at_2m_from_coupler
+  units = K
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ qref ]
+  standard_name = water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_at_2m_from_coupler
+  units = kg kg-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ps ]
+  standard_name = surface_air_pressure
+  units = Pa
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ u10 ]
+  standard_name = wind_speed_at_10m_from_coupler
+  units = m s-1
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ landfrac ]
+  standard_name = land_area_fraction_from_coupler
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ ocnfrac ]
+  standard_name = ocean_area_fraction_from_coupler
+  units = fraction
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent)
+  intent = in
+[ icefrac ]
+  standard_name = sea_ice_area_fraction_from_coupler
+  units = fraction
   type = real | kind = kind_phys
   dimensions = (horizontal_loop_extent)
   intent = in

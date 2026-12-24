@@ -201,8 +201,9 @@
     <scheme>apply_heating_rate</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- State diagnostics -->
+    <!-- State and state-derived diagnostics -->
     <scheme>sima_state_diagnostics</scheme>
+    <scheme>sima_derived_diagnostics</scheme>
 
     <!--
       Cloud water inputs for radiation
@@ -272,10 +273,14 @@
          of the "before_coupler" group. -->
     <scheme>calc_dry_air_ideal_gas_density</scheme>
     <scheme>set_surface_coupling_vars</scheme>
+    <scheme>surface_coupling_precip_diagnostics</scheme>
 
   </group>
 
   <group name="physics_after_coupler">
+
+    <!-- Surface diagnostics received from the coupler -->
+    <scheme>surface_coupling_import_diagnostics</scheme>
 
     <!--
       Chemistry and aerosols
