@@ -119,6 +119,10 @@
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
 
+    <!-- Save the previous-timestep convective cloud fraction for the
+         macrophysics before convective_cloud_cover recomputes it -->
+    <scheme>park_macrophysics_save_concld</scheme>
+
     <!-- Cloud fractions from the post-detrain state -->
     <scheme>convective_cloud_cover</scheme>
     <scheme>convective_cloud_cover_diagnostics</scheme>
@@ -187,6 +191,9 @@
     <scheme>micro_pumas_ccpp</scheme>
     <!-- Convert variables from PUMAS grid to host grid -->
     <scheme>micro_pumas_ccpp_dimensions_post</scheme>
+    <!-- Save this step's microphysical tendencies (CAM's CC_* pbuf fields)
+         for the next timestep's macrophysics, before they are consumed -->
+    <scheme>park_macrophysics_save_microphysics_forcings</scheme>
     <!-- Apply tendencies -->
     <scheme>apply_constituent_tendencies</scheme>
     <scheme>clamp_number_concentrations</scheme>
