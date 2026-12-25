@@ -6,13 +6,6 @@
    - Energy checker: CAM balances det_s / det_ice (detrained ice freezing energy and
      water) and the macrophysics heating against the energy budget. A check_energy_chng
      -style interstitial is likely needed around the detrain and macro steps. Deferred.
-   - do_cldice / do_cldliq guard (macrop_driver.F90:1037-1055): CAM endruns if the
-     macro run produced nonzero ice/liquid tendencies while the corresponding flag is
-     off. Pure guard (no state change), so b4b-neutral; wire as an interstitial later.
-     NOTE: with the NUMLIQ operator-split, park_macrophysics_run's ncten output is now the
-     COMBINED detrain+macro number tendency, so a future do_cldliq guard on ncten would test
-     the combined value rather than the macro-only one. Abort domain only (no answer impact;
-     never fires at do_cldliq=.true.).
   Assisted-by: claude-opus:4.8[1m], claude-opus:4.6[1m]
   6/16/26 6/30/26 hplin
 -->

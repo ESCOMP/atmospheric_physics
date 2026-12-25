@@ -17,35 +17,6 @@ module park_macrophysics
   public :: park_macrophysics_init
   public :: park_macrophysics_run
 
-  ! ------------------------------------------------------------------------------- !
-  ! Parameter used for selecting generalized critical RH for liquid and ice stratus !
-  ! ------------------------------------------------------------------------------- !
-
-  integer         :: i_rhminl    ! This is for liquid stratus fraction.
-  ! If 0 : Original fixed critical RH from the namelist.
-  ! If 1 : Add convective detrainment effect on the above '0' option.
-  !        In this case, 'tau_detw' [s] should be specified below.
-  ! If 2 : Use fully scale-adaptive method.
-  !        In this case, 'tau_detw' [s] and 'c_aniso' [no unit] should
-  !        be specified below.
-
-  integer         :: i_rhmini    ! This is for ice stratus fraction.
-  ! If 0 : Original fixed critical RH from the namelist.
-  ! If 1 : Add convective detrainment effect on the above '0' option.
-  !        In this case, 'tau_deti' [s] should be specified below.
-  ! If 2 : Use fully scale-adaptive method.
-  !        In this case, 'tau_deti' [s] and 'c_aniso' [no unit] should
-  !        be specified below.
-  ! Note that 'micro_mg_cam' is using below 'rhmini_const', regardless
-  ! of 'i_rhmini'.  This connection should be built in future.
-
-  ! Dissipation time scale of convective liquid condensate detrained into the clear portion. [hr]. 0.5-3 hr is possible.
-  real(kind_phys), parameter :: tau_detw = 100._kind_phys
-  ! Dissipation time scale of convective ice condensate detrained into the clear portion. [hr]. 0.5-3 hr is possible.
-  real(kind_phys), parameter :: tau_deti = 1._kind_phys
-  ! Inverse of anisotropic factor of PBL turbulence
-  real(kind_phys), parameter :: c_aniso = 1._kind_phys
-
   ! ----------------------------- !
   ! Parameters for Liquid Stratus !
   ! ----------------------------- !
@@ -70,26 +41,24 @@ module park_macrophysics
   ! Module-level iulog for logging
   integer         :: iulog
 
-  ! Module-level physical constants (set at the start of park_macrophysics_run)
+  ! Module-level physical constants (set in park_macrophysics_init)
   real(kind_phys) :: latvap
   real(kind_phys) :: cpair
   real(kind_phys) :: latice
-
-  ! Module-level top_lev (set at the start of park_macrophysics_run)
-  integer         :: top_lev_mod
 
 contains
 
   ! Initialize constants for the liquid stratiform macrophysics
 !> \section arg_table_park_macrophysics_init Argument Table
 !! \htmlinclude park_macrophysics_init.html
-  subroutine park_macrophysics_init(rhminl_opt_in, rhmini_opt_in, &
+  subroutine park_macrophysics_init(cpair_in, latvap_in, latice_in, &
                                     rhminl_in, rhminl_adj_land_in, rhminh_in, rhmini_in, rhmaxi_in, &
                                     premit_in, premib_in, &
                                     iulog_in, masterproc_in, errmsg, errflg)
 
-    integer,         intent(in) :: rhminl_opt_in          ! Method for liquid stratus critical RH (see i_rhminl) [flag]
-    integer,         intent(in) :: rhmini_opt_in          ! Method for ice stratus critical RH (see i_rhmini) [flag]
+    real(kind_phys), intent(in) :: cpair_in               ! Specific heat of dry air at constant pressure [J kg-1 K-1]
+    real(kind_phys), intent(in) :: latvap_in              ! Latent heat of vaporization [J kg-1]
+    real(kind_phys), intent(in) :: latice_in              ! Latent heat of fusion [J kg-1]
     real(kind_phys), intent(in) :: rhminl_in              ! Critical RH for low-level liquid stratus [1]
     real(kind_phys), intent(in) :: rhminl_adj_land_in     ! Reduction of rhminl over snowfree land [1]
     real(kind_phys), intent(in) :: rhminh_in              ! Critical RH for high-level liquid stratus [1]
@@ -105,8 +74,9 @@ contains
     errmsg = ''
     errflg = 0
 
-    i_rhminl = rhminl_opt_in
-    i_rhmini = rhmini_opt_in
+    cpair = cpair_in
+    latvap = latvap_in
+    latice = latice_in
 
     rhminl_const = rhminl_in
     rhminl_adj_land_const = rhminl_adj_land_in
@@ -127,8 +97,6 @@ contains
       write (iulog, *) '  rhmaxi          = ', rhmaxi_const
       write (iulog, *) '  premit          = ', premit
       write (iulog, *) '  premib          = ', premib
-      write (iulog, *) '  i_rhminl        = ', i_rhminl
-      write (iulog, *) '  i_rhmini        = ', i_rhmini
     end if
 
   end subroutine park_macrophysics_init
@@ -150,7 +118,6 @@ contains
   subroutine park_macrophysics_run( &
     ncol, pver, top_lev, nstep, &
     dtime, &
-    cpair_in, latvap_in, latice_in, &
     qmin, &
     t, q_wv, cldliq, cldice, numliq, numice, &
     pmid, pdel, &
@@ -160,7 +127,7 @@ contains
     numliq_tend_detrain, &
     concld_old, concld, &
     landfrac, snowh, &
-    do_cldice, &
+    do_cldice, do_cldliq, &
     tlat, qvlat, qcten, qiten, ncten, niten, nlwat_bfb, &
     cmeliq, qvadj, qladj, qiadj, qllim, qilim, &
     cld, alst, aist, qlst, qist, ast, &
@@ -173,11 +140,6 @@ contains
     integer,                           intent(in)    :: top_lev
     integer,                           intent(in)    :: nstep
     real(kind_phys),                   intent(in)    :: dtime              ! Physics timestep [s]
-    ! Specific heat of dry air at constant pressure [J kg-1 K-1]
-    real(kind_phys),                   intent(in)    :: cpair_in
-    real(kind_phys),                   intent(in)    :: latvap_in          ! Latent heat of vaporization [J kg-1]
-    real(kind_phys),                   intent(in)    :: latice_in          ! Latent heat of fusion [J kg-1]
-
     real(kind_phys),                   intent(in)    :: qmin(:)            ! Minimum constituent mixing ratios [kg kg-1]
 
     real(kind_phys),                   intent(in)    :: t(:, :)            ! Temperature [K]
@@ -227,6 +189,8 @@ contains
     real(kind_phys),                   intent(in)    :: snowh(:)           ! Snow depth over land [m]
     ! If .true., compute prognostic cloud ice tendencies [flag]
     logical,                           intent(in)    :: do_cldice
+    ! If .true., the macrophysics prognoses cloud liquid; .false. is checked but not supported [flag]
+    logical,                           intent(in)    :: do_cldliq
 
     ! Output variables
     ! Macrophysical energy (latent heating) tendency [J kg-1 s-1]
@@ -502,12 +466,6 @@ contains
     errflg = 0
     scheme_name = 'park_macrophysics'
 
-    ! Set module-level physical constants from arguments
-    cpair = cpair_in
-    latvap = latvap_in
-    latice = latice_in
-    top_lev_mod = top_lev
-
     ! --------------------------------------------------------
     ! Get constituent indices via CCPP constituent properties
     ! --------------------------------------------------------
@@ -522,6 +480,7 @@ contains
     if(ixcldliq < 0 .or. ixcldice < 0 .or. ixq < 0) then
       errflg = 1
       errmsg = 'Park macrophysics requires cloud liquid, cloud ice, and water vapor.'
+      return
     end if
 
     ! ----------------------------------------
@@ -831,7 +790,7 @@ contains
     qmin2(:ncol, :) = qmin(ixcldliq)
     qmin3(:ncol, :) = qmin(ixcldice)
 
-    call positive_moisture(ncol, dtime, qmin1, qmin2, qmin3, pdel, &
+    call positive_moisture(ncol, top_lev, dtime, qmin1, qmin2, qmin3, pdel, &
                            qv1, ql1, qi1, T1, qvten_pwi1, qlten_pwi1, &
                            qiten_pwi1, Tten_pwi1, do_cldice)
 
@@ -868,7 +827,9 @@ contains
                                 landfrac, snowh, &
                                 rhmaxi_arr(:, k), rhmini_arr(:, k), rhminl_arr(:, k), rhminl_adj_land_arr(:, k), rhminh_arr(:, k), &
                                 T_0(:, k), qv_0(:, k), ql_0(:, k), qi_0(:, k), &
-                                al_st_0(:, k), ai_st_0(:, k), ql_st_0(:, k), qi_st_0(:, k))
+                                al_st_0(:, k), ai_st_0(:, k), ql_st_0(:, k), qi_st_0(:, k), &
+                                errmsg, errflg)
+      if (errflg /= 0) return
       a_st_0(:ncol, k) = max(al_st_0(:ncol, k), ai_st_0(:ncol, k))
       QQw1(:ncol, k) = (ql_0(:ncol, k) - ql1(:ncol, k))/dtime
       QQi1(:ncol, k) = (qi_0(:ncol, k) - qi1(:ncol, k))/dtime
@@ -911,7 +872,7 @@ contains
     nl_05(:ncol, top_lev:) = max(0._kind_phys, nl_0(:ncol, top_lev:) + (nltend(:ncol, top_lev:) + CC_nl_loc(:ncol, top_lev:))*dtime)
     ni_05(:ncol, top_lev:) = max(0._kind_phys, ni_0(:ncol, top_lev:) + (nitend(:ncol, top_lev:) + CC_ni_loc(:ncol, top_lev:))*dtime)
 
-    call positive_moisture(ncol, dtime, qmin1, qmin2, qmin3, pdel, &
+    call positive_moisture(ncol, top_lev, dtime, qmin1, qmin2, qmin3, pdel, &
                            qv_05, ql_05, qi_05, T_05, A_qv_adj, &
                            A_ql_adj, A_qi_adj, A_T_adj, do_cldice)
 
@@ -1043,7 +1004,8 @@ contains
           aa(2, 2) = (latvap/cpair)*betast*cc*ql_st(i, k)
           bb(1, 1) = alpha*dqtdt - beta*dTcdt - gammai*dqidt - GG*al_st_nc(i, k)*dacudt(i, k) + F_nc(i, k)
           bb(2, 1) = alpha*dqtstldt - betast*(dTcdt + ((latvap + latice)/cpair)*dqidt)
-          call gaussj(aa(1:2, 1:2), 2, 2, bb(1:2, 1), 1, 1)
+          call gaussj(aa(1:2, 1:2), 2, 2, bb(1:2, 1), 1, 1, errmsg, errflg)
+          if (errflg /= 0) return
           dqlstdt = bb(1, 1)
           dalstdt = bb(2, 1)
           QQ(i, k) = al_st(i, k)*dqlstdt + cc*ql_st(i, k)*dalstdt - (lmitend(i, k) + A_ql_adj(i, k) + CC_ql_loc(i, k))
@@ -1162,7 +1124,7 @@ contains
       nl_dprime(:ncol, top_lev:) = nl_prime0(:ncol, top_lev:)
       ni_dprime(:ncol, top_lev:) = ni_prime0(:ncol, top_lev:)
 
-      call positive_moisture(ncol, dtime, qmin1, qmin2, qmin3, pdel, &
+      call positive_moisture(ncol, top_lev, dtime, qmin1, qmin2, qmin3, pdel, &
                              qv_dprime, ql_dprime, qi_dprime, T_dprime, &
                              qvten_pwi2, qlten_pwi2, qiten_pwi2, Tten_pwi2, do_cldice)
 
@@ -1209,7 +1171,9 @@ contains
                                   landfrac, snowh, &
                                 rhmaxi_arr(:, k), rhmini_arr(:, k), rhminl_arr(:, k), rhminl_adj_land_arr(:, k), rhminh_arr(:, k), &
                                   T_star(:, k), qv_star(:, k), ql_star(:, k), qi_star(:, k), &
-                                  alst(:, k), aist(:, k), qlst(:, k), qist(:, k))
+                                  alst(:, k), aist(:, k), qlst(:, k), qist(:, k), &
+                                  errmsg, errflg)
+        if (errflg /= 0) return
         a_st_star(:ncol, k) = max(alst(:ncol, k), aist(:ncol, k))
         QQw2(:ncol, k) = (ql_star(:ncol, k) - ql_dprime(:ncol, k))/dtime
         QQi2(:ncol, k) = (qi_star(:ncol, k) - qi_dprime(:ncol, k))/dtime
@@ -1331,6 +1295,24 @@ contains
     nlwat_bfb(:ncol, top_lev:) = min(1.e10_kind_phys, max(1.e-12_kind_phys, &
          nc(:ncol, top_lev:) + ncten(:ncol, top_lev:) * dtime))
 
+    ! Check that the macrophysics respects the flag that controls whether it prognoses cloud liquid.
+    ! Nothing above honors do_cldliq = .false., so any liquid tendency is a configuration error.
+    ! This must test the macro-only ncten, i.e. evaluated before the combine below.
+    if (.not. do_cldliq) then
+      if (any(qcten(:ncol, top_lev:pver) /= 0._kind_phys)) then
+        errflg = 1
+        errmsg = 'park_macrophysics_run: configured not to prognose cloud liquid, '// &
+                 'but the macrophysics has liquid mass tendencies.'
+        return
+      end if
+      if (any(ncten(:ncol, top_lev:pver) /= 0._kind_phys)) then
+        errflg = 1
+        errmsg = 'park_macrophysics_run: configured not to prognose cloud liquid, '// &
+                 'but the macrophysics has liquid number tendencies.'
+        return
+      end if
+    end if
+
     ! Combine the detrainment and macrophysics number tendencies into the single tendency
     ! that is applied to the pre-detrainment prognostic. Summing the two near-canceling
     ! tendencies before applying preserves the small net that the sequential update loses
@@ -1417,7 +1399,8 @@ contains
                                   landfrac, snowh, &
                                   rhmaxi_in, rhmini_in, rhminl_in, rhminl_adj_land_in, rhminh_in, &
                                   T_out, qv_out, ql_out, qi_out, &
-                                  al_st_out, ai_st_out, ql_st_out, qi_st_out)
+                                  al_st_out, ai_st_out, ql_st_out, qi_st_out, &
+                                  errmsg, errflg)
 
     integer,         intent(in)  :: ncol
     integer,         intent(in)  :: k                     ! Layer index
@@ -1454,6 +1437,9 @@ contains
     real(kind_phys), intent(out) :: ai_st_out(:)          ! Ice stratus fraction
     real(kind_phys), intent(out) :: ql_st_out(:)          ! In-stratus LWC [kg kg-1]
     real(kind_phys), intent(out) :: qi_st_out(:)          ! In-stratus IWC [kg kg-1]
+
+    character(len=*), intent(out) :: errmsg
+    integer,          intent(out) :: errflg
 
     ! Local variables
 
@@ -1514,6 +1500,9 @@ contains
     real(kind_phys) :: rhminl
     real(kind_phys) :: rhminl_adj_land
     real(kind_phys) :: rhminh
+
+    errmsg = ''
+    errflg = 0
 
     ! ---------------- !
     ! Main Computation !
@@ -1737,6 +1726,8 @@ contains
             ! This case should not happen. Issue error message !
             ! ------------------------------------------------ !
             write (iulog, *) 'Impossible case1 in instratus_condensate'
+            errflg = 1
+            write (errmsg, '(a,i0,a,i0)') 'instratus_condensate: impossible case 1 at column ', i, ', layer ', k
             return
           end if
           ! ------------------------------------------------ !
@@ -1746,6 +1737,8 @@ contains
           write (iulog, *) 'Impossible case2 in instratus_condensate'
           write (iulog, *) al0_st, a_sc, a_dc
           write (iulog, *) 1000*ql0_nc, 1000*(ql0 + qi0)
+          errflg = 1
+          write (errmsg, '(a,i0,a,i0)') 'instratus_condensate: impossible case 2 at column ', i, ', layer ', k
           return
         end if
       end if
@@ -2159,10 +2152,11 @@ contains
   ! Note that (qv,ql,qi,t,s) are final state variables after applying corresponding
   ! input tendencies.
   ! Be careful the order of k : '1': top layer, 'pver' : near-surface layer
-  subroutine positive_moisture(ncol, dt, qvmin, qlmin, qimin, dp, &
+  subroutine positive_moisture(ncol, top_lev, dt, qvmin, qlmin, qimin, dp, &
                                qv, ql, qi, t, qvten, &
                                qlten, qiten, tten, do_cldice)
     integer,         intent(in)    :: ncol
+    integer,         intent(in)    :: top_lev
     real(kind_phys), intent(in)    :: dt
     real(kind_phys), intent(in)    :: dp(:, :), qvmin(:, :), qlmin(:, :), qimin(:, :)
     real(kind_phys), intent(inout) :: qv(:, :), ql(:, :), qi(:, :), t(:, :)
@@ -2182,14 +2176,14 @@ contains
 
     column_loop: do i = 1, ncol
       needs_fix = .false.
-      scan_loop: do k = top_lev_mod, pver_loc
+      scan_loop: do k = top_lev, pver_loc
         if (qv(i, k) < qvmin(i, k) .or. ql(i, k) < qlmin(i, k) .or. qi(i, k) < qimin(i, k)) then
           needs_fix = .true.
           exit scan_loop
         end if
       end do scan_loop
       if (.not. needs_fix) cycle column_loop
-      do k = top_lev_mod, pver_loc    ! From the top to the 1st (lowest) layer from the surface
+      do k = top_lev, pver_loc    ! From the top to the 1st (lowest) layer from the surface
         dql = max(0._kind_phys, 1._kind_phys*qlmin(i, k) - ql(i, k))
 
         if (do_cldice) then
@@ -2222,12 +2216,12 @@ contains
       ! preserves column moisture.
       if (dqv > 1.e-20_kind_phys) then
         sum = 0._kind_phys
-        do k = top_lev_mod, pver_loc
+        do k = top_lev, pver_loc
           if (qv(i, k) > 2._kind_phys*qvmin(i, k)) sum = sum + qv(i, k)*dp(i, k)
         end do
         aa = dqv*dp(i, pver_loc)/max(1.e-20_kind_phys, sum)
         if (aa < 0.5_kind_phys) then
-          do k = top_lev_mod, pver_loc
+          do k = top_lev, pver_loc
             if (qv(i, k) > 2._kind_phys*qvmin(i, k)) then
               dum = aa*qv(i, k)
               qv(i, k) = qv(i, k) - dum
@@ -2242,14 +2236,19 @@ contains
 
   end subroutine positive_moisture
 
-  subroutine gaussj(a, n, np, b, m, mp)
+  subroutine gaussj(a, n, np, b, m, mp, errmsg, errflg)
     integer, intent(in) :: m, mp, n, np
     real(kind_phys), intent(inout) :: a(np, np), b(np, mp)
+    character(len=*), intent(out) :: errmsg
+    integer,          intent(out) :: errflg
     INTEGER :: NMAX
     real(kind_phys) :: aa(np, np), bb(np, mp)
     PARAMETER(NMAX=50)
     INTEGER :: i, icol, irow, j, k, l, ll, ii, jj, indxc(NMAX), indxr(NMAX), ipiv(NMAX)
     real(kind_phys) :: big, dum, pivinv
+
+    errmsg = ''
+    errflg = 0
 
     aa(:, :) = a(:, :)
     bb(:, :) = b(:, :)
@@ -2275,6 +2274,8 @@ contains
                   write (iulog, *) ii, jj, aa(ii, jj), bb(ii, 1)
                 end do
               end do
+              errflg = 1
+              errmsg = 'gaussj: singular matrix (repeated pivot) in Park macrophysics'
               return
             end if
           end do
@@ -2302,6 +2303,8 @@ contains
             write (iulog, *) ii, jj, aa(ii, jj), bb(ii, 1)
           end do
         end do
+        errflg = 1
+        errmsg = 'gaussj: singular matrix (zero pivot) in Park macrophysics'
         return
       end if
       pivinv = 1._kind_phys/a(icol, icol)

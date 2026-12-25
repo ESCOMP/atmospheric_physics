@@ -99,10 +99,9 @@
     <standard_name>do_prognostic_cloud_liquid_for_park_macrophysics_tbd</standard_name>
     <units>flag</units>
     <desc>
-      If .true., the Park macrophysics prognoses cloud liquid (cloud liquid and
-      liquid number tendencies are retained).  If .false., the scheme's
-      cloud-liquid and liquid-number tendencies are zeroed before being applied.
-      Default: TRUE
+      Switch to control whether Park macrophysics should prognose
+      cloud liquid (cldliq).
+      Default: .true.
     </desc>
     <values>
       <value>.true.</value>
@@ -123,44 +122,6 @@
     </desc>
     <values>
       <value>.true.</value>
-    </values>
-  </entry>
-  <entry id="macro_park_rhminl_opt">
-    <type>integer</type>
-    <category>park_macrophysics</category>
-    <group>macro_park_nl</group>
-    <standard_name>control_for_liquid_stratus_critical_relative_humidity_for_park_macrophysics_tbd</standard_name>
-    <units>1</units>
-    <valid_values>0,1,2</valid_values>
-    <desc>
-      Method for selecting the generalized critical relative humidity used for
-      liquid stratus fraction.
-      0: original fixed critical RH from the namelist;
-      1: add convective-detrainment effect to option 0;
-      2: fully scale-adaptive method.
-      Default: 0
-    </desc>
-    <values>
-      <value>0</value>
-    </values>
-  </entry>
-  <entry id="macro_park_rhmini_opt">
-    <type>integer</type>
-    <category>park_macrophysics</category>
-    <group>macro_park_nl</group>
-    <standard_name>control_for_ice_stratus_critical_relative_humidity_for_park_macrophysics_tbd</standard_name>
-    <units>1</units>
-    <valid_values>0,1,2</valid_values>
-    <desc>
-      Method for selecting the generalized critical relative humidity used for
-      ice stratus fraction.
-      0 : original fixed critical RH from the namelist;
-      1 : add convective-detrainment effect to option 0;
-      2 : fully scale-adaptive method.
-      Default: 0
-    </desc>
-    <values>
-      <value>0</value>
     </values>
   </entry>
 </entry_id_pg>
