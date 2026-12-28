@@ -692,6 +692,8 @@ contains
     qvadj(:ncol, :) = 0._kind_phys
     qladj(:ncol, :) = 0._kind_phys
     qiadj(:ncol, :) = 0._kind_phys
+    qllim(:ncol, :) = 0._kind_phys
+    qilim(:ncol, :) = 0._kind_phys
 
     ! Adjustment tendency in association with 'instratus_condensate'
     QQw1(:ncol, :) = 0._kind_phys
@@ -1348,17 +1350,14 @@ contains
     nl_inout(:ncol, top_lev:) = nl_star(:ncol, top_lev:)
     ni_inout(:ncol, top_lev:) = ni_star(:ncol, top_lev:)
 
-    ! --------------------------------------------------------- !
-    ! Section 3: Update equilibrium state storage and compute   !
-    ! ast from alst and aist                                    !
-    ! --------------------------------------------------------- !
+    ! ------------------------------------- !
+    ! Section 3: Compute ast from alst and  !
+    ! aist                                  !
+    ! ------------------------------------- !
 
-    tcwat(:ncol, top_lev:pver) = T_star(:ncol, top_lev:pver)
-    qcwat(:ncol, top_lev:pver) = qv_star(:ncol, top_lev:pver)
-    lcwat(:ncol, top_lev:pver) = ql_star(:ncol, top_lev:pver) + qi_star(:ncol, top_lev:pver)
-    iccwat(:ncol, top_lev:pver) = qi_star(:ncol, top_lev:pver)
-    nlwat(:ncol, top_lev:pver) = nl_star(:ncol, top_lev:pver)
-    niwat(:ncol, top_lev:pver) = ni_star(:ncol, top_lev:pver)
+    ! The equilibrium reference state (tcwat, qcwat, lcwat, iccwat, nlwat, niwat) is not saved here.
+    ! CAM saves it from the state after the macrophysics tendencies are applied, which this scheme cannot see.
+    ! park_macrophysics_save_qtlcwat must therefore run after the tendency updaters in every suite using this scheme.
 
     ! Compute net stratus fraction using maximum over-lapping assumption
     ast(:ncol, :top_lev - 1) = 0._kind_phys
@@ -2258,6 +2257,8 @@ contains
     end do
     elimination_loop: do i = 1, n
       big = 0._kind_phys
+      irow = 0
+      icol = 0
       do j = 1, n
         if (ipiv(j) /= 1) then
           do k = 1, n
@@ -2281,6 +2282,13 @@ contains
           end do
         end if
       end do
+      ! No entry passes the pivot comparison when all remaining unpivoted entries are NaN.
+      ! Return an error instead of indexing with an unset pivot.
+      if (icol == 0) then
+        errflg = 1
+        errmsg = 'gaussj: no pivot found (non-finite matrix) in Park macrophysics'
+        return
+      end if
       ipiv(icol) = ipiv(icol) + 1
       if (irow /= icol) then
         do l = 1, n

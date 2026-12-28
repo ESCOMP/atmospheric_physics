@@ -2,10 +2,10 @@
 <!--
   Park (CAM5) prognostic cloud macrophysics.
 
-  TODO:
-   - Energy checker: CAM balances det_s / det_ice (detrained ice freezing energy and
-     water) and the macrophysics heating against the energy budget. A check_energy_chng
-     -style interstitial is likely needed around the detrain and macro steps. Deferred.
+  Energy checker: CAM balances the reserved liquid, det_ice and det_s (detrained ice and its
+  freezing energy) against the energy budget after the macrophysics.
+  The cam5 suite does this with park_macrophysics_prepare_flux_for_check_energy and check_energy_chng.
+  They are left out here because CAM takes the "after" snapshot before its own check.
   Assisted-by: claude-opus:4.8[1m], claude-opus:4.6[1m]
   6/16/26 6/30/26 hplin
 -->
@@ -70,7 +70,8 @@
     <!-- Save equilibrium state for the next timestep -->
     <!-- tcwat=T, qcwat=qv, lcwat=qc+qi, iccwat=qi, nlwat=nc, niwat=ni
          from the post-update state (levels top_lev:pver only).
-         This is why the six *wat fields are inout in park_macrophysics_run. -->
+         This is the only writer of the six *wat fields after the first timestep;
+         park_macrophysics_run reads them and only initializes them on the first timestep. -->
     <scheme>park_macrophysics_save_qtlcwat</scheme>
 
   </group>

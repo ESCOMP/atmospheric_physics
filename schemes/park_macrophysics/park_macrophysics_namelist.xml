@@ -101,6 +101,9 @@
     <desc>
       Switch to control whether Park macrophysics should prognose
       cloud liquid (cldliq).
+      Only .true. is supported: as in CAM, the scheme has no code path that
+      skips cloud liquid, and .false. stops the run with an error as soon as
+      a liquid tendency is produced.
       Default: .true.
     </desc>
     <values>
