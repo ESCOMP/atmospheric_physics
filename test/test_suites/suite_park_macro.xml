@@ -2,10 +2,8 @@
 <!--
   Park (CAM5) prognostic cloud macrophysics.
 
-  Energy checker: CAM balances the reserved liquid, det_ice and det_s (detrained ice and its
-  freezing energy) against the energy budget after the macrophysics.
-  The cam5 suite does this with park_macrophysics_prepare_flux_for_check_energy and check_energy_chng.
-  They are left out here because CAM takes the "after" snapshot before its own check.
+  Energy check (park_macrophysics_prepare_flux_for_check_energy + check_energy_chng)
+  is omitted here because CAM takes the "after" snapshot before its own check.
   Assisted-by: claude-opus:4.8[1m], claude-opus:4.6[1m]
   6/16/26 6/30/26 hplin
 -->
@@ -15,27 +13,14 @@
     <scheme>to_be_ccppized_temporary</scheme>
     <scheme>set_cloud_fraction_top</scheme>
 
-    <!-- Initialize cloud fraction namelist (init phase only); provides the
-         cldfrc2m tunables read by the cloud-fraction and macrophysics inits. -->
+    <!-- Initialize cloud fraction namelist and two-moment tunables (init only) -->
     <scheme>cloud_fraction_options</scheme>
     <scheme>compute_cloud_fraction_two_moment</scheme>
 
-    <!-- Snapshot stub: CAM's UW shallow scheme (absent from this macro-only suite) sets
-         use_shfrc=.true. in its init. Init-phase only; shfrc data is read from the snapshot. -->
+    <!-- Set use_shfrc=.true. in place of UW shallow convection (init only) -->
     <scheme>park_macrophysics_set_use_shfrc</scheme>
 
-    <!-- Park macro 1: Detrainment of convective condensate -->
-    <!-- Detrain dlf/dlf2 into cloud liquid/ice; produce
-         the targeted-stratus detrainment forcings dlf_T/dlf_qv/dlf_ql/dlf_qi/dlf_nl/dlf_ni
-         consumed by park_macrophysics_run below.
-         NUMLIQ operator-split: the detrainment droplet-number tendency is deliberately NOT
-         applied here (park_macrophysics_detrain emits it under a dedicated standard name,
-         ..._due_to_park_macrophysics_detrainment, so apply_constituent_tendencies skips it).
-         The cloud-liquid number constituent therefore stays at its pre-detrainment value
-         through this apply; park_macrophysics_run sums the detrainment and macrophysics
-         number tendencies into a single combined tendency to avoid catastrophic cancellation
-         at cloud edges, and emits the collapsed sequential value (nlwat_bfb) for the NLWAT
-         save. All other detrained species (cldliq/cldice/NUMICE) are applied normally. -->
+    <!-- Park macro 1: detrainment of convective condensate (numliq tendency is combined in park_macrophysics) -->
     <scheme>park_macrophysics_detrain</scheme>
     <scheme>apply_constituent_tendencies</scheme>
     <scheme>clamp_number_concentrations</scheme>
@@ -43,22 +28,14 @@
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- Park macro interstitial: Computation of cloud fractions -->
-    <!-- The cloud-fraction schemes read the post-detrain
-         state, so they must follow the apply step above.
-         NOTE: concld_old (convective_cloud_area_fraction_on_previous_timestep) is set in CAM
-         (line 784) from the current concld before convective_cloud_cover updates it; in the
-         snapshot test it is expected to be provided as input. -->
+    <!-- Cloud fractions from post-detrain state (concld_old is read from the snapshot) -->
     <scheme>convective_cloud_cover</scheme>
     <scheme>convective_cloud_cover_diagnostics</scheme>
     <scheme>compute_cloud_fraction</scheme>
     <scheme>compute_cloud_fraction_diagnostics</scheme>
     <scheme>cloud_fraction_fice</scheme>
 
-    <!-- Park macro 2: Stratiform liquid/ice macrophysics (mmacro_pcond) -->
-    <!-- Computes advective tendencies from the
-         on-previous-timestep equilibrium state (tcwat/qcwat/lcwat/iccwat/nlwat/niwat),
-         then the macrophysical condensation/evaporation tendencies. -->
+    <!-- Park macro 2: stratiform liquid/ice macrophysics (mmacro_pcond) -->
     <scheme>park_macrophysics</scheme>
     <scheme>park_macrophysics_diagnostics</scheme>
     <scheme>apply_constituent_tendencies</scheme>
@@ -67,11 +44,7 @@
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- Save equilibrium state for the next timestep -->
-    <!-- tcwat=T, qcwat=qv, lcwat=qc+qi, iccwat=qi, nlwat=nc, niwat=ni
-         from the post-update state (levels top_lev:pver only).
-         This is the only writer of the six *wat fields after the first timestep;
-         park_macrophysics_run reads them and only initializes them on the first timestep. -->
+    <!-- Save post-update equilibrium state (*wat, levels top_lev:pver) for next timestep -->
     <scheme>park_macrophysics_save_qtlcwat</scheme>
 
   </group>

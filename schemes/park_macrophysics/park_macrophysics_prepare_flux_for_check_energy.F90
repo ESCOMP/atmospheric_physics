@@ -1,8 +1,5 @@
-! Prepare flux variables for the energy checker after the Park macrophysics block:
-! - detrainment of convective condensate
-! - stratiform liquid/ice macrophysics
-! Has to run after park_macrophysics_detrain, which provides the column integrals of the
-! detrained ice and its freezing energy, and before check_energy_chng.
+! Prepare energy-checker fluxes for the Park macrophysics block (detrainment + stratiform macro).
+! Must run after park_macrophysics_detrain and before check_energy_chng.
 module park_macrophysics_prepare_flux_for_check_energy
   implicit none
   private
@@ -39,18 +36,13 @@ contains
     errmsg = ''
     errflg = 0
 
-    ! Set scheme name for energy checking
     scheme_name = "park_macrophysics"
 
-    ! The reserved convective liquid enters the column through detrainment.
-    ! The convection schemes already counted it as water leaving the column.
+    ! Reserved convective liquid enters the column here (convection counted it as leaving).
     flx_cnd(:ncol) = -1._kind_phys*rliq(:ncol)
 
-    ! Part of the reserved liquid is detrained as ice.
-    ! The checker assumes the condensate flux is liquid, so the detrained ice is passed as an ice flux.
+    ! Detrained ice (already negative into column) and its freezing heat flux.
     flx_ice(:ncol) = det_ice(:ncol)
-
-    ! The heat released by freezing the detrained ice is passed as a heat flux.
     flx_sen(:ncol) = det_s(:ncol)
 
   end subroutine park_macrophysics_prepare_flux_for_check_energy_run

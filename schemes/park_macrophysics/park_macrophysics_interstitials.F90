@@ -1,7 +1,5 @@
-! Host-side interstitials for the Park (CAM5) cloud macrophysics.
-! These reproduce the parts of CAM's macrop_driver_tend that are not part of the
-! portable park_macrophysics scheme itself (the remaining "CAM interface").
-! They also save the microphysical forcings for the macrophysics, which CAM does in micro_pumas_cam.
+! Interstitials for Park (CAM5) cloud macrophysics: equilibrium state and cloud-fraction
+! persistence (from CAM macrop_driver_tend) and saved PUMAS forcings (from micro_pumas_cam).
 module park_macrophysics_interstitials
 
   implicit none
@@ -14,11 +12,8 @@ module park_macrophysics_interstitials
 
 contains
 
-  ! Snapshot-test stub for the macrophysics suite, which runs without a shallow
-  ! convection scheme. CAM's UW shallow scheme sets use_shfrc = .true. in its init
-  ! (convect_shallow.F90), telling convective_cloud_cover to take the shallow cloud
-  ! area fraction directly from the shfrc pbuf field. shfrc itself is read from the
-  ! snapshot; here we reproduce only the flag that the absent shallow scheme would set.
+  ! Test-suite stub setting use_shfrc = .true. (normally set by UW shallow convection)
+  ! so convective_cloud_cover reads shfrc from the snapshot.
 !> \section arg_table_park_macrophysics_set_use_shfrc_init Argument Table
 !! \htmlinclude park_macrophysics_set_use_shfrc_init.html
   subroutine park_macrophysics_set_use_shfrc_init(use_shfrc, errmsg, errflg)
@@ -35,10 +30,8 @@ contains
 
   end subroutine park_macrophysics_set_use_shfrc_init
 
-  ! Save the post-macrophysics equilibrium state for use as the "previous timestep"
-  ! reference state at the next step (CAM macrop_driver.F90).
-  ! Only levels top_lev:pver are updated, matching CAM; levels above top_lev retain
-  ! their incoming values (hence intent(inout) on the saved fields).
+  ! Save post-macrophysics equilibrium state (levels top_lev:pver only, matching CAM)
+  ! as the previous-timestep reference for the next step.
 !> \section arg_table_park_macrophysics_save_qtlcwat_run Argument Table
 !! \htmlinclude park_macrophysics_save_qtlcwat_run.html
   subroutine park_macrophysics_save_qtlcwat_run( &
@@ -82,20 +75,14 @@ contains
       qcwat(:ncol, k)  = q_wv(:ncol, k)
       lcwat(:ncol, k)  = cldliq(:ncol, k) + cldice(:ncol, k)
       iccwat(:ncol, k) = cldice(:ncol, k)
-      ! NLWAT is saved from the sequential (cancellation-collapsed) droplet number, not the
-      ! prognostic: CAM derives its equilibrium nlwat from the collapsed state_loc, so this
-      ! keeps the reference state bit-for-bit with CAM while the prognostic carries the
-      ! accurate combined-tendency value. See park_macrophysics_run / nlwat_bfb.
+      ! Save the CAM-equivalent sequential droplet number (see park_macrophysics_run).
       nlwat(:ncol, k)  = nlwat_bfb(:ncol, k)
       niwat(:ncol, k)  = numice(:ncol, k)
     end do
 
   end subroutine park_macrophysics_save_qtlcwat_run
 
-  ! Save the convective cloud fraction before convective_cloud_cover recomputes it,
-  ! so park_macrophysics sees the previous-timestep value.
-  ! CAM's macrop_driver makes the same copy (concld_old) from the CONCLD pbuf field before recomputing it.
-  ! The snapshot-driven macro-only suite reads this field from pbuf_CONCLD instead.
+  ! Save previous-timestep convective cloud fraction before convective_cloud_cover overwrites it.
 !> \section arg_table_park_macrophysics_save_concld_run Argument Table
 !! \htmlinclude park_macrophysics_save_concld_run.html
   subroutine park_macrophysics_save_concld_run( &
@@ -121,12 +108,8 @@ contains
 
   end subroutine park_macrophysics_save_concld_run
 
-  ! Save the PUMAS microphysical tendencies for the macrophysics at the next timestep.
-  ! These are CAM micro_pumas_cam's CC_* pbuf fields: tlat/cpair, qvlat, qcten, qiten, ncten, niten,
-  ! and qcten divided by the stratiform cloud fraction the microphysics used (alst_mic => ast).
-  ! Must run after micro_pumas_ccpp_dimensions_post and before the tendencies are applied,
-  ! while the host-grid tendency arrays still hold this step's microphysics values.
-  ! The snapshot-driven macro-only suite reads these fields from pbuf_CC_* instead.
+  ! Save PUMAS microphysical tendencies (CAM's CC_* pbuf fields) for the next step's macrophysics.
+  ! Must run after micro_pumas_ccpp_dimensions_post and before tendencies are applied.
 !> \section arg_table_park_macrophysics_save_microphysics_forcings_run Argument Table
 !! \htmlinclude park_macrophysics_save_microphysics_forcings_run.html
   subroutine park_macrophysics_save_microphysics_forcings_run( &

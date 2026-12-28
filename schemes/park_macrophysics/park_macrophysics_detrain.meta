@@ -87,9 +87,7 @@
   intent = out
   constituent = true
 [ tend_numliq ]
-  # NOT applied to the prognostic as a constituent tendency: this detrainment number
-  # tendency is delivered to park_macrophysics_run, which sums it with the macrophysics
-  # tendency into a single update to avoid catastrophic cancellation at cloud edges.
+  # Dedicated name (not a constituent tendency): combined with macro ncten in park_macrophysics_run.
   standard_name = tendency_of_mass_number_concentration_of_cloud_liquid_water_droplets_in_moist_air_and_condensed_water_due_to_park_macrophysics_detrainment
   units = kg-1 s-1
   type = real | kind = kind_phys

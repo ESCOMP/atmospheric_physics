@@ -1,7 +1,7 @@
 ! Park cloud macrophysics
 ! Extracted from cldwat2m_macro.F90 and macrop_driver.F90.
 ! Park, S., Bretherton, C. S., and Rasch, P. J.: Integrating Cloud Processes
-! in the Commmunity Atmosphere Model, Version 5
+! in the Community Atmosphere Model, Version 5
 ! https://doi.org/10.1175/JCLI-D-14-00087.1
 ! Original author: Sungsu Park
 module park_macrophysics
@@ -101,18 +101,10 @@ contains
 
   end subroutine park_macrophysics_init
 
-  ! Stratiform Liquid Macrophysics
-  !
-  ! In the CAM5 physics loop (macro -> micro -> advection -> macro...),
-  ! external forcings applied between consecutive macrophysics calls are
-  ! separated into three non-overlapping categories:
-  !   A_*: Advective forcing (dynamics, radiation, other physics -- everything
-  !        except microphysics and detrainment). Computed internally as
-  !        (current_state - equilibrium_state)/dt - C_*.
-  !   C_*: Microphysical forcing (tendencies from cloud microphysics).
-  !        Input as CC_T, CC_qv, CC_ql, CC_qi, CC_nl, CC_ni, CC_qlst.
-  !   D_*: Detrainment forcing (convective condensate detrained into the
-  !        environment). Input as dlf_T, dlf_qv, dlf_ql, dlf_qi, dlf_nl, dlf_ni.
+  ! Stratiform liquid and ice cloud macrophysics (mmacro_pcond).
+  ! External forcings between consecutive calls are split into advective (A_*, computed
+  ! from the change since the saved equilibrium state minus C_*), microphysical (C_* = CC_*),
+  ! and targeted convective detrainment (D_* = dlf_*).
 !> \section arg_table_park_macrophysics_run Argument Table
 !! \htmlinclude park_macrophysics_run.html
   subroutine park_macrophysics_run( &
@@ -455,13 +447,6 @@ contains
     real(kind_phys) :: QQmax, QQmin, QQwmin, QQimin                ! For limiting QQ
     real(kind_phys), parameter :: cone = 0.999_kind_phys           ! Number close to but smaller than 1
 
-    ! Renamed output variables (al_st_star -> alst, ai_st_star -> aist, etc.)
-    ! These are used directly from the output arguments
-
-    ! Renamed input variables for mmacro_pcond interface
-    ! A_T -> ttend, A_qv -> qtend, A_ql -> lmitend, A_qi -> itend, etc.
-    ! The renaming is handled by using the computed tendencies directly
-
     errmsg = ''
     errflg = 0
     scheme_name = 'park_macrophysics'
@@ -483,23 +468,19 @@ contains
       return
     end if
 
-    ! ----------------------------------------
+    ! ---------------------------------------
     ! Section 1: Compute advective tendencies
-    ! (from macrop_driver lines 931-982)
-    ! ----------------------------------------
+    ! ---------------------------------------
     rdtime = 1._kind_phys/dtime
 
     zeros(:ncol, top_lev:pver) = 0._kind_phys
     qc(:ncol, top_lev:pver) = cldliq(:ncol, top_lev:pver)
     qi_loc(:ncol, top_lev:pver) = cldice(:ncol, top_lev:pver)
-    ! Operator-split reconstruction of the post-detrainment working droplet number.
-    ! The prognostic numliq passed in carries only the pre-detrainment value: the
-    ! detrainment number tendency is delivered separately (numliq_tend_detrain) instead
-    ! of being applied to the prognostic, so that it can be summed with the macrophysics
-    ! tendency below into a single update. This avoids the catastrophic cancellation of
-    ! two large, nearly equal-and-opposite tendencies (detrainment injection vs. macro
-    ! removal) that a sequential detrain-then-macro update suffers at cloud edges. The
-    ! floor here matches physics_update so nc is bit-for-bit with CAM's detrained state_loc.
+    ! NUMLIQ operator-split: the detrainment droplet-number tendency (numliq_tend_detrain)
+    ! is not applied before this scheme; instead we reconstruct CAM's post-detrainment
+    ! working droplet number nc here (with the same clamp as physics_update) and combine
+    ! the detrain + macro tendencies into one update below. This avoids catastrophic
+    ! cancellation of two large, nearly opposite tendencies at cloud edges.
     nc(:ncol, top_lev:pver) = min(1.e10_kind_phys, max(1.e-12_kind_phys, &
          numliq(:ncol, top_lev:pver) + numliq_tend_detrain(:ncol, top_lev:pver) * dtime))
     ni_loc(:ncol, top_lev:pver) = numice(:ncol, top_lev:pver)
@@ -560,24 +541,9 @@ contains
     nl_inout(:ncol, top_lev:pver) = nlwat(:ncol, top_lev:pver)
     ni_inout(:ncol, top_lev:pver) = niwat(:ncol, top_lev:pver)
 
-    ! -------------------------------------------------------
-    ! Section 2: mmacro_pcond body
-    ! (from cldwat2m_macro.F90 mmacro_pcond, lines 444-1220)
-    ! The call maps are:
-    !   T0 -> t_inout, qv0 -> qv_inout, etc.
-    !   A_T -> ttend, A_qv -> qtend, A_ql -> lmitend
-    !   A_qi -> itend, A_nl -> nltend, A_ni -> nitend
-    !   C_T -> CC_T_loc, etc.
-    !   D_T -> dlf_T, etc.
-    !   a_cud -> concld_old, a_cu0 -> concld
-    !   p -> pmid, dp -> pdel, dt -> dtime
-    !   al_st_star -> alst, ai_st_star -> aist
-    !   ql_st_star -> qlst, qi_st_star -> qist
-    !   s_tendout -> tlat, qv_tendout -> qvlat
-    !   ql_tendout -> qcten, qi_tendout -> qiten
-    !   nl_tendout -> ncten, ni_tendout -> niten
-    !   qme -> cmeliq
-    ! -------------------------------------------------------
+    ! -----------------------
+    ! Section 2: mmacro_pcond
+    ! -----------------------
     zeros(:ncol, :) = 0._kind_phys
 
     ! Global initialization of main output
@@ -949,10 +915,8 @@ contains
           U(i, k) = qv(i, k)/qsat_b(i)
           U_nc(i, k) = U(i, k)
         end do
-        !REMOVECAM: this is no longer needed when CAM is retired and pcols no longer exists
         al_st_nc(:, k) = 0._kind_phys
         G_nc(:, k) = 0._kind_phys
-        !REMOVECAM_END
         if (CAMstfrac) then
           call astG_RHU(U_nc(:ncol, k), pmid(:ncol, k), qv(:ncol, k), landfrac(:ncol), snowh(:ncol), &
                         al_st_nc(:ncol, k), G_nc(:ncol, k), ncol, &
@@ -964,9 +928,7 @@ contains
                         rhminl_in=rhminl_arr(:ncol, k), rhminl_adj_land_in=rhminl_adj_land_arr(:ncol, k), &
                         rhminh_in=rhminh_arr(:ncol, k))
         end if
-        !REMOVECAM: this is no longer needed when CAM is retired and pcols no longer exists
         ai_st_nc(:, k) = 0._kind_phys
-        !REMOVECAM_END
         call aist_vector(qv(:ncol, k), T_loc(:ncol, k), pmid(:ncol, k), qi_mm(:ncol, k), ni(:ncol, k), &
                          landfrac(:ncol), snowh(:ncol), ai_st_nc(:ncol, k), ncol, &
                          rhmaxi_in=rhmaxi_arr(:ncol, k), rhmini_in=rhmini_arr(:ncol, k), &
@@ -1288,18 +1250,12 @@ contains
     niten(:ncol, top_lev:) = (ni_star(:ncol, top_lev:) - ni_inout(:ncol, top_lev:))/dtime - &
                              (nitend(:ncol, top_lev:) + CC_ni_loc(:ncol, top_lev:))
 
-    ! Sequential (cancellation-collapsed) post-macrophysics droplet number, reproducing
-    ! CAM's state_loc after the macro physics_update: the detrained working number nc plus
-    ! the macro-only tendency, floored as in physics_update. This feeds the equilibrium
-    ! nlwat save so the reference state stays bit-for-bit with CAM, which derives nlwat from
-    ! this collapsed value. Must use the macro-only ncten, i.e. evaluated before the
-    ! combine below.
+    ! Post-macrophysics droplet number from the sequential (collapsed) update, matching CAM's
+    ! state_loc for bit-for-bit nlwat. Uses macro-only ncten before the combine below.
     nlwat_bfb(:ncol, top_lev:) = min(1.e10_kind_phys, max(1.e-12_kind_phys, &
          nc(:ncol, top_lev:) + ncten(:ncol, top_lev:) * dtime))
 
-    ! Check that the macrophysics respects the flag that controls whether it prognoses cloud liquid.
-    ! Nothing above honors do_cldliq = .false., so any liquid tendency is a configuration error.
-    ! This must test the macro-only ncten, i.e. evaluated before the combine below.
+    ! Check do_cldliq against the macro-only tendencies (before combining numliq_tend_detrain).
     if (.not. do_cldliq) then
       if (any(qcten(:ncol, top_lev:pver) /= 0._kind_phys)) then
         errflg = 1
@@ -1315,10 +1271,7 @@ contains
       end if
     end if
 
-    ! Combine the detrainment and macrophysics number tendencies into the single tendency
-    ! that is applied to the pre-detrainment prognostic. Summing the two near-canceling
-    ! tendencies before applying preserves the small net that the sequential update loses
-    ! to round-off at cloud edges (see the nc reconstruction above).
+    ! Combine detrain and macro droplet-number tendencies into one update (see nc above).
     ncten(:ncol, top_lev:) = numliq_tend_detrain(:ncol, top_lev:) + ncten(:ncol, top_lev:)
 
     if (.not. do_cldice) then
@@ -1350,14 +1303,10 @@ contains
     nl_inout(:ncol, top_lev:) = nl_star(:ncol, top_lev:)
     ni_inout(:ncol, top_lev:) = ni_star(:ncol, top_lev:)
 
-    ! ------------------------------------- !
-    ! Section 3: Compute ast from alst and  !
-    ! aist                                  !
-    ! ------------------------------------- !
-
-    ! The equilibrium reference state (tcwat, qcwat, lcwat, iccwat, nlwat, niwat) is not saved here.
-    ! CAM saves it from the state after the macrophysics tendencies are applied, which this scheme cannot see.
-    ! park_macrophysics_save_qtlcwat must therefore run after the tendency updaters in every suite using this scheme.
+    ! ----------------------------------------- !
+    ! Section 3: Compute ast and RH diagnostics !
+    ! ----------------------------------------- !
+    ! Equilibrium *wat fields are saved after tendency application by park_macrophysics_save_qtlcwat.
 
     ! Compute net stratus fraction using maximum over-lapping assumption
     ast(:ncol, :top_lev - 1) = 0._kind_phys

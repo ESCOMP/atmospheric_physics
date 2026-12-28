@@ -106,17 +106,10 @@
       Park macrophysics (macrop_driver/cldwat2m)
     -->
 
-    <!-- Zero the energy-check boundary fluxes. The Park block below (detrainment
-         through stratiform macrophysics) is checked as one unit, as CAM's
-         macrop_tend check does. -->
+    <!-- Zero energy-check fluxes for the Park macrophysics block -->
     <scheme>check_energy_zero_fluxes</scheme>
 
-    <!-- Park macro 1: detrainment of convective condensate.
-         NUMLIQ operator-split: the detrainment droplet-number tendency is
-         deliberately NOT applied here (dedicated standard name skipped by
-         the updater); park_macrophysics_run emits the combined
-         detrain+macro number tendency to avoid cancellation at cloud
-         edges. -->
+    <!-- Park macro 1: detrainment of convective condensate (numliq tendency is combined in park_macrophysics) -->
     <scheme>park_macrophysics_detrain</scheme>
     <scheme>apply_constituent_tendencies</scheme>
     <scheme>clamp_number_concentrations</scheme>
@@ -124,8 +117,7 @@
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- Save the previous-timestep convective cloud fraction for the
-         macrophysics before convective_cloud_cover recomputes it -->
+    <!-- Save previous-timestep convective cloud fraction before recomputing it -->
     <scheme>park_macrophysics_save_concld</scheme>
 
     <!-- Cloud fractions from the post-detrain state -->
@@ -144,10 +136,7 @@
     <scheme>qneg</scheme>
     <scheme>geopotential_temp</scheme>
 
-    <!-- Check that energy and water change matches the boundary fluxes.
-         The reserved convective liquid (rliq) detrained into the column is
-         removed from the water flux the check sees; the detrained ice and its
-         freezing energy are passed as ice and heat fluxes. -->
+    <!-- Check energy and water budget for Park macrophysics (rliq, det_ice, det_s) -->
     <scheme>park_macrophysics_prepare_flux_for_check_energy</scheme>
     <scheme>check_energy_scaling</scheme>
     <scheme>check_energy_chng</scheme>
@@ -204,8 +193,7 @@
     <scheme>micro_pumas_ccpp</scheme>
     <!-- Convert variables from PUMAS grid to host grid -->
     <scheme>micro_pumas_ccpp_dimensions_post</scheme>
-    <!-- Save this step's microphysical tendencies (CAM's CC_* pbuf fields)
-         for the next timestep's macrophysics, before they are consumed -->
+    <!-- Save microphysical tendencies (CC_*) for next timestep's macrophysics -->
     <scheme>park_macrophysics_save_microphysics_forcings</scheme>
     <!-- Apply tendencies -->
     <scheme>apply_constituent_tendencies</scheme>

@@ -1,7 +1,7 @@
 ! Park cloud macrophysics: detrainment of convective condensate
 ! Extracted from cldwat2m_macro.F90 and macrop_driver.F90.
 ! Park, S., Bretherton, C. S., and Rasch, P. J.: Integrating Cloud Processes
-! in the Commmunity Atmosphere Model, Version 5
+! in the Community Atmosphere Model, Version 5
 ! https://doi.org/10.1175/JCLI-D-14-00087.1
 ! Original author: Sungsu Park
 module park_macrophysics_detrain
@@ -120,12 +120,10 @@ contains
       if (do_detrain) then
         tend_cldliq(i, k) = dlf(i, k)*(1._kind_phys - dum1)
         tend_cldice(i, k) = dlf(i, k)*dum1
-        ! dum2              = dlf(i,k) * ( 1._kind_phys - dum1 )
         tend_numliq(i, k) = 3._kind_phys*(max(0._kind_phys, (dlf(i, k) - dlf2(i, k)))*(1._kind_phys - dum1))/ &
                             (4._kind_phys*3.14_kind_phys*8.e-6_kind_phys**3*997._kind_phys) + & ! Deep    Convection
                             3._kind_phys*(dlf2(i, k)*(1._kind_phys - dum1))/ &
                             (4._kind_phys*3.14_kind_phys*10.e-6_kind_phys**3*997._kind_phys)     ! Shallow Convection
-        ! dum2              = dlf(i,k) * dum1
         tend_numice(i, k) = 3._kind_phys*(max(0._kind_phys, (dlf(i, k) - dlf2(i, k)))*dum1)/ &
                             (4._kind_phys*3.14_kind_phys*25.e-6_kind_phys**3*500._kind_phys) + & ! Deep    Convection
                             3._kind_phys*(dlf2(i, k)*dum1)/ &
