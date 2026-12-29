@@ -477,10 +477,10 @@ contains
     qc(:ncol, top_lev:pver) = cldliq(:ncol, top_lev:pver)
     qi_loc(:ncol, top_lev:pver) = cldice(:ncol, top_lev:pver)
     ! NUMLIQ operator-split: the detrainment droplet-number tendency (numliq_tend_detrain)
-    ! is not applied before this scheme; instead we reconstruct CAM's post-detrainment
+    ! is not applied before this scheme. Instead, we reconstruct CAM's post-detrainment
     ! working droplet number nc here (with the same clamp as physics_update) and combine
-    ! the detrain + macro tendencies into one update below. This avoids catastrophic
-    ! cancellation of two large, nearly opposite tendencies at cloud edges.
+    ! the detrain + macro tendencies into one update below.
+    ! This avoids catastrophic cancellation of two large, nearly opposite tendencies at cloud edges.
     nc(:ncol, top_lev:pver) = min(1.e10_kind_phys, max(1.e-12_kind_phys, &
          numliq(:ncol, top_lev:pver) + numliq_tend_detrain(:ncol, top_lev:pver) * dtime))
     ni_loc(:ncol, top_lev:pver) = numice(:ncol, top_lev:pver)
@@ -736,6 +736,8 @@ contains
     ! ---------------------------------------------------------------------- !
     ! set to zero for levels above
     ! ---------------------------------------------------------------------- !
+    t_inout(:ncol, :top_lev - 1) = 0._kind_phys
+    qv_inout(:ncol, :top_lev - 1) = 0._kind_phys
     ql_inout(:ncol, :top_lev - 1) = 0._kind_phys
     qi_inout(:ncol, :top_lev - 1) = 0._kind_phys
     nl_inout(:ncol, :top_lev - 1) = 0._kind_phys
@@ -1272,6 +1274,11 @@ contains
     end if
 
     ! Combine detrain and macro droplet-number tendencies into one update (see nc above).
+    !REMOVECAM:
+    ! CAM does the same for the prognostic state: the sum'd tendency is applied once with one clamp.
+    ! The clamp after each tendency exists only on state_loc, the state copy local to CAM's macrop_driver_tend.
+    ! That copy is reproduced here by nc (post-detrain) and nlwat_bfb (post-macro).
+    !REMOVECAM_END
     ncten(:ncol, top_lev:) = numliq_tend_detrain(:ncol, top_lev:) + ncten(:ncol, top_lev:)
 
     if (.not. do_cldice) then
@@ -1860,6 +1867,12 @@ contains
     end if
     if (.not. converged) then
       if (fl == 0._kind_phys) then
+        ! Re-evaluate at x1 so qc_nc, fice and al_st match the returned root.
+        call funcd_instratus(x1, p, T0, qv0, ql0, qi0, fice0, muQ0, qc_nc0, &
+                             a_dc, ql_dc, qi_dc, a_sc, ql_sc, qi_sc, ai_st, &
+                             qcst_crit, landfrac, snowh, &
+                             rhminl, rhminl_adj_land, rhminh, &
+                             fl, df, qc_nc, fice, al_st)
         rtsafe = x1
         converged = .true.
       else if (fh == 0._kind_phys) then
