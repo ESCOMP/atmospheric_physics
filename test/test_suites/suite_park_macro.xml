@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Park (CAM5) prognostic cloud macrophysics.
+
+  Energy check (park_macrophysics_prepare_flux_for_check_energy + check_energy_chng)
+  is omitted here because CAM takes the "after" snapshot before its own check.
+  Assisted-by: claude-opus:4.8[1m], claude-opus:4.6[1m]
+  6/16/26 6/30/26 hplin
+-->
+<suite name="park_macro" version="1.0">
+  <group name="physics_before_coupler">
+    <scheme>initialize_constituents</scheme>
+    <scheme>to_be_ccppized_temporary</scheme>
+    <scheme>set_cloud_fraction_top</scheme>
+
+    <!-- Initialize cloud fraction namelist and two-moment tunables (init only) -->
+    <scheme>cloud_fraction_options</scheme>
+    <scheme>compute_cloud_fraction_two_moment</scheme>
+
+    <!-- Set use_shfrc=.true. in place of UW shallow convection (init only) -->
+    <scheme>park_macrophysics_set_use_shfrc</scheme>
+
+    <!-- Park macro 1: detrainment of convective condensate (numliq tendency is combined in park_macrophysics) -->
+    <scheme>park_macrophysics_detrain</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>clamp_number_concentrations</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+
+    <!-- Cloud fractions from post-detrain state (concld_old is read from the snapshot) -->
+    <scheme>convective_cloud_cover</scheme>
+    <scheme>convective_cloud_cover_diagnostics</scheme>
+    <scheme>compute_cloud_fraction</scheme>
+    <scheme>compute_cloud_fraction_diagnostics</scheme>
+    <scheme>cloud_fraction_fice</scheme>
+
+    <!-- Park macro 2: stratiform liquid/ice macrophysics (mmacro_pcond) -->
+    <scheme>park_macrophysics</scheme>
+    <scheme>park_macrophysics_diagnostics</scheme>
+    <scheme>apply_constituent_tendencies</scheme>
+    <scheme>clamp_number_concentrations</scheme>
+    <scheme>apply_heating_rate</scheme>
+    <scheme>qneg</scheme>
+    <scheme>geopotential_temp</scheme>
+
+    <!-- Save post-update equilibrium state (*wat, levels top_lev:pver) for next timestep -->
+    <scheme>park_macrophysics_save_qtlcwat</scheme>
+
+  </group>
+</suite>
