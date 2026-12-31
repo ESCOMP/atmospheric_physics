@@ -144,7 +144,7 @@ contains
     real(kind_phys),    intent(out) :: mcsp_shear(:)     ! low-level zonal wind shear [m s-1]
     real(kind_phys),    intent(out) :: conv_depth(:)     ! pressure depth of deep convection [Pa]
     real(kind_phys),    intent(out) :: mcsp_dt_max(:)    ! heating amplitude, column mean deep heating times coefficient [K s-1]
-    character(len=40),  intent(out) :: scheme_name       ! scheme name for the energy check
+    character(len=*),   intent(out) :: scheme_name       ! scheme name for the energy check
     character(len=*),   intent(out) :: errmsg
     integer,            intent(out) :: errflg
 

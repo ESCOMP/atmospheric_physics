@@ -12,7 +12,7 @@ module rrtmgp_inputs
 subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
                   pmid, pint, t, nday, idxday, coszrs, kdist_sw, kdist_lw,     &
                   lwup, stebol, ncol, ktopcam, ktoprad, nswbands, asdir, asdif,&
-                  sw_low_bounds, sw_high_bounds, aldir, aldif, nlay, pverp,    &
+                  sw_low_bounds, sw_high_bounds, aldir, aldif, nlay, nlayp, pverp, &
                   pver, cld, cldfsnow, cldfgrau, graupel_in_rad, gaslist_lc,   &
                   cldfprime, t_sfc, emis_sfc, t_rad, pmid_rad, pint_rad, t_day,&
                   pmid_day, pint_day, coszrs_day, alb_dir, alb_dif, gas_concs_lw, &
@@ -31,6 +31,7 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      integer,                              intent(in) :: pver                  ! Number of vertical layers
      integer,                              intent(in) :: pverp                 ! Number of vertical interfaces
      integer,                              intent(in) :: nlay                  ! Number of vertical layers used in radiation calculation
+     integer,                              intent(in) :: nlayp                 ! Number of radiation vertical interfaces (nlay + 1)
      integer,                              intent(in) :: nswbands              ! Number of shortwave bands
      integer,                              intent(in) :: ktopcam               ! Index in host model arrays of top level (layer or interface) at which RRTMGP is active
      integer,                              intent(in) :: ktoprad               ! Index in RRTMGP array corresponding to top layer or interface of host model arrays
@@ -63,23 +64,23 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      real(kind_phys), dimension(:,:),      intent(out) :: t_rad                ! Air temperature with radiation indexing (K)
      real(kind_phys), dimension(:,:),      intent(out) :: pmid_rad             ! Midpoint pressure with radiation indexing (Pa)
      real(kind_phys), dimension(:,:),      intent(out) :: pint_rad             ! Interface pressure with radiation indexing (Pa)
-     real(kind_phys), dimension(:,:),      intent(out) :: t_day                ! Air temperature of daylight columns (K)
-     real(kind_phys), dimension(:,:),      intent(out) :: pint_day             ! Interface pressure of daylight columns (Pa)
-     real(kind_phys), dimension(:,:),      intent(out) :: pmid_day             ! Midpoint pressure of daylight columns (Pa)
+     real(kind_phys), dimension(:,:), allocatable, intent(out) :: t_day        ! Air temperature of daylight columns (K)
+     real(kind_phys), dimension(:,:), allocatable, intent(out) :: pint_day     ! Interface pressure of daylight columns (Pa)
+     real(kind_phys), dimension(:,:), allocatable, intent(out) :: pmid_day     ! Midpoint pressure of daylight columns (Pa)
      real(kind_phys), dimension(:,:),      intent(out) :: emis_sfc             ! Surface emissivity (fraction)
-     real(kind_phys), dimension(:,:),      intent(out) :: alb_dir              ! Surface albedo due to UV and VIS direct (fraction)
-     real(kind_phys), dimension(:,:),      intent(out) :: alb_dif              ! Surface albedo due to IR diffused (fraction)
+     real(kind_phys), dimension(:,:), allocatable, intent(out) :: alb_dir      ! Surface albedo due to UV and VIS direct (fraction)
+     real(kind_phys), dimension(:,:), allocatable, intent(out) :: alb_dif      ! Surface albedo due to IR diffused (fraction)
      real(kind_phys), dimension(:,:),      intent(out) :: cldfprime            ! modified cloud fraciton
 
      real(kind_phys), dimension(:),        intent(out) :: t_sfc                ! Surface temperature (K)
-     real(kind_phys), dimension(:),        intent(out) :: coszrs_day           ! Cosine of solar zenith angle for daylight columns (radians)
-     type(ty_gas_concs_ccpp),              intent(out) :: gas_concs_lw         ! Gas concentrations object for longwave radiation
-     type(ty_optical_props_1scl_ccpp),     intent(out) :: atm_optics_lw        ! Atmosphere optical properties object for longwave radiation
-     type(ty_optical_props_1scl_ccpp),     intent(out) :: aer_lw               ! Aerosol optical properties object for longwave radiation
-     type(ty_source_func_lw_ccpp),         intent(out) :: sources_lw           ! Longwave sources object for longwave radiation
-     type(ty_gas_concs_ccpp),              intent(out) :: gas_concs_sw         ! Gas concentrations object for shortwave radiation
-     type(ty_optical_props_2str_ccpp),     intent(out) :: atm_optics_sw        ! Atmosphere optical properties object for shortwave radiation
-     type(ty_optical_props_2str_ccpp),     intent(out) :: aer_sw               ! Aerosol optical properties object for shortwave radiation
+     real(kind_phys), dimension(:), allocatable, intent(out) :: coszrs_day     ! Cosine of solar zenith angle for daylight columns
+     type(ty_gas_concs_ccpp),              intent(inout) :: gas_concs_lw       ! Gas concentrations object for longwave radiation
+     type(ty_optical_props_1scl_ccpp),     intent(inout) :: atm_optics_lw      ! Atmosphere optical properties object (longwave)
+     type(ty_optical_props_1scl_ccpp),     intent(inout) :: aer_lw             ! Aerosol optical properties object (longwave)
+     type(ty_source_func_lw_ccpp),         intent(inout) :: sources_lw         ! Longwave sources object for longwave radiation
+     type(ty_gas_concs_ccpp),              intent(inout) :: gas_concs_sw       ! Gas concentrations object for shortwave radiation
+     type(ty_optical_props_2str_ccpp),     intent(inout) :: atm_optics_sw      ! Atmosphere optical properties object (shortwave)
+     type(ty_optical_props_2str_ccpp),     intent(inout) :: aer_sw             ! Aerosol optical properties object (shortwave)
      character(len=*),                     intent(out) :: errmsg
      integer,                              intent(out) :: errflg
 
@@ -88,12 +89,80 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      real(kind_phys) :: tref_max
      integer :: idx, kdx, iband
      logical :: ltrick_rrtmgp
+     integer :: istat
+     integer :: nday_alloc  ! Daytime-column extent to allocate (0 if no shortwave this timestep)
+     character(len=256) :: alloc_errmsg
+     character(len=*), parameter :: sub = 'rrtmgp_inputs_run'
 
      ! Set error variables
      errmsg = ''
      errflg = 0
 
+     ! The daytime-column arrays are only used by the shortwave schemes, which all
+     ! return early when dosw is false. So allocate them with zero columns on
+     ! non-shortwave timesteps in order to save memory.
+     !
+     ! NOTE: A zero extent in any dimension makes the whole array zero-sized,
+     ! even though the other dimension (nlay, nlayp or nswbands) is non-zero.
+     if (dosw) then
+        nday_alloc = nday
+     else
+        nday_alloc = 0
+     end if
+
+     allocate(t_day(nday_alloc, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: t_day(nday_alloc, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pmid_day(nday_alloc, nlay), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pmid_day(nday_alloc, nlay); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(pint_day(nday_alloc, nlayp), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: pint_day(nday_alloc, nlayp); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(coszrs_day(nday_alloc), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: coszrs_day(nday_alloc); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(alb_dir(nswbands, nday_alloc), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: alb_dir(nswbands, nday_alloc); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+     allocate(alb_dif(nswbands, nday_alloc), stat=istat, errmsg=alloc_errmsg)
+     if (istat /= 0) then
+        write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: alb_dif(nswbands, nday_alloc); message - ', trim(alloc_errmsg)
+        errflg = 1
+        return
+     end if
+
      if (.not. dosw .and. .not. dolw) then
+        ! No radiation this timestep: set the intent(out) arrays so they are
+        ! not left undefined.  Downstream schemes skip them when dosw/dolw
+        ! are false, so these values are not used.
+        t_sfc      = 0._kind_phys
+        emis_sfc   = 0._kind_phys
+        cldfprime  = 0._kind_phys
+        t_rad      = 0._kind_phys
+        pmid_rad   = 0._kind_phys
+        pint_rad   = 0._kind_phys
+        t_day      = 0._kind_phys
+        pmid_day   = 0._kind_phys
+        pint_day   = 0._kind_phys
+        coszrs_day = 0._kind_phys
+        alb_dir    = 0._kind_phys
+        alb_dif    = 0._kind_phys
         return
      end if
 
@@ -136,7 +205,7 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      ! In rrtmg_inputs_setup.F90, active layers for RRTMGP are counted based on
      ! the logical P_ref > p_top_for_equil_rad. Returned as nlay.
      !
-     ! If 
+     ! If
      ! 1) entire vertical domain has P_ref> p_top_for_equil_rad then
      !    nlay = pverp
      !    ktoprad = 2
@@ -154,7 +223,7 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      pmid_rad(:,ktoprad:) = pmid(:,ktopcam:)
      pint_rad(:,ktoprad:) = pint(:,ktopcam:)
 
-     ! Deal with vertical grid for RRTMGP 
+     ! Deal with vertical grid for RRTMGP
      if (nlay == pverp) then
         ! All model layers are within RRTMGP's range of valid pressures
         ! as specified by p_top_for_equil_rad - (Case 1 above)
@@ -190,61 +259,64 @@ subroutine rrtmgp_inputs_run(dosw, dolw, do_snow, do_graupel, trick_rrtmgp,    &
      t_rad = merge(t_rad, tref_min, t_rad > tref_min)
      t_rad = merge(t_rad, tref_max, t_rad < tref_max)
 
-     ! Construct arrays containing only daylight columns
-     do idx = 1, nday
-        t_day(idx,:)    = t_rad(idxday(idx),:)
-        pmid_day(idx,:) = pmid_rad(idxday(idx),:)
-        pint_day(idx,:) = pint_rad(idxday(idx),:)
-        coszrs_day(idx) = coszrs(idxday(idx))
-     end do
+     ! The daytime-column arrays are size 0 unless dosw is true (see above)
+     if (dosw) then
+        ! Construct arrays containing only daylight columns
+        do idx = 1, nday
+           t_day(idx,:)    = t_rad(idxday(idx),:)
+           pmid_day(idx,:) = pmid_rad(idxday(idx),:)
+           pint_day(idx,:) = pint_rad(idxday(idx),:)
+           coszrs_day(idx) = coszrs(idxday(idx))
+        end do
 
-     ! Assign albedos to the daylight columns (from E3SM implementation)
-     ! Albedos are imported from the surface models as broadband (visible, and near-IR),
-     ! and we need to map these to appropriate narrower bands used in RRTMGP. Bands
-     ! are categorized broadly as "visible/UV" or "infrared" based on wavenumber.
-     ! Loop over bands, and determine for each band whether it is broadly in the
-     ! visible or infrared part of the spectrum based on a dividing line of
-     ! 0.7 micron, or 14286 cm^-1
-     do iband = 1,nswbands
-        if (is_visible(sw_low_bounds(iband)) .and. &
-           is_visible(sw_high_bounds(iband))) then
+        ! Assign albedos to the daylight columns (from E3SM implementation)
+        ! Albedos are imported from the surface models as broadband (visible, and near-IR),
+        ! and we need to map these to appropriate narrower bands used in RRTMGP. Bands
+        ! are categorized broadly as "visible/UV" or "infrared" based on wavenumber.
+        ! Loop over bands, and determine for each band whether it is broadly in the
+        ! visible or infrared part of the spectrum based on a dividing line of
+        ! 0.7 micron, or 14286 cm^-1
+        do iband = 1,nswbands
+           if (is_visible(sw_low_bounds(iband)) .and. &
+              is_visible(sw_high_bounds(iband))) then
 
-           ! Entire band is in the visible
-           do idx = 1, nday
-              alb_dir(iband,idx) = asdir(idxday(idx))
-              alb_dif(iband,idx) = asdif(idxday(idx))
-           end do
+              ! Entire band is in the visible
+              do idx = 1, nday
+                 alb_dir(iband,idx) = asdir(idxday(idx))
+                 alb_dif(iband,idx) = asdif(idxday(idx))
+              end do
 
-        else if (.not.is_visible(sw_low_bounds(iband)) .and. &
-                 .not.is_visible(sw_high_bounds(iband))) then
-           ! Entire band is in the longwave (near-infrared)
-           do idx = 1, nday
-              alb_dir(iband,idx) = aldir(idxday(idx))
-              alb_dif(iband,idx) = aldif(idxday(idx))
-           end do
-        else
-           ! Band straddles the visible to near-infrared transition, so we take
-           ! the albedo to be the average of the visible and near-infrared
-           ! broadband albedos
-           do idx = 1, nday
-              alb_dir(iband,idx) = 0.5_kind_phys * (aldir(idxday(idx)) + asdir(idxday(idx)))
-              alb_dif(iband,idx) = 0.5_kind_phys * (aldif(idxday(idx)) + asdif(idxday(idx)))
-           end do
-        end if
-     end do
-     ! Strictly enforce albedo bounds
-     where (alb_dir < 0)
-        alb_dir = 0.0_kind_phys
-     end where
-     where (alb_dir > 1)
-        alb_dir = 1.0_kind_phys
-     end where
-     where (alb_dif < 0)
-        alb_dif = 0.0_kind_phys
-     end where
-     where (alb_dif > 1)
-        alb_dif = 1.0_kind_phys
-     end where
+           else if (.not.is_visible(sw_low_bounds(iband)) .and. &
+                    .not.is_visible(sw_high_bounds(iband))) then
+              ! Entire band is in the longwave (near-infrared)
+              do idx = 1, nday
+                 alb_dir(iband,idx) = aldir(idxday(idx))
+                 alb_dif(iband,idx) = aldif(idxday(idx))
+              end do
+           else
+              ! Band straddles the visible to near-infrared transition, so we take
+              ! the albedo to be the average of the visible and near-infrared
+              ! broadband albedos
+              do idx = 1, nday
+                 alb_dir(iband,idx) = 0.5_kind_phys * (aldir(idxday(idx)) + asdir(idxday(idx)))
+                 alb_dif(iband,idx) = 0.5_kind_phys * (aldif(idxday(idx)) + asdif(idxday(idx)))
+              end do
+           end if
+        end do
+        ! Strictly enforce albedo bounds
+        where (alb_dir < 0)
+           alb_dir = 0.0_kind_phys
+        end where
+        where (alb_dir > 1)
+           alb_dir = 1.0_kind_phys
+        end where
+        where (alb_dif < 0)
+           alb_dif = 0.0_kind_phys
+        end where
+        where (alb_dif > 1)
+           alb_dif = 1.0_kind_phys
+        end where
+     end if !dosw
 
      ! modified cloud fraction
      ! Compute modified cloud fraction, cldfprime.

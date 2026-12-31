@@ -17,7 +17,7 @@
   units = none
   type = ty_gas_concs_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ gaslist ]
   standard_name = list_of_active_gases_for_RRTMGP
   units = none
@@ -114,7 +114,6 @@
   type = integer
   dimensions = ()
   intent = out
-  dimensions = ()
 [ errmsg ]
   standard_name = ccpp_error_message
   long_name = Error message for error handling in CCPP

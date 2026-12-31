@@ -161,7 +161,7 @@
   units = none
   type = ty_optical_props_1scl_ccpp
   dimensions = ()
-  intent = out
+  intent = inout
 [ cld_lw_abs ]
   standard_name = in_cloud_longwave_liquid_plus_ice_optical_depth
   units = 1

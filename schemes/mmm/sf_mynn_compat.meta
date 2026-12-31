@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = sf_mynn_compat_pre
   type = scheme
+  module_name = sf_mynn_compat
 
 [ccpp-arg-table]
   name  = sf_mynn_compat_pre_run
@@ -824,13 +825,13 @@
   intent = in
 [ its ]
   standard_name = horizontal_loop_begin
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in
 [ ite ]
   standard_name = horizontal_loop_end
-  units = count
+  units = index
   type = integer
   dimensions = ()
   intent = in
