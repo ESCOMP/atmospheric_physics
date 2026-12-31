@@ -184,6 +184,10 @@
     <scheme>cloud_water_paths_diagnostics</scheme>
 
     <!-- Radiation (RRTMGP) -->
+
+    <!-- Declare RRTMGP DDT variables (needed for GPU runs) -->
+    <scheme>rrtmgp_objects_init</scheme>
+
     <scheme>rrtmgp_pre</scheme>
     <scheme>rrtmgp_cloud_optics_setup</scheme>
     <scheme>tropopause_find</scheme>

@@ -19,7 +19,7 @@ contains
 !! \htmlinclude rrtmgp_sw_solar_var_run.html
 !!
   subroutine rrtmgp_sw_solar_var_run(toa_flux, constant_dim_two, band2gpt_sw, nswbands, sol_irrad, wave_end, nbins, sol_tsi, &
-                                     nday, dosw, do_spectral_scaling, sfac, eccf, errmsg, errflg)
+                                     nday, dosw, do_spectral_scaling, eccf, errmsg, errflg)
      use rrtmgp_sw_solar_var_setup, only: irrad, radbinmax, radbinmin
      use ccpp_kinds,                only : kind_phys
 
@@ -36,12 +36,12 @@ contains
      logical,            intent(in)    :: do_spectral_scaling   ! flag to do spectral scaling
      logical,            intent(in)    :: dosw                  ! flag to do shortwave radiation
      real(kind_phys),    intent(in)    :: eccf                  ! Earth-Sun distance factor
-     real(kind_phys),    intent(out)   :: sfac(:,:)             ! scaling factors (columns,gpts)
      character(len=*),   intent(out)   :: errmsg
      integer,            intent(out)   :: errflg
 
      ! Local variables 
      integer :: i, j, gpt_start, gpt_end, ncols
+     real(kind_phys)              :: sfac(size(toa_flux, 1), size(toa_flux, 2)) ! scaling factors (columns,gpts)
      real(kind_phys), allocatable :: scale(:)
      character(len=256)          :: alloc_errmsg
      character(len=*), parameter :: sub = 'rrtmgp_sw_solar_var_run'

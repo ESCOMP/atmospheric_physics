@@ -70,7 +70,7 @@ CONTAINS
     real(kind_phys), intent(out) :: q_tend(:,:)   ! specific humidity tendency
     real(kind_phys), intent(out) :: dadpdf(:,:)  ! PDF of where adjustments happened
 
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errflg
 

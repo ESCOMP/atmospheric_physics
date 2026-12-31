@@ -17,7 +17,7 @@ CONTAINS
      use atmos_phys_string_utils, only: to_lower
      integer,                    intent(in) :: nradgas          ! Number of radiatively active gases
      character(len=5),           intent(in) :: gaslist(:)       ! Radiatively active gas list
-     type(ty_gas_concs_ccpp),   intent(out) :: available_gases  ! Gas concentrations object
+     type(ty_gas_concs_ccpp),   intent(inout) :: available_gases  ! Gas concentrations object
      character(len=5),          intent(out) :: gaslist_lc(:)    ! Lowercase verison of radiatively active gas list
      character(len=*),          intent(out) :: errmsg
      integer,                   intent(out) :: errflg

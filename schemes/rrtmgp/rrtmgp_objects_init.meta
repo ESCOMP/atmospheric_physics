@@ -1,0 +1,81 @@
+[ccpp-table-properties]
+  name = rrtmgp_objects_init
+  type = scheme
+
+[ccpp-arg-table]
+  name  = rrtmgp_objects_init_init
+  type  = scheme
+[ available_gases ]
+  standard_name = gas_volume_mixing_ratios_object_for_RRTMGP
+  units = none
+  type = ty_gas_concs_ccpp
+  dimensions = ()
+  intent = out
+[ gas_concs_lw ]
+  standard_name = longwave_gas_volume_mixing_ratios_object_for_RRTMGP
+  units = none
+  type = ty_gas_concs_ccpp
+  dimensions = ()
+  intent = out
+[ gas_concs_sw ]
+  standard_name = shortwave_gas_volume_mixing_ratios_object_for_RRTMGP
+  units = none
+  type = ty_gas_concs_ccpp
+  dimensions = ()
+  intent = out
+[ atm_optics_lw ]
+  standard_name = longwave_atmosphere_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_1scl_ccpp
+  dimensions = ()
+  intent = out
+[ aer_lw ]
+  standard_name = longwave_aerosol_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_1scl_ccpp
+  dimensions = ()
+  intent = out
+[ cloud_lw ]
+  standard_name = longwave_cloud_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_1scl_ccpp
+  dimensions = ()
+  intent = out
+[ sources_lw ]
+  standard_name = longwave_planck_sources_object_for_RRTMGP
+  units = none
+  type = ty_source_func_lw_ccpp
+  dimensions = ()
+  intent = out
+[ atm_optics_sw ]
+  standard_name = shortwave_atmosphere_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_2str_ccpp
+  dimensions = ()
+  intent = out
+[ aer_sw ]
+  standard_name = shortwave_aerosol_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_2str_ccpp
+  dimensions = ()
+  intent = out
+[ cloud_sw ]
+  standard_name = shortwave_cloud_optical_properties_object_for_RRTMGP
+  units = none
+  type = ty_optical_props_2str_ccpp
+  dimensions = ()
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  long_name = Error message for error handling in CCPP
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  long_name = Error flag for error handling in CCPP
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
