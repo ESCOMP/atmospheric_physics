@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = beljaars_add_wind_damping_rate
   type = scheme
+  module_name = beljaars_drag_interstitials
 
 [ccpp-arg-table]
   name  = beljaars_add_wind_damping_rate_run
@@ -45,6 +46,7 @@
 [ccpp-table-properties]
   name = beljaars_add_updated_residual_stress
   type = scheme
+  module_name = beljaars_drag_interstitials
 
 [ccpp-arg-table]
   name  = beljaars_add_updated_residual_stress_run

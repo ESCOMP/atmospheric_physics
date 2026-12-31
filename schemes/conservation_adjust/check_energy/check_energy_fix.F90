@@ -23,7 +23,7 @@ contains
                                                         ! for check_energy_chng
 
     ! Output arguments
-    character(len=64),  intent(out)   :: scheme_name    ! scheme name
+    character(len=*),   intent(out)   :: scheme_name    ! scheme name
     character(len=512), intent(out)   :: errmsg         ! error message
     integer,            intent(out)   :: errflg         ! error flag
 

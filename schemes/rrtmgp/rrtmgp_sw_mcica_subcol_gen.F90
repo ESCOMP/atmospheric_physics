@@ -44,7 +44,7 @@ subroutine rrtmgp_sw_mcica_subcol_gen_run(dosw, kdist_sw, nswbands, nswgpts, nda
    real(kind_phys),                  intent(in)  :: pmid_day(:,:)        ! air pressure at mid-points [Pa]
    logical,                          intent(in)  :: dosw                 ! Flag to do shortwave radiation this timestep
 
-   type(ty_optical_props_2str_ccpp), intent(out) :: cloud_sw             ! SW cloud optical properties object
+   type(ty_optical_props_2str_ccpp), intent(inout) :: cloud_sw             ! SW cloud optical properties object
    character(len=*),                 intent(out) :: errmsg
    integer,                          intent(out) :: errflg
 

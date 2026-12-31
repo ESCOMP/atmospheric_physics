@@ -26,7 +26,7 @@ contains
     ! Inputs
     character(len=*),                    intent(in) :: sw_filename                   ! Full path to RRTMGP shortwave coefficients file
     class(ty_gas_concs_ccpp),            intent(in) :: available_gases               ! Gas concentrations object
- 
+
     ! Outputs
     class(ty_gas_optics_rrtmgp_ccpp),    intent(out) :: kdist                        ! RRTMGP gas optics object
     character(len=*),                    intent(out) :: errmsg                       ! CCPP error message
@@ -75,6 +75,8 @@ contains
     integer,                         parameter     :: missing_variable_error_code = 3
     character(len=256)                             :: alloc_errmsg
     integer                                        :: idx
+    integer                                        :: istat
+    character(len=*),                parameter     :: sub = 'rrtmgp_sw_gas_optics_init'
 
     ! Initialize error variables
     errmsg = ''
@@ -171,7 +173,12 @@ contains
        return
     end if
     if (errflg /= missing_variable_error_code) then
-       allocate(rayl_lower_allocatable(size(rayl_lower,1), size(rayl_lower,2), size(rayl_lower,3)))
+       allocate(rayl_lower_allocatable(size(rayl_lower,1), size(rayl_lower,2), size(rayl_lower,3)), stat=istat, errmsg=alloc_errmsg)
+       if (istat /= 0) then
+          write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: rayl_lower_allocatable; message - ', trim(alloc_errmsg)
+          errflg = 1
+          return
+       end if
        rayl_lower_allocatable = rayl_lower
     end if
     call file_reader%get_var('rayl_upper', rayl_upper, errmsg, errflg)
@@ -180,7 +187,12 @@ contains
        return
     end if
     if (errflg /= missing_variable_error_code) then
-       allocate(rayl_upper_allocatable(size(rayl_upper,1), size(rayl_upper,2), size(rayl_upper,3)))
+       allocate(rayl_upper_allocatable(size(rayl_upper,1), size(rayl_upper,2), size(rayl_upper,3)), stat=istat, errmsg=alloc_errmsg)
+       if (istat /= 0) then
+          write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: rayl_upper_allocatable; message - ', trim(alloc_errmsg)
+          errflg = 1
+          return
+       end if
        rayl_upper_allocatable = rayl_upper
     end if
     call file_reader%get_var('gas_minor', gas_minor, errmsg, errflg)
@@ -351,16 +363,38 @@ contains
    ! Outputs
    type(ty_optical_props_2str_ccpp),  intent(inout) :: sw_optical_props         !< Clearsky optical properties
    type(ty_gas_optics_rrtmgp_ccpp),   intent(inout) :: sw_gas_props             !< RRTMGP gas optics object
-   real(kind_phys),                   intent(out)   :: toa_src_sw(:,:)          !< Top of atmosphere solar radiation flux on g points [W m-2]
+   real(kind_phys),      allocatable, intent(out)   :: toa_src_sw(:,:)          !< TOA solar radiation flux on g points [W m-2]
    character(len=*),                  intent(out)   :: errmsg
    integer,                           intent(out)   :: errflg
 
    ! Local variables
    integer :: iCol, iCol2
+   integer :: istat
+   integer :: ncol_alloc  ! Columns to allocate for toa_src_sw (0 if no shortwave this timestep)
+   character(len=256) :: alloc_errmsg
+   character(len=*), parameter :: sub = 'rrtmgp_sw_gas_optics_run'
 
    ! Set error variables
    errmsg = ''
    errflg = 0
+
+   ! Allocate with zero columns when shortwave is not run this timestep, so the
+   ! array does not hold memory between radiation steps.
+   !
+   ! NOTE: A zero extent in any dimension makes the whole array zero-sized,
+   ! even if other dimensions are non-zero.
+   if (dosw) then
+      ncol_alloc = ncol
+   else
+      ncol_alloc = 0
+   end if
+
+   allocate(toa_src_sw(ncol_alloc, sw_gas_props%gas_props%get_ngpt()), stat=istat, errmsg=alloc_errmsg)
+   if (istat /= 0) then
+      write(errmsg, '(a,a,a)') sub, ': ERROR allocating array: toa_src_sw; message - ', trim(alloc_errmsg)
+      errflg = 1
+      return
+   end if
 
    if (.not. dosw .or. ncol == 0) then
       return
