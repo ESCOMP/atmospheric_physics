@@ -198,9 +198,9 @@ contains
                              horiz_only, 'avg', '1')
       call history_add_field('exit_conden_Cu', 'exit_flag_for_uwshcu_condensation_failure', &
                              horiz_only, 'avg', '1')
-      call history_add_field('exit_klclpver_Cu', 'exit_flag_for_uwshcu_lcl_at_model_top', &
+      call history_add_field('exit_klclmkx_Cu', 'exit_flag_for_uwshcu_lcl_at_model_top', &
                              horiz_only, 'avg', '1')
-      call history_add_field('exit_klfcpver_Cu', 'exit_flag_for_uwshcu_lfc_at_model_top', &
+      call history_add_field('exit_klfcmkx_Cu', 'exit_flag_for_uwshcu_lfc_at_model_top', &
                              horiz_only, 'avg', '1')
       call history_add_field('exit_ufrc_Cu', 'exit_flag_for_uwshcu_updraft_fraction', &
                              horiz_only, 'avg', '1')
@@ -514,8 +514,8 @@ contains
       ! --- Exit condition flags ---
       call history_out_field('exit_UWCu_Cu',     exit_UWCu_diag)
       call history_out_field('exit_conden_Cu',   exit_conden_diag)
-      call history_out_field('exit_klclpver_Cu', exit_klclmkx_diag)
-      call history_out_field('exit_klfcpver_Cu', exit_klfcmkx_diag)
+      call history_out_field('exit_klclmkx_Cu', exit_klclmkx_diag)
+      call history_out_field('exit_klfcmkx_Cu', exit_klfcmkx_diag)
       call history_out_field('exit_ufrc_Cu',     exit_ufrc_diag)
       call history_out_field('exit_wtw_Cu',      exit_wtw_diag)
       call history_out_field('exit_drycore_Cu',  exit_drycore_diag)
