@@ -216,7 +216,7 @@ contains
     ! Pressure-dependent critical RH for liquid stratus [fraction]
     real(kind_phys),                   intent(out)   :: rhmin_liq(:, :)
     real(kind_phys),                   intent(out)   :: rhmin_ice(:, :)    ! Critical RH for ice stratus [fraction]
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errflg
 

@@ -26,7 +26,7 @@ contains
     real(kind_phys),    intent(in)  :: det_s(:)               ! Column-integrated energy from ice detrainment [J m-2 s-1]
 
     ! Output arguments
-    character(len=64),  intent(out) :: scheme_name            ! Scheme name for energy checking
+    character(len=*),   intent(out) :: scheme_name            ! Scheme name for energy checking
     real(kind_phys),    intent(out) :: flx_cnd(:)             ! Liquid and ice fluxes [m s-1]
     real(kind_phys),    intent(out) :: flx_ice(:)             ! Ice fluxes [m s-1]
     real(kind_phys),    intent(out) :: flx_sen(:)             ! Sensible heat flux [W m-2]

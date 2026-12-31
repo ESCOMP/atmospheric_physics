@@ -1,6 +1,7 @@
 [ccpp-table-properties]
   name = park_macrophysics_set_use_shfrc
   type = scheme
+  module_name = park_macrophysics_interstitials
 
 [ccpp-arg-table]
   name  = park_macrophysics_set_use_shfrc_init
@@ -27,6 +28,7 @@
 [ccpp-table-properties]
   name = park_macrophysics_save_qtlcwat
   type = scheme
+  module_name = park_macrophysics_interstitials
 
 [ccpp-arg-table]
   name  = park_macrophysics_save_qtlcwat_run
@@ -137,6 +139,7 @@
 [ccpp-table-properties]
   name = park_macrophysics_save_concld
   type = scheme
+  module_name = park_macrophysics_interstitials
 
 [ccpp-arg-table]
   name  = park_macrophysics_save_concld_run
@@ -187,6 +190,7 @@
 [ccpp-table-properties]
   name = park_macrophysics_save_microphysics_forcings
   type = scheme
+  module_name = park_macrophysics_interstitials
 
 [ccpp-arg-table]
   name  = park_macrophysics_save_microphysics_forcings_run

@@ -68,7 +68,7 @@ contains
     real(kind_phys), intent(out) :: dlf_qi(:, :)          ! Targeted stratus detrainment: cloud ice forcing [kg kg-1 s-1]
     real(kind_phys), intent(out) :: dlf_nl(:, :)          ! Targeted stratus detrainment: liquid number forcing [# kg-1 s-1]
     real(kind_phys), intent(out) :: dlf_ni(:, :)          ! Targeted stratus detrainment: ice number forcing [# kg-1 s-1]
-    character(len=64),  intent(out) :: scheme_name
+    character(len=*),   intent(out) :: scheme_name
     character(len=512), intent(out) :: errmsg
     integer,            intent(out) :: errflg
 
