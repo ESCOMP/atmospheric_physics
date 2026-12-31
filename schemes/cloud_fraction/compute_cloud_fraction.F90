@@ -435,7 +435,8 @@ contains
             else if (ncf > 0._kind_phys .and. ncf <= 1._kind_phys/6._kind_phys) then
               icecldf(i, k) = 0.5_kind_phys*(6._kind_phys*ncf)**(2._kind_phys/3._kind_phys)
             else if (ncf > 1._kind_phys/6._kind_phys .and. ncf < 1._kind_phys) then
-              phi = (acos(3._kind_phys*(1._kind_phys - ncf)/2._kind_phys**(3._kind_phys/2._kind_phys)) + 4._kind_phys*3.1415927_kind_phys)/3._kind_phys
+              phi = (acos(3._kind_phys*(1._kind_phys - ncf)/2._kind_phys**(3._kind_phys/2._kind_phys)) &
+                     + 4._kind_phys*3.1415927_kind_phys)/3._kind_phys
               icecldf(i, k) = (1._kind_phys - 4._kind_phys*cos(phi)*cos(phi))
             else
               icecldf(i, k) = 1._kind_phys

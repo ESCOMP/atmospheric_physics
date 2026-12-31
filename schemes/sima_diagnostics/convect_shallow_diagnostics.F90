@@ -37,37 +37,99 @@ contains
     ! Convection diagnostics for shallow schemes (common)
     !=======================================================
 
-    call history_add_field('CMFDT', 'tendency_of_air_temperature_at_constant_pressure_due_to_shallow_convection', 'lev', 'avg', 'K s-1') ! T tendency - shallow convection (ftem = ptend%s/cpair)
-    call history_add_field('CMFDQ', 'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! ptend_loc%q(1,1,1)
-    call history_add_field('CMFDLIQ', 'tendency_of_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! ptend_loc%q(1,1,ixcldliq)
-    call history_add_field('CMFDICE', 'tendency_of_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! ptend_loc%q(1,1,ixcldice)
-    call history_add_field('CMFDQR', 'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection_excluding_subcloud_evaporation', 'lev', 'avg', 'kg kg-1 s-1') ! Q tendency - shallow convection rainout
+    ! T tendency - shallow convection (ftem = ptend%s/cpair)
+    call history_add_field( &
+      'CMFDT', &
+      'tendency_of_air_temperature_at_constant_pressure_due_to_shallow_convection', &
+      'lev', 'avg', 'K s-1')
+    ! ptend_loc%q(1,1,1)
+    call history_add_field( &
+      'CMFDQ', &
+      'tendency_of_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
+    ! ptend_loc%q(1,1,ixcldliq)
+    call history_add_field( &
+      'CMFDLIQ', &
+      'tendency_of_cloud_liquid_water_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
+    ! ptend_loc%q(1,1,ixcldice)
+    call history_add_field( &
+      'CMFDICE', &
+      'tendency_of_cloud_ice_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
+    ! Q tendency - shallow convection rainout
+    call history_add_field( &
+      'CMFDQR', &
+      'tendency_of_precipitation_wrt_moist_air_and_condensed_water_due_to_shallow_convection_excluding_subcloud_evaporation', &
+      'lev', 'avg', 'kg kg-1 s-1')
 
-    call history_add_field('DQP', 'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1') ! Specific humidity tendency due to precipitation in shallow convection
+    ! Specific humidity tendency due to precipitation in shallow convection
+    call history_add_field( &
+      'DQP', &
+      'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
 
-    call history_add_field('ICWMRSH', 'in_cloud_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1') ! Shallow Convection in-cloud water mixing ratio
+    ! Shallow Convection in-cloud water mixing ratio
+    call history_add_field( &
+      'ICWMRSH', &
+      'in_cloud_water_vapor_mixing_ratio_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1')
 
-    call history_add_field('CMFSL', 'liquid_water_static_energy_flux_due_to_shallow_convection', 'ilev', 'avg', 'W m-2') ! Moist shallow convection liquid water static energy flux
-    call history_add_field('CMFLQ', 'total_water_flux_due_to_shallow_convection', 'ilev', 'avg', 'W m-2') ! Moist shallow convection total water flux
+    ! Moist shallow convection liquid water static energy flux
+    call history_add_field( &
+      'CMFSL', &
+      'liquid_water_static_energy_flux_due_to_shallow_convection', &
+      'ilev', 'avg', 'W m-2')
+    ! Moist shallow convection total water flux
+    call history_add_field( &
+      'CMFLQ', &
+      'total_water_flux_due_to_shallow_convection', &
+      'ilev', 'avg', 'W m-2')
 
-    call history_add_field('FREQSH', 'frequency_of_shallow_convection', horiz_only, 'avg', 'fraction') ! Fractional occurence of shallow convection
+    ! Fractional occurence of shallow convection
+    call history_add_field( &
+      'FREQSH', &
+      'frequency_of_shallow_convection', &
+      horiz_only, 'avg', 'fraction')
 
     ! CMFMC is shallow+deep.
     ! Define a CMFMCSH for shallow only
-    call history_add_field('CMFMCSH', 'atmosphere_convective_mass_flux_due_to_shallow_convection', 'ilev', 'avg', 'kg m-2 s-1') ! Moist convection (shallow) mass flux
+    ! Moist convection (shallow) mass flux
+    call history_add_field( &
+      'CMFMCSH', &
+      'atmosphere_convective_mass_flux_due_to_shallow_convection', &
+      'ilev', 'avg', 'kg m-2 s-1')
 
     !=======================================================
     ! Convection diagnostics for shallow and deep combined
     ! (convect_shallow_diagnostics_after_sum_to_deep_run)
     !=======================================================
-    call history_add_field('CMFMC',  'atmosphere_convective_mass_flux_due_to_all_convection', 'ilev', 'avg', 'kg m-2 s-1') ! Moist convection (shallow+deep) mass flux
-    call history_add_field('CLDTOP', 'vertical_index_at_cloud_top_for_all_convection', horiz_only, 'avg', '1') ! Vertical index of cloud top
-    call history_add_field('CLDBOT', 'vertical_index_at_cloud_base_for_all_convection', horiz_only, 'avg', '1') ! Vertical index of cloud base
+    ! Moist convection (shallow+deep) mass flux
+    call history_add_field( &
+      'CMFMC', &
+      'atmosphere_convective_mass_flux_due_to_all_convection', &
+      'ilev', 'avg', 'kg m-2 s-1')
+    ! Vertical index of cloud top
+    call history_add_field( &
+      'CLDTOP', &
+      'vertical_index_at_cloud_top_for_all_convection', &
+      horiz_only, 'avg', '1')
+    ! Vertical index of cloud base
+    call history_add_field( &
+      'CLDBOT', &
+      'vertical_index_at_cloud_base_for_all_convection', &
+      horiz_only, 'avg', '1')
     call history_add_field('PCLDTOP', 'pressure_at_cloud_top_for_all_convection', horiz_only, 'avg', 'Pa') ! Pressure of cloud top
     call history_add_field('PCLDBOT', 'pressure_at_cloud_base_for_all_convection', horiz_only, 'avg', 'Pa') ! Pressure of cloud base
 
-    call history_add_field('ZMDLF', 'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection', 'lev', 'avg', 'kg kg-1 s-1')
-    call history_add_field('SHDLF', 'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection', 'lev', 'avg', 'kg kg-1 s-1')
+    call history_add_field( &
+      'ZMDLF', &
+      'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
+    call history_add_field( &
+      'SHDLF', &
+      'detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection', &
+      'lev', 'avg', 'kg kg-1 s-1')
 
   end subroutine convect_shallow_diagnostics_init
 
@@ -183,8 +245,10 @@ contains
     integer,          intent(in)  :: cnb(:)           ! Cloud base level index [1]
     real(kind_phys),  intent(in)  :: p_cnt(:)         ! Convective cloud top pressure [Pa]
     real(kind_phys),  intent(in)  :: p_cnb(:)         ! Convective cloud base pressure [Pa]
-    real(kind_phys),  intent(in)  :: qc_total(:,:)    !  detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection [kg kg-1 s-1]
-    real(kind_phys),  intent(in)  :: qc_sh(:,:)       !  detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection [kg kg-1 s-1]
+    ! detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_all_convection [kg kg-1 s-1]
+    real(kind_phys),  intent(in)  :: qc_total(:,:)
+    ! detrainment_of_cloud_liquid_water_wrt_moist_air_and_condensed_water_due_to_shallow_convection [kg kg-1 s-1]
+    real(kind_phys),  intent(in)  :: qc_sh(:,:)
 
     ! Output arguments
     character(len=512), intent(out) :: errmsg
