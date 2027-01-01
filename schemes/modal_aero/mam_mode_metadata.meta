@@ -1,0 +1,50 @@
+[ccpp-table-properties]
+  name = mam_mode_metadata
+  type = scheme
+  dependencies = ../chemistry/chem_vmr_workspace.F90
+
+[ccpp-arg-table]
+  name = mam_mode_metadata_init
+  type = scheme
+[ const_props ]
+  standard_name = ccpp_constituent_properties
+  units = none
+  type = ccpp_constituent_prop_ptr_t
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ modal_accum_coarse_exch ]
+  standard_name = do_modal_aerosol_accumulation_to_coarse_mode_exchange
+  units = flag
+  type = logical
+  dimensions = ()
+  intent = in
+[ pi ]
+  standard_name = pi_constant
+  units = 1
+  type = real | kind = kind_phys
+  dimensions = ()
+  intent = in
+[ vmr_slot_kind ]
+  standard_name = chemistry_molar_mixing_ratio_role_of_ccpp_constituents
+  units = 1
+  type = integer
+  dimensions = (number_of_ccpp_constituents)
+  intent = inout
+[ loffset ]
+  standard_name = dummy_index_offset_of_chemistry_aerosol_constituents
+  units = count
+  type = integer
+  dimensions = ()
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out

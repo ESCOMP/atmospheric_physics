@@ -1,0 +1,120 @@
+[ccpp-table-properties]
+  name = mam_vmr_inject_presetsox
+  type = scheme
+  dependencies = ../chemistry/chem_vmr_workspace.F90
+
+[ccpp-arg-table]
+  name = mam_vmr_inject_presetsox_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ vmr_slot_kind ]
+  standard_name = chemistry_molar_mixing_ratio_role_of_ccpp_constituents
+  units = 1
+  type = integer
+  dimensions = (number_of_ccpp_constituents)
+  intent = in
+[ vmr_presetsox ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents_before_aqueous_sulfur_chemistry
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = in
+[ vmr ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = inout
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-table-properties]
+  name = mam_vmr_checkpoint_postnewnuc
+  type = scheme
+
+[ccpp-arg-table]
+  name = mam_vmr_checkpoint_postnewnuc_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ vmr ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = in
+[ vmr_postnewnuc ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents_after_new_particle_nucleation
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
+
+[ccpp-table-properties]
+  name = mam_vmr_checkpoint_postcoag
+  type = scheme
+
+[ccpp-arg-table]
+  name = mam_vmr_checkpoint_postcoag_run
+  type = scheme
+[ ncol ]
+  standard_name = horizontal_loop_extent
+  units = count
+  type = integer
+  dimensions = ()
+  intent = in
+[ vmr ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = in
+[ vmr_postcoag ]
+  standard_name = molar_mixing_ratio_of_chemistry_aerosol_constituents_after_coagulation
+  units = none
+  type = real | kind = kind_phys
+  dimensions = (horizontal_loop_extent, vertical_layer_dimension, number_of_ccpp_constituents)
+  intent = out
+[ errmsg ]
+  standard_name = ccpp_error_message
+  units = none
+  type = character | kind = len=*
+  dimensions = ()
+  intent = out
+[ errflg ]
+  standard_name = ccpp_error_code
+  units = 1
+  type = integer
+  dimensions = ()
+  intent = out
